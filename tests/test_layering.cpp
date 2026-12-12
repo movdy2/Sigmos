@@ -52,10 +52,12 @@ void scan(const fs::path& root, const fs::path& directory, const std::vector<std
 } // namespace
 
 int main(int argc, char** argv) {
-    const fs::path root = argc > 1 ? fs::path(argv[1]) : fs::path(MATH105_SOURCE_DIR);
+    const fs::path root = argc > 1 ? fs::path(argv[1]) : fs::path(SIGMOS_SOURCE_DIR);
 
-    // 1. The engine must stay buildable without Qt.
+    // 1. The engine and the store must stay buildable without Qt.
     scan(root, "src/core", {"#include <Q", "#include \"Q", "QString", "QWidget"}, "core must be Qt-free");
+    scan(root, "src/data", {"#include <Q", "#include \"Q", "QString", "QWidget"}, "data must be Qt-free");
+    scan(root, "src/data", {"MainWindow", "WorkbenchPage", "QPrinter"}, "data must not depend on the UI");
 
     // 2. No leftovers from the PHY104 optical assistant.
     scan(root, "src", {"phy104", "PHY104", "Snell", "wavelength", "Optical"}, "no optics leftovers");
@@ -73,7 +75,52 @@ int main(int argc, char** argv) {
         }
     }
 
-    // 5. The UI must be part of the CMake graph when Qt is available (guards a silent drop).
+    // 5. Reports and the UI are native: no HTML/JS anywhere in the produced artefacts, and the
+    //    repository helper tools are Lua only (no Python build/check scripts).
+    scan(root, "src", {"<html", "<!DOCTYPE", "</div>", "QWebEngineView", "setHtml("},
+         "no HTML/web reports");
+    for (const auto& path : sourceFiles(root / "src")) {
+        const std::string extension = path.extension().string();
+        if (extension == ".html" || extension == ".htm" || extension == ".js") {
+            ++failures;
+            std::cerr << "layering violation: " << fs::relative(path, root).string()
+                      << " is a web asset; Sigmos is a native Qt app\n";
+        }
+    }
+    if (fs::exists(root / "preview")) {
+        ++failures;
+        std::cerr << "layering violation: preview/ contains a browser mirror; "
+                     "the Qt .ui forms are the only UI\n";
+    }
+    for (const auto& entry : fs::recursive_directory_iterator(root / "tools")) {
+        if (!entry.is_regular_file()) {
+            continue;
+        }
+        const std::string extension = entry.path().extension().string();
+        if (extension == ".py" || extension == ".sh") {
+            ++failures;
+            std::cerr << "layering violation: " << fs::relative(entry.path(), root).string()
+                      << " is not a Lua tool\n";
+        }
+    }
+
+    // 6. Qt Designer forms are processed by AUTOUIC (never a hand-edited ui_*.h).
+    const fs::path uiDirectory = root / "src/ui";
+    if (fs::exists(uiDirectory / "CMakeLists.txt")) {
+        std::ifstream stream(uiDirectory / "CMakeLists.txt");
+        std::string content((std::istreambuf_iterator<char>(stream)),
+                            std::istreambuf_iterator<char>());
+        if (content.find("AUTOUIC") == std::string::npos) {
+            ++failures;
+            std::cerr << "layering violation: src/ui/CMakeLists.txt must enable AUTOUIC\n";
+        }
+        if (content.find("ui_") != std::string::npos) {
+            ++failures;
+            std::cerr << "layering violation: src/ui must not reference generated ui_* headers\n";
+        }
+    }
+
+    // 7. The UI must be part of the CMake graph when Qt is available (guards a silent drop).
     if (!fs::exists(root / "src/ui/CMakeLists.txt")) {
         ++failures;
         std::cerr << "missing src/ui/CMakeLists.txt\n";

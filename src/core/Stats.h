@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace math105 {
+namespace sigmos {
 
 enum class TestKind { ZTest, TTest };
 enum class Tail { TwoTailed, LeftTailed, RightTailed };
@@ -91,4 +91,4 @@ std::string effectSizeLabel(double d);
 /// One paragraph of model interpretation for the results card.
 std::string interpretationText(const TestResult& result);
 
-} // namespace math105
+} // namespace sigmos

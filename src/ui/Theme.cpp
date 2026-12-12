@@ -6,7 +6,7 @@
 #include <QPalette>
 #include <QStyleFactory>
 
-namespace math105::ui {
+namespace sigmos::ui {
 
 void applyTheme(QApplication& app) {
     if (QStyle* fusion = QStyleFactory::create(QStringLiteral("Fusion"))) {
@@ -36,10 +36,10 @@ void applyTheme(QApplication& app) {
     base.setPointSizeF(9.8);
     app.setFont(base);
 
-    QFile styleFile(QStringLiteral(":/styles/math105.qss"));
+    QFile styleFile(QStringLiteral(":/styles/sigmos.qss"));
     if (styleFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         app.setStyleSheet(QString::fromUtf8(styleFile.readAll()));
     }
 }
 
-} // namespace math105::ui
+} // namespace sigmos::ui

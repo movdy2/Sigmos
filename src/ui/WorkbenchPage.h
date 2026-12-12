@@ -15,7 +15,7 @@ class QLineEdit;
 class QPushButton;
 class QStackedWidget;
 
-namespace math105::ui {
+namespace sigmos::ui {
 
 class DistributionChart;
 
@@ -153,4 +153,4 @@ private:
     QLabel* effectValue_ = nullptr;
 };
 
-} // namespace math105::ui
+} // namespace sigmos::ui

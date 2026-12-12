@@ -1,10 +1,12 @@
 #pragma once
 // Exports used by the workbench buttons and by the CLI (methodology/results slides).
+#include "Distributions.h"
+#include "Session.h"
 #include "Stats.h"
 
 #include <string>
 
-namespace math105 {
+namespace sigmos {
 
 /// Full Markdown report: inputs, formulas, results, decision.
 std::string markdownReport(const TestSettings& settings, const TestResult& result,
@@ -13,4 +15,14 @@ std::string markdownReport(const TestSettings& settings, const TestResult& resul
 /// Two-line CSV: header + one fully precise result row.
 std::string csvReport(const TestResult& result);
 
-} // namespace math105
+/// Probability Lab report: parameters, probabilities, plot summary and formulas.
+std::string probabilityMarkdown(const DistributionSpec& spec, const ProbabilityResult& result);
+
+/// Whole-session report: title, notes, written equations and every saved run.
+/// `generated` is supplied by the caller so the core stays free of clocks and locales.
+std::string sessionMarkdown(const Session& session, const std::string& generated);
+
+/// Plain-text mirror of sessionMarkdown(), for printing through QPainter (no HTML anywhere).
+std::string sessionPlainText(const Session& session, const std::string& generated);
+
+} // namespace sigmos

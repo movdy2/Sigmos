@@ -1,11 +1,11 @@
 #pragma once
-// Shared palette + stylesheet loader for the dark scientific workbench (MATH 105 / lab_04).
+// Shared palette + stylesheet loader for the dark scientific workbench (Sigmos / lab_04).
 #include <QColor>
 #include <QString>
 
 class QApplication;
 
-namespace math105::ui {
+namespace sigmos::ui {
 
 struct Palette {
     static QColor canvas() { return QColor(QStringLiteral("#282828")); }
@@ -25,7 +25,7 @@ struct Palette {
     static QColor lcdText() { return QColor(QStringLiteral("#83a598")); }
 };
 
-/// Sets the Fusion style, dark palette and the compiled-in QSS (`:/styles/math105.qss`).
+/// Sets the Fusion style, dark palette and the compiled-in QSS (`:/styles/sigmos.qss`).
 void applyTheme(QApplication& app);
 
-} // namespace math105::ui
+} // namespace sigmos::ui

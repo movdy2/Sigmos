@@ -13,9 +13,9 @@
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "MATH105_BUILD_GUI": "ON",
-        "MATH105_BUILD_TESTS": "ON",
-        "MATH105_BUILD_CLI": "ON"
+        "SIGMOS_BUILD_GUI": "ON",
+        "SIGMOS_BUILD_TESTS": "ON",
+        "SIGMOS_BUILD_CLI": "ON"
       }
     },
     {
@@ -24,7 +24,7 @@
       "inherits": "release",
       "binaryDir": "${sourceDir}/build-core",
       "cacheVariables": {
-        "MATH105_BUILD_GUI": "OFF"
+        "SIGMOS_BUILD_GUI": "OFF"
       }
     }
   ],

@@ -1,11 +1,15 @@
-add_library(math105_core STATIC
+add_library(sigmos_core STATIC
     Format.cpp
     Stats.cpp
     CsvData.cpp
     CurvePlot.cpp
     Report.cpp
+    Distributions.cpp
+    Calculator.cpp
+    Latex.cpp
+    Session.cpp
 )
-target_include_directories(math105_core PUBLIC
+target_include_directories(sigmos_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR})
-math105_enable_warnings(math105_core STRICT)
+sigmos_enable_warnings(sigmos_core STRICT)

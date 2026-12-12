@@ -3,7 +3,7 @@
 
 class QLabel;
 
-namespace math105::ui {
+namespace sigmos::ui {
 
 class WorkbenchPage;
 
@@ -28,4 +28,4 @@ private:
     QString engineCaption_;
 };
 
-} // namespace math105::ui
+} // namespace sigmos::ui

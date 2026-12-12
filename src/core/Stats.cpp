@@ -7,7 +7,7 @@
 #include <limits>
 #include <numbers>
 
-namespace math105 {
+namespace sigmos {
 namespace {
 
 constexpr double kInfinity = std::numeric_limits<double>::infinity();
@@ -345,4 +345,4 @@ std::string interpretationText(const TestResult& result) {
     return text;
 }
 
-} // namespace math105
+} // namespace sigmos

@@ -5,7 +5,7 @@
 #include <locale>
 #include <sstream>
 
-namespace math105::Format {
+namespace sigmos::Format {
 namespace {
 
 std::string fixedWith(double value, int decimals, bool signedValue) {
@@ -90,4 +90,4 @@ std::string integer(double value) {
     return fixed(value, 2);
 }
 
-} // namespace math105::Format
+} // namespace sigmos::Format

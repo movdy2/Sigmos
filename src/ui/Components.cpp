@@ -4,7 +4,7 @@
 #include <QLabel>
 #include <QStyle>
 
-namespace math105::ui {
+namespace sigmos::ui {
 
 QLabel* makeLabel(const QString& text, const QString& objectName, QWidget* parent) {
     auto* label = new QLabel(text, parent);
@@ -58,4 +58,4 @@ void repolish(QWidget* widget) {
     widget->update();
 }
 
-} // namespace math105::ui
+} // namespace sigmos::ui
