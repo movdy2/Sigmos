@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace math105 {
+namespace sigmos {
 namespace {
 
 constexpr double kTailSamples = 64.0;
@@ -124,4 +124,4 @@ CurvePlot buildCurvePlot(const TestResult& result, int samples) {
     return plot;
 }
 
-} // namespace math105
+} // namespace sigmos

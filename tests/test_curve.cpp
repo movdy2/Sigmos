@@ -21,7 +21,7 @@ bool near(double a, double b, double tolerance = 1e-6) {
     return std::fabs(a - b) <= tolerance;
 }
 
-double totalMass(const std::vector<math105::ShadedRegion>& regions) {
+double totalMass(const std::vector<sigmos::ShadedRegion>& regions) {
     double total = 0.0;
     for (const auto& region : regions) {
         total += region.probability;
@@ -29,9 +29,9 @@ double totalMass(const std::vector<math105::ShadedRegion>& regions) {
     return total;
 }
 
-math105::TestSettings labSettings(math105::Tail tail) {
-    math105::TestSettings settings;
-    settings.kind = math105::TestKind::TTest;
+sigmos::TestSettings labSettings(sigmos::Tail tail) {
+    sigmos::TestSettings settings;
+    settings.kind = sigmos::TestKind::TTest;
     settings.tail = tail;
     settings.n = 36.0;
     settings.mean = 82.4167;
@@ -42,9 +42,9 @@ math105::TestSettings labSettings(math105::Tail tail) {
 }
 
 void testTwoTailedGeometry() {
-    const math105::TestResult result = math105::runTest(labSettings(math105::Tail::TwoTailed));
+    const sigmos::TestResult result = sigmos::runTest(labSettings(sigmos::Tail::TwoTailed));
     CHECK(result.ok);
-    const math105::CurvePlot plot = math105::buildCurvePlot(result);
+    const sigmos::CurvePlot plot = sigmos::buildCurvePlot(result);
 
     CHECK(plot.ok);
     CHECK(plot.xMin < -3.0);
@@ -84,16 +84,16 @@ void testTwoTailedGeometry() {
 }
 
 void testOneTailedGeometry() {
-    const math105::TestResult right = math105::runTest(labSettings(math105::Tail::RightTailed));
-    const math105::CurvePlot rightPlot = math105::buildCurvePlot(right);
+    const sigmos::TestResult right = sigmos::runTest(labSettings(sigmos::Tail::RightTailed));
+    const sigmos::CurvePlot rightPlot = sigmos::buildCurvePlot(right);
     CHECK(rightPlot.ok);
     CHECK(rightPlot.pValueRegions.size() == 1);
     CHECK(near(totalMass(rightPlot.pValueRegions), right.pValue, 1e-9));
     CHECK(near(totalMass(rightPlot.rejectionRegions), right.alpha, 1e-9));
     CHECK(rightPlot.pValueRegions.front().points.front().x > -0.01);
 
-    const math105::TestResult left = math105::runTest(labSettings(math105::Tail::LeftTailed));
-    const math105::CurvePlot leftPlot = math105::buildCurvePlot(left);
+    const sigmos::TestResult left = sigmos::runTest(labSettings(sigmos::Tail::LeftTailed));
+    const sigmos::CurvePlot leftPlot = sigmos::buildCurvePlot(left);
     CHECK(leftPlot.ok);
     CHECK(leftPlot.pValueRegions.size() == 1);
     CHECK(near(totalMass(leftPlot.pValueRegions), left.pValue, 1e-9));
@@ -101,38 +101,38 @@ void testOneTailedGeometry() {
 }
 
 void testZCurveAndEmptyStates() {
-    math105::TestSettings settings;
-    settings.kind = math105::TestKind::ZTest;
+    sigmos::TestSettings settings;
+    settings.kind = sigmos::TestKind::ZTest;
     settings.n = 25.0;
     settings.mean = 105.0;
     settings.spread = 15.0;
     settings.nullMean = 100.0;
-    const math105::TestResult result = math105::runTest(settings);
-    const math105::CurvePlot plot = math105::buildCurvePlot(result);
+    const sigmos::TestResult result = sigmos::runTest(settings);
+    const sigmos::CurvePlot plot = sigmos::buildCurvePlot(result);
     CHECK(plot.ok);
     CHECK(plot.densityLabel == "NORMAL Z");
     CHECK(near(totalMass(plot.pValueRegions), result.pValue, 1e-9));
 
-    const double peak = math105::curveDensity(math105::TestKind::ZTest, 0.0, 0.0);
+    const double peak = sigmos::curveDensity(sigmos::TestKind::ZTest, 0.0, 0.0);
     CHECK(near(peak, 0.3989422804014327, 1e-12));
 
-    math105::TestSettings broken;
+    sigmos::TestSettings broken;
     broken.n = 0.0;
-    const math105::TestResult bad = math105::runTest(broken);
+    const sigmos::TestResult bad = sigmos::runTest(broken);
     CHECK(!bad.ok);
-    CHECK(!math105::buildCurvePlot(bad).ok);
+    CHECK(!sigmos::buildCurvePlot(bad).ok);
 }
 
 void testOffScaleStatistic() {
-    math105::TestSettings settings;
-    settings.kind = math105::TestKind::ZTest;
+    sigmos::TestSettings settings;
+    settings.kind = sigmos::TestKind::ZTest;
     settings.n = 100.0;
     settings.mean = 10000.0;
     settings.spread = 1.0;
     settings.nullMean = 0.0;
-    const math105::TestResult result = math105::runTest(settings);
+    const sigmos::TestResult result = sigmos::runTest(settings);
     CHECK(result.ok);
-    const math105::CurvePlot plot = math105::buildCurvePlot(result);
+    const sigmos::CurvePlot plot = sigmos::buildCurvePlot(result);
     CHECK(plot.ok);
     CHECK(plot.xMax <= 9.0);
     CHECK(std::isfinite(plot.curve.back().y));

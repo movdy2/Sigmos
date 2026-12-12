@@ -1,74 +1,96 @@
-# MATH 105 Stats
+# Sigmos — Math 105 Probability & Statistics workbench
 
-A C++20 + Qt 6 desktop workbench for the Math 105 (Probability & Statistics) project.
-It implements a **one-sample Z-test / t-test** with CSV ingestion, a live sampling-distribution
-chart, an LCD-style calculation readout, and Markdown/CSV export — on a dark scientific
-workbench theme (`#282828` canvas, `#3c3836` panels, `#458588` accents, `#28333b` LCD).
-
-The architecture follows the PHY104 Optical Assistant project: a **Qt-free calculation core**
-(`src/core/`) with fast dependency-free tests, and a thin **Qt 6 widget layer** (`src/ui/`) that
-only renders what the engine returns.
+**Sigmos** is a native C++20 + Qt 6 desktop workbench for the Math 105 (Probability & Statistics)
+project. It follows the layered architecture of the PHY104 *Physics Optical Assistant* and keeps
+none of its optics: the physics engine is replaced by a probability / inference engine, the
+optics canvases by distribution charts, and the PHY104 study-notes and calculator ideas by a
+LaTeX notes editor + scientific calculator.
 
 ```
-src/core/     pure C++20: statistics, CSV parsing, chart geometry, reports   (no Qt)
-src/ui/       Qt 6 Widgets: workbench window, custom-painted chart, theme     (no math)
-tools/        math105_cli — same engine, Qt-free, for demos and CI
-tests/        ctest suites: statistics, CSV, chart geometry, layering guard
+src/core/     pure C++20: distributions, inference, CSV, calculator, LaTeX writer, session model,
+              report text — builds and tests with no GUI toolkit at all
+src/data/     persistence: `.sigmos` session files on disk (Qt-free, so it is unit tested)
+src/ui/       Qt 6 Widgets: Designer `.ui` forms (AUTOUIC) + custom-painted chart / LaTeX preview
+tools/        sigmos_cli (Qt-free runner) and Lua helper/verification scripts
+tests/        ctest suites: statistics, CSV, chart geometry, distributions, calculator, LaTeX,
+              session model, session store, layering guard
 assets/       QSS theme + Qt resource file
-data/         lab04_scores.csv (36 exam scores, n · x̄ · s workflow)
-docs/         architecture + formulas for the methodology/results slides
-preview/      browser mirror of the workbench (UI preview only, not the app)
+data/         lab04_scores.csv (36 exam scores: the lab_04 dataset)
+docs/         architecture, formulas, report/session formats
 ```
+
+## Features
+
+**Probability Lab** — Normal, Binomial and Poisson distributions:
+
+* density / mass at a query point, `P(X ≤ x)`, `P(X < x)`, `P(X > x)`;
+* closed-form mean, variance and standard deviation;
+* shaded curve (normal) or PMF stems (binomial / Poisson) drawn by a custom `QPainter` widget;
+* CLT simulation: draws `trials` samples of size `n` with a deterministic xorshift RNG and reports
+  the mean / standard deviation of the sample means against `σ/√n`.
+
+**Hypothesis testing & CSV analysis** — one-sample Z-test (known `σ`) or t-test (sample `s`) from
+a CSV or from a manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one/two-tailed):
+`SE`, statistic, `p`-value, critical value, CI, margin of error, difference, Cohen's `d`, decision.
+
+**Notes, LaTeX writer and calculator** — notes with `$…$` maths, the LaTeX writer
+(`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\sigma / \sqrt{n}`), a `QPainter`-based
+LaTeX preview (no web engine), and a scientific calculator with history and `Ans`.
+
+**Reports and sessions** — Markdown results, CSV export, a printable plain-text session report
+painted through `QPrinter`/`QPdfWriter` (never HTML), and `.sigmos` session files
+(`run` / `equation` / `notes` entries) written atomically by `src/data`.
 
 ## Build
 
-Prerequisites: CMake ≥ 3.21, Ninja, a C++20 compiler. Qt 6 Widgets is needed only for the GUI.
+Prerequisites: CMake ≥ 3.21, Ninja, a C++20 compiler. Qt 6 (Widgets + PrintSupport) is only needed
+for the GUI; Lua 5.4 is only needed for the helper tools.
 
 ```bash
-# Debian / Ubuntu
-sudo apt install cmake ninja-build qt6-base-dev g++
+sudo apt install cmake ninja-build g++ qt6-base-dev libgl1-mesa-dev lua5.4
 
-# Configure + build
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
-
-# Run the tests
 ctest --test-dir build --output-on-failure
-
-# Launch the workbench
-./build/src/ui/MATH105Stats
+./build/src/ui/Sigmos
 ```
 
-Fast core-only loop (no Qt required — this is what the numeric tests run against):
+Fast core-only loop (no Qt, this is what the numeric tests run against):
 
 ```bash
-cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DMATH105_BUILD_GUI=OFF
+cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DSIGMOS_BUILD_GUI=OFF
 cmake --build build-core --parallel && ctest --test-dir build-core --output-on-failure
 ```
 
-CMake presets are provided: `cmake --preset release`, `cmake --preset core-only`.
+Presets: `cmake --preset release`, `cmake --preset core-only`.
+If Qt 6 is missing and `SIGMOS_BUILD_GUI` is on, configuration prints a warning and builds the
+core, the store, the CLI and the tests instead of failing.
 
-If Qt 6 is missing and `MATH105_BUILD_GUI` is left on, configuration prints a warning and builds
-the core, CLI and tests only instead of failing.
-
-## Run
-
-Start the app, keep the defaults (`n = 36`, `x̄ = 82.42`, `s = 9.65`, `μ0 = 78`, 95 %, α = 0.05,
-t-test, two-tailed) and it opens on a calculated result. Or:
-
-1. Click **CSV** → **LOAD lab04_scores.csv** (or **IMPORT CSV…**, also `Ctrl+O` / the sidebar).
-2. Pick the score column; the engine derives `n`, `x̄` and `s` and runs the t-test.
-3. Switch **Z-test** when σ is genuinely known, or change the tail to `LEFT` / `RIGHT`.
-4. **EXPORT .MD** produces a report ready for the methodology/results slides; **EXPORT .CSV**
-   produces a one-row results table.
-
-The CLI mirrors the same flow:
+## Command line
 
 ```bash
-./build/tools/math105_cli --csv data/lab04_scores.csv --mu0 78 --alpha 0.05
-./build/tools/math105_cli --csv data/lab04_scores.csv --tail right --markdown
-./build/tools/math105_cli --kind z --n 36 --mean 82.417 --sd 9.65 --mu0 78
+# Hypothesis test from the sample dataset
+./build/tools/sigmos_cli --csv data/lab04_scores.csv --mu0 78 --alpha 0.05
+
+# Manual summary, Z-test, right tail
+./build/tools/sigmos_cli --kind z --n 36 --mean 82.417 --sd 9.65 --mu0 78 --tail right
+
+# Probability Lab
+./build/tools/sigmos_cli --dist normal --mu 100 --sigma 15 --x 115 --clt 30
+./build/tools/sigmos_cli --dist binomial --trials 10 --p 0.5 --x 5
+./build/tools/sigmos_cli --dist poisson --lambda 3 --x 2 --markdown
 ```
+
+## Lua helper tools (`tools/*.lua`, standard library only)
+
+| Tool | Purpose |
+|---|---|
+| `reference_values.lua` | recomputes lab_04 from the CSV with an independent implementation (Lanczos gamma + regularised incomplete beta) and compares 16 values; `--check` for ctest |
+| `check_layering.lua` | architecture guard: Qt-free core/data, no optics leftovers, no HTML/JS, Lua-only tools, AUTOUIC enabled |
+| `session_fixture.lua` | writes / round-trips a demo `.sigmos` session for UI testing |
+
+They run as ctest checks when a Lua interpreter is found (`cmake` reports `Lua: …` at configure
+time); otherwise the C++ tests remain the source of truth.
 
 ## Input rules
 
@@ -78,18 +100,13 @@ The CLI mirrors the same flow:
 | `x̄`, `μ0` | finite numbers |
 | `σ` / `s` | finite and **> 0** |
 | confidence | strictly between 0 % and 100 % |
-| α | strictly between 0 and 1 |
+| `α` | strictly between 0 and 1 |
+| normal `σ` | finite and > 0 |
+| binomial `n`, `p` | `n` whole ≥ 1, `0 < p < 1` |
+| Poisson `λ` | > 0 |
+| discrete query `k` | whole, ≥ 0, ≤ `n` for binomial |
 
-Violations are highlighted on the field, reported in the error banner, and set the toolbar badge
-to **INPUT ERROR**; no stale result is shown.
-
-## Window shortcuts
-
-`Ctrl+O` import CSV · `Ctrl+L` load `lab04_scores.csv` · `F5` recalculate · `Ctrl+R` reset ·
-`Ctrl+E` export Markdown · `Ctrl+Shift+E` export results CSV.
-
-The chrome mirrors the Figma workbench: 34 px title bar, 26 px menu row, 218 px navigation
-sidebar, 78 px analysis toolbar, then the 244 / 454 / 308 px panel row and a 26 px status bar.
+Violations highlight the field, fill the error banner and set the toolbar badge to **INPUT ERROR**.
 
 ## Data format
 
@@ -101,26 +118,29 @@ student_id,section,score
 ...
 ```
 
-The parser accepts `,`, `;` and tab delimiters, quoted fields, a UTF-8 BOM, `#` comments, and
+The parser accepts `,`, `;` and tab delimiters, quoted fields, a UTF-8 BOM, `#` comments and
 missing/non-numeric cells (skipped). The score column is chosen by name (`score`, case-insensitive)
 or defaults to the most populated numeric column.
 
-## Testing
+## Tests
 
-`ctest` runs four dependency-free suites:
+`ctest` runs nine dependency-free binaries:
 
-- **test_statistics** — normal/Student-t CDF, p-values, critical values, confidence intervals,
-  validation, formatting, report content.
-- **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells, sample `s`,
-  the shipped `lab04_scores.csv`.
-- **test_curve** — shading probabilities sum to the p-value, rejection mass equals α, tap geometry.
-- **test_layering** — the core never includes Qt or UI headers, and no PHY104 optics remain.
+* **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
+* **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
+* **test_curve** — chart geometry shared by the widget and the CLI.
+* **test_distributions** — normal/binomial/Poisson PDF-PMF-CDF tables, validation, CLT sampler.
+* **test_calculator** — precedence, implicit multiplication, functions, errors, `Ans`/history.
+* **test_latex** — plain maths → LaTeX, validation, plain-text mirror, number formatting.
+* **test_session** — run bookkeeping, `.sigmos` round-trip, rejected files, report text.
+* **test_session_store** — atomic save, listing, reload, deletion, error paths.
+* **test_layering** — core/data stay Qt-free, no HTML, no optics, AUTOUIC enabled.
 
-## Notes
+With Lua installed, `lua_reference_values`, `lua_session_fixture` and `lua_layering_guard` join them.
 
-- The UI in this repository is built against **Qt 6 Widgets only** (no Qt Charts): the chart is a
-  custom `QWidget` painter fed by Qt-free geometry in `src/core/CurvePlot.*`.
-- `preview/index.html` is a browser mirror of the same layout and math, useful for reviewing the
-  design where Qt cannot be installed. It is not part of the shipped application.
+## Status
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/FORMULAS.md](docs/FORMULAS.md).
+The engine, the store, the CLI, the Lua tools and all tests are in place. The Qt layer is being
+moved onto Designer `.ui` forms (the layout work for the Figma `lab_04` workbench is already
+mapped in `docs/ARCHITECTURE.md`); the current widget sources in `src/ui/` are the transition
+state and are replaced page by page.

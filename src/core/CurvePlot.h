@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace math105 {
+namespace sigmos {
 
 struct CurvePoint {
     double x = 0.0;
@@ -47,4 +47,4 @@ double curveDensity(TestKind kind, double x, double df);
 /// shading is split into the two tails; the stored `probability` values sum to p.
 CurvePlot buildCurvePlot(const TestResult& result, int samples = 241);
 
-} // namespace math105
+} // namespace sigmos

@@ -21,7 +21,7 @@
 
 #include <functional>
 
-namespace math105::ui {
+namespace sigmos::ui {
 namespace {
 
 QPushButton* makeNavItem(const QString& text, bool active, QWidget* parent) {
@@ -48,7 +48,7 @@ void addNavSpacing(QVBoxLayout* layout) {
 } // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("MATH 105 Stats \u00b7 Workbench"));
+    setWindowTitle(QStringLiteral("Sigmos \u00b7 Workbench"));
     resize(1280, 800);
     setMinimumSize(1280, 760);
 
@@ -102,8 +102,8 @@ QWidget* MainWindow::buildTitleBar() {
     mark->setAlignment(Qt::AlignCenter);
     layout->addWidget(mark);
 
-    layout->addWidget(makeLabel(QStringLiteral("MATH 105 Stats"), QStringLiteral("appTitle"), bar));
-    layout->addWidget(makeLabel(QStringLiteral("\u2014 lab_04.math105"),
+    layout->addWidget(makeLabel(QStringLiteral("Sigmos"), QStringLiteral("appTitle"), bar));
+    layout->addWidget(makeLabel(QStringLiteral("\u2014 lab_04.sigmos"),
                                 QStringLiteral("appDocument"), bar));
     layout->addStretch();
 
@@ -182,7 +182,7 @@ QWidget* MainWindow::buildMenuRow() {
                   [this] { workbench_->focusCsvSummary(); });
 
     auto* helpMenu = bar->addMenu(tr("Help"));
-    addMenuAction(helpMenu, tr("About MATH 105 Stats"), QKeySequence(),
+    addMenuAction(helpMenu, tr("About Sigmos"), QKeySequence(),
                   [this] { showAbout(); });
 
     layout->addWidget(bar);
@@ -219,7 +219,7 @@ QWidget* MainWindow::buildSidebar() {
     brandTextLayout->setContentsMargins(0, 0, 0, 0);
     brandTextLayout->setSpacing(0);
     brandTextLayout->addWidget(
-        makeLabel(QStringLiteral("MATH 105"), QStringLiteral("brandPrimary"), brandText));
+        makeLabel(QStringLiteral("Sigmos"), QStringLiteral("brandPrimary"), brandText));
     brandTextLayout->addWidget(
         makeLabel(QStringLiteral("STATS WORKBENCH"), QStringLiteral("brandSecondary"), brandText));
     brandLayout->addWidget(brandText);
@@ -291,7 +291,7 @@ QWidget* MainWindow::buildFooter() {
     layout->addStretch();
 
     statusRight_ = makeLabel(
-        QStringLiteral("MATH 105 Stats %1  \u00b7  build %2  \u00b7  %3")
+        QStringLiteral("Sigmos %1  \u00b7  build %2  \u00b7  %3")
             .arg(QString::fromLatin1(kVersion), QString::fromLatin1(kBuildCommit),
                  QString::fromLatin1(kBuildDate)),
         QStringLiteral("statusText"), footer);
@@ -311,8 +311,8 @@ void MainWindow::showStatusNotice(const QString& text) {
 
 void MainWindow::showAbout() {
     QMessageBox::about(
-        this, tr("About MATH 105 Stats"),
-        tr("<b>MATH 105 Stats</b> %1<br/>"
+        this, tr("About Sigmos"),
+        tr("<b>Sigmos</b> %1<br/>"
            "Probability &amp; statistics workbench \u00b7 one-sample inference.<br/><br/>"
            "build %2 \u00b7 %3<br/>"
            "Qt-free core (math, CSV, report) + Qt 6 widgets.")
@@ -320,4 +320,4 @@ void MainWindow::showAbout() {
                  QString::fromLatin1(kBuildDate)));
 }
 
-} // namespace math105::ui
+} // namespace sigmos::ui

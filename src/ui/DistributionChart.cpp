@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace math105::ui {
+namespace sigmos::ui {
 namespace {
 
 QFont monoFont(double points, bool bold = false) {
@@ -231,4 +231,4 @@ void DistributionChart::paintEvent(QPaintEvent*) {
     painter.restore();
 }
 
-} // namespace math105::ui
+} // namespace sigmos::ui

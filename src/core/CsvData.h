@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace math105 {
+namespace sigmos {
 
 struct CsvParseResult {
     bool ok = false;
@@ -50,4 +50,4 @@ SampleSummary summarize(const std::vector<double>& values);
 /// Reads a whole file; on failure `error` explains why (missing file, permissions).
 bool readTextFile(const std::string& path, std::string& text, std::string& error);
 
-} // namespace math105
+} // namespace sigmos

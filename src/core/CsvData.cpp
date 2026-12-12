@@ -6,7 +6,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace math105 {
+namespace sigmos {
 namespace {
 
 std::string trim(std::string text) {
@@ -315,4 +315,4 @@ bool readTextFile(const std::string& path, std::string& text, std::string& error
     return true;
 }
 
-} // namespace math105
+} // namespace sigmos
