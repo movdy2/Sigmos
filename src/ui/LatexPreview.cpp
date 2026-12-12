@@ -8,6 +8,8 @@
 #include <QPaintEvent>
 
 #include <algorithm>
+#include <QtGlobal>
+
 #include <vector>
 
 namespace sigmos::ui {
@@ -36,7 +38,7 @@ struct Metrics {
 
 struct Parser {
     const QString& source;
-    std::size_t pos = 0;
+    qsizetype pos = 0;
 
     explicit Parser(const QString& text) : source(text) {}
 
