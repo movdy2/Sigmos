@@ -56,7 +56,7 @@ the core, CLI and tests only instead of failing.
 Start the app, keep the defaults (`n = 36`, `x̄ = 82.42`, `s = 9.65`, `μ0 = 78`, 95 %, α = 0.05,
 t-test, two-tailed) and it opens on a calculated result. Or:
 
-1. Click **CSV** → **LOAD lab04_scores.csv** (or **IMPORT CSV…** for another sheet).
+1. Click **CSV** → **LOAD lab04_scores.csv** (or **IMPORT CSV…**, also `Ctrl+O` / the sidebar).
 2. Pick the score column; the engine derives `n`, `x̄` and `s` and runs the t-test.
 3. Switch **Z-test** when σ is genuinely known, or change the tail to `LEFT` / `RIGHT`.
 4. **EXPORT .MD** produces a report ready for the methodology/results slides; **EXPORT .CSV**
@@ -80,8 +80,16 @@ The CLI mirrors the same flow:
 | confidence | strictly between 0 % and 100 % |
 | α | strictly between 0 and 1 |
 
-Violations are highlighted on the field, reported in the error banner, and set the header badge
+Violations are highlighted on the field, reported in the error banner, and set the toolbar badge
 to **INPUT ERROR**; no stale result is shown.
+
+## Window shortcuts
+
+`Ctrl+O` import CSV · `Ctrl+L` load `lab04_scores.csv` · `F5` recalculate · `Ctrl+R` reset ·
+`Ctrl+E` export Markdown · `Ctrl+Shift+E` export results CSV.
+
+The chrome mirrors the Figma workbench: 34 px title bar, 26 px menu row, 218 px navigation
+sidebar, 78 px analysis toolbar, then the 244 / 454 / 308 px panel row and a 26 px status bar.
 
 ## Data format
 
