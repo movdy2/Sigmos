@@ -34,6 +34,7 @@ jobs:
       - name: Configure Qt workbench
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release > /tmp/cfg.txt 2>&1 || true
+          cmake --build build --parallel > /tmp/build.txt 2>&1 || true
 
       - name: Report failure back to the pull request
         if: always()
@@ -45,7 +46,11 @@ jobs:
             echo '```'
             tail -30 /tmp/inventory.txt || true
             echo '---- cmake configure ----'
-            tail -80 /tmp/cfg.txt || true
+            tail -20 /tmp/cfg.txt || true
+            echo '---- build errors ----'
+            grep -E "error:|FAILED:" /tmp/build.txt | head -60 || true
+            echo '---- build tail ----'
+            tail -40 /tmp/build.txt || true
             echo '```'
           } > /tmp/comment.md
           gh pr comment 4 --body-file /tmp/comment.md || cat /tmp/comment.md
