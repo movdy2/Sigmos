@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ProbabilityLabPage</class>
+ <widget class="QWidget" name="ProbabilityLabPage">
+  <layout class="QHBoxLayout" name="rootLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>16</number></property>
+   <property name="topMargin"><number>12</number></property>
+   <property name="rightMargin"><number>16</number></property>
+   <property name="bottomMargin"><number>12</number></property>
+   <item>
+    <widget class="QFrame" name="controlsPanel">
+     <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
+     <property name="maximumSize"><size><width>300</width><height>16777215</height></size></property>
+     <layout class="QVBoxLayout" name="controlsLayout">
+      <property name="spacing"><number>10</number></property>
+      <property name="leftMargin"><number>14</number></property>
+      <property name="topMargin"><number>14</number></property>
+      <property name="rightMargin"><number>14</number></property>
+      <property name="bottomMargin"><number>14</number></property>
+      <item>
+       <layout class="QHBoxLayout" name="controlsHeaderLayout">
+        <item><widget class="QLabel" name="controlsTitle"><property name="text"><string>DISTRIBUTION</string></property></widget></item>
+        <item><spacer name="controlsHeaderSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+        <item><widget class="QLabel" name="distChip"><property name="text"><string>LAB 05</string></property></widget></item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QComboBox" name="distCombo">
+        <property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+        <item><property name="text"><string>Normal · Gaussian</string></property></item>
+        <item><property name="text"><string>Binomial</string></property></item>
+        <item><property name="text"><string>Poisson</string></property></item>
+       </widget>
+      </item>
+      <item>
+       <widget class="QStackedWidget" name="paramStack">
+        <widget class="QWidget" name="normalPage">
+         <layout class="QGridLayout" name="normalLayout">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="muCaption"><property name="text"><string>MEAN μ</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="muEdit"><property name="text"><string>100</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="sigmaCaption"><property name="text"><string>STD DEV σ</string></property></widget></item>
+          <item row="1" column="1"><widget class="QLineEdit" name="sigmaEdit"><property name="text"><string>15</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="binomialPage">
+         <layout class="QGridLayout" name="binomialLayout">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="trialsCaption"><property name="text"><string>TRIALS n</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="trialsEdit"><property name="text"><string>10</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="pCaption"><property name="text"><string>PROBABILITY p</string></property></widget></item>
+          <item row="1" column="1"><widget class="QLineEdit" name="pEdit"><property name="text"><string>0.5</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="poissonPage">
+         <layout class="QGridLayout" name="poissonLayout">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="rateCaption"><property name="text"><string>RATE λ</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="rateEdit"><property name="text"><string>3</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
+       </widget>
+      </item>
+      <item><widget class="QLabel" name="queryCaption"><property name="text"><string>QUERY POINT x</string></property></widget></item>
+      <item><widget class="QLineEdit" name="queryEdit"><property name="text"><string>115</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+      <item><widget class="QPushButton" name="btnCalculate"><property name="minimumSize"><size><width>0</width><height>34</height></size></property><property name="text"><string>COMPUTE PROBABILITY</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+      <item><widget class="Line" name="controlsDivider"><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+      <item><widget class="QLabel" name="cltTitle"><property name="text"><string>CLT SIMULATION</string></property></widget></item>
+      <item>
+       <layout class="QGridLayout" name="cltGrid">
+        <property name="horizontalSpacing"><number>8</number></property>
+        <property name="verticalSpacing"><number>8</number></property>
+        <item row="0" column="0"><widget class="QLabel" name="cltNCaption"><property name="text"><string>SAMPLE SIZE n</string></property></widget></item>
+        <item row="0" column="1"><widget class="QLineEdit" name="cltNEdit"><property name="text"><string>30</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+        <item row="1" column="0"><widget class="QLabel" name="cltTrialsCaption"><property name="text"><string>TRIALS</string></property></widget></item>
+        <item row="1" column="1"><widget class="QLineEdit" name="cltTrialsEdit"><property name="text"><string>400</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+       </layout>
+      </item>
+      <item><widget class="QPushButton" name="btnSimulate"><property name="minimumSize"><size><width>0</width><height>32</height></size></property><property name="text"><string>SIMULATE SAMPLE MEANS</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+      <item><widget class="QLabel" name="errorLabel"><property name="text"><string></string></property><property name="wordWrap"><bool>true</bool></property><property name="visible"><bool>false</bool></property></widget></item>
+      <item><spacer name="controlsSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QWidget" name="plotPanel" native="true">
+     <layout class="QVBoxLayout" name="plotLayout">
+      <property name="spacing"><number>12</number></property>
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item>
+       <widget class="QFrame" name="plotFrame">
+        <layout class="QVBoxLayout" name="plotFrameLayout">
+         <property name="spacing"><number>8</number></property>
+         <property name="leftMargin"><number>14</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>14</number></property>
+         <property name="bottomMargin"><number>12</number></property>
+         <item>
+          <layout class="QHBoxLayout" name="plotHeaderLayout">
+           <item><widget class="QLabel" name="plotTitle"><property name="text"><string>DISTRIBUTION SHAPE</string></property></widget></item>
+           <item><spacer name="plotHeaderSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+           <item><widget class="QLabel" name="plotChip"><property name="text"><string>NORMAL</string></property></widget></item>
+          </layout>
+         </item>
+         <item><widget class="QLabel" name="plotSubtitle"><property name="text"><string>μ = 100.00  σ = 15.00</string></property></widget></item>
+         <item>
+          <widget class="sigmos::ui::ProbabilityChart" name="chart" native="true">
+           <property name="minimumSize"><size><width>0</width><height>280</height></size></property>
+           <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>1</verstretch></sizepolicy></property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="plotLegendLayout">
+           <item><widget class="QLabel" name="legendDensity"><property name="text"><string>● DENSITY</string></property></widget></item>
+           <item><widget class="QLabel" name="legendQuery"><property name="text"><string>● QUERY POINT</string></property></widget></item>
+           <item><widget class="QLabel" name="legendArea"><property name="text"><string>● SHADED PROBABILITY</string></property></widget></item>
+           <item><spacer name="plotLegendSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>10</width><height>10</height></size></property></spacer></item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="cltCard">
+        <layout class="QVBoxLayout" name="cltCardLayout">
+         <property name="spacing"><number>6</number></property>
+         <property name="leftMargin"><number>14</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>14</number></property>
+         <property name="bottomMargin"><number>12</number></property>
+         <item><widget class="QLabel" name="cltCardTitle"><property name="text"><string>SAMPLING SIMULATION</string></property></widget></item>
+         <item>
+          <layout class="QHBoxLayout" name="cltMetricsLayout">
+           <property name="spacing"><number>14</number></property>
+           <item><layout class="QVBoxLayout" name="cltMeansLayout"><property name="spacing"><number>2</number></property><item><widget class="QLabel" name="cltMeansCaption"><property name="text"><string>MEAN OF MEANS</string></property></widget></item><item><widget class="QLabel" name="cltMeans"><property name="text"><string>—</string></property></widget></item></layout></item>
+           <item><layout class="QVBoxLayout" name="cltSdLayout"><property name="spacing"><number>2</number></property><item><widget class="QLabel" name="cltSdCaption"><property name="text"><string>SD OF MEANS</string></property></widget></item><item><widget class="QLabel" name="cltSd"><property name="text"><string>—</string></property></widget></item></layout></item>
+           <item><layout class="QVBoxLayout" name="cltSeLayout"><property name="spacing"><number>2</number></property><item><widget class="QLabel" name="cltSeCaption"><property name="text"><string>THEORY σ/√n</string></property></widget></item><item><widget class="QLabel" name="cltSe"><property name="text"><string>—</string></property></widget></item></layout></item>
+           <item><spacer name="cltMetricsSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>10</width><height>10</height></size></property></spacer></item>
+          </layout>
+         </item>
+         <item><widget class="QLabel" name="cltSummary"><property name="text"><string>Run the simulation to compare the sampled spread with σ/√n.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="readoutPanel">
+     <property name="minimumSize"><size><width>308</width><height>0</height></size></property>
+     <property name="maximumSize"><size><width>308</width><height>16777215</height></size></property>
+     <layout class="QVBoxLayout" name="readoutLayout">
+      <property name="spacing"><number>5</number></property>
+      <property name="leftMargin"><number>14</number></property>
+      <property name="topMargin"><number>14</number></property>
+      <property name="rightMargin"><number>14</number></property>
+      <property name="bottomMargin"><number>12</number></property>
+      <item>
+       <layout class="QHBoxLayout" name="readoutHeaderLayout">
+        <item><widget class="QLabel" name="readoutTitle"><property name="text"><string>PROBABILITY REGISTER</string></property></widget></item>
+        <item><spacer name="readoutHeaderSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+        <item><widget class="QLabel" name="statusBadge"><property name="text"><string>READY</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       </layout>
+      </item>
+      <item><widget class="QLabel" name="densityCaption"><property name="text"><string>P(X = x) / f(x)</string></property></widget></item>
+      <item><widget class="QLabel" name="probValue"><property name="text"><string>—</string></property></widget></item>
+      <item><widget class="QLabel" name="probCaption"><property name="text"><string>WAITING FOR VALID INPUT</string></property></widget></item>
+      <item><widget class="Line" name="readoutDivider1"><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+      <item><widget class="QLabel" name="lowerTail"><property name="text"><string>P(X ≤ x) —</string></property></widget></item>
+      <item><widget class="QLabel" name="strictLower"><property name="text"><string>P(X &lt; x) —</string></property></widget></item>
+      <item><widget class="QLabel" name="upperTail"><property name="text"><string>P(X &gt; x) —</string></property></widget></item>
+      <item><widget class="Line" name="readoutDivider2"><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+      <item><widget class="QLabel" name="statMean"><property name="text"><string>MEAN —</string></property></widget></item>
+      <item><widget class="QLabel" name="statVariance"><property name="text"><string>VARIANCE —</string></property></widget></item>
+      <item><widget class="QLabel" name="statSd"><property name="text"><string>STD DEV —</string></property></widget></item>
+      <item><widget class="QLabel" name="queryPoint"><property name="text"><string>QUERY x —</string></property></widget></item>
+      <item><spacer name="readoutSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+      <item><widget class="QPushButton" name="btnExportMd"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>EXPORT REPORT .MD</string></property><property name="enabled"><bool>false</bool></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>sigmos::ui::ProbabilityChart</class>
+   <extends>QWidget</extends>
+   <header>ProbabilityChart.h</header>
+   <container>0</container>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
