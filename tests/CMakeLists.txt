@@ -1,0 +1,12 @@
+function(math105_add_test name)
+    add_executable(${name} ${name}.cpp)
+    target_link_libraries(${name} PRIVATE math105_core)
+    math105_enable_warnings(${name})
+    target_compile_definitions(${name} PRIVATE MATH105_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+math105_add_test(test_statistics)
+math105_add_test(test_csv)
+math105_add_test(test_curve)
+math105_add_test(test_layering)

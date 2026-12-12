@@ -1,0 +1,37 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev
+
+      - name: Configure (Qt workbench)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Configure (core only)
+        run: cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DMATH105_BUILD_GUI=OFF
+
+      - name: Build core
+        run: cmake --build build-core --parallel
+
+      - name: Core tests
+        run: ctest --test-dir build-core --output-on-failure
+
+      - name: CLI smoke test
+        run: ./build/tools/math105_cli --csv data/lab04_scores.csv --mu0 78 --alpha 0.05

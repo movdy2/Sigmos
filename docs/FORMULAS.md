@@ -1,0 +1,145 @@
+# Formulas and methodology — Math 105 lab 04
+
+This note collects the equations the workbench applies, the assumptions behind them, and the
+worked values for the shipped dataset. It is written to drop into the methodology and results
+slides.
+
+## Notation
+
+| Symbol | Meaning |
+|---|---|
+| `n` | sample size (number of observations) |
+| `x̄` | sample mean |
+| `μ0` | null hypothesis mean |
+| `σ` | known population standard deviation (Z-test) |
+| `s` | sample standard deviation (t-test), denominator `n − 1` |
+| `SE` | standard error of the mean |
+| `α` | significance level |
+| `df` | degrees of freedom, `n − 1` |
+| `z_p`, `t_p,df` | standard normal / Student-t quantile at cumulative probability `p` |
+
+## Hypotheses and test statistic
+
+Two-tailed:
+
+```
+H0 : μ = μ0        H1 : μ ≠ μ0
+```
+
+Left-/right-tailed: `H1 : μ < μ0` / `H1 : μ > μ0`.
+
+```
+SE = σ / √n          (Z-test, σ known)
+SE = s / √n          (t-test, s estimated from the sample)
+
+z = (x̄ − μ0) / SE    ~ N(0, 1)
+t = (x̄ − μ0) / SE    ~ t(df),  df = n − 1
+```
+
+The t-test is the default when `s` comes from the data (the CSV path); the Z-test is used when σ
+is genuinely known before sampling.
+
+## p-value
+
+For an observed statistic `T`:
+
+```
+two-tailed   p = 2 · min(F(T), 1 − F(T))
+right-tailed p = 1 − F(T)
+left-tailed  p = F(T)
+```
+
+`F` is the CDF of the reference distribution (normal, or Student t with `n − 1` df).
+
+## Critical values and decision
+
+With the tail split `α* = α/2` (two-tailed) or `α* = α` (one-tailed):
+
+```
+c = z_{1−α*}   or   c = t_{1−α*, df}
+```
+
+Reject `H0` when `p < α` — equivalently when `|T| > c` (two-tailed), `T > c` (right) or
+`T < −c` (left). The match between the two rules is asserted in the tests through the region
+masses.
+
+## Confidence interval
+
+Two-sided interval at the chosen confidence level:
+
+```
+CI = x̄ ± q(1 − (1 − confidence)/2) · SE
+MOE = q(1 − (1 − confidence)/2) · SE
+```
+
+For a Z-test `q` is the normal quantile; for a t-test it is the Student-t quantile with `n − 1` df.
+The interval is reported independently of the tail choice, so the readout always gives a
+two-sided estimate alongside a one- or two-tailed p-value.
+
+## Effect size
+
+Cohen's d for a one-sample test:
+
+```
+d = (x̄ − μ0) / s
+```
+
+Reported with the conventional labels: `|d| < 0.2` negligible, `< 0.5` small, `< 0.8` medium,
+otherwise large. The label describes magnitude only — it is not a substitute for the decision.
+
+## Input validation
+
+| Field | Accepted |
+|---|---|
+| `n` | finite, whole, `≥ 1`; `≥ 2` for a t-test |
+| `x̄`, `μ0` | finite |
+| `σ`, `s` | finite, `> 0` (SE would be 0 or undefined otherwise) |
+| confidence | `0 < confidence < 1` |
+| α | `0 < α < 1` |
+
+The same checks run in the core, so the CLI and the GUI reject exactly the same inputs.
+
+## Worked example — `data/lab04_scores.csv`
+
+36 exam scores, `score` column, tested against `μ0 = 78`, `α = 0.05`, 95 % confidence,
+two-tailed t-test.
+
+```
+n  = 36
+x̄  = 82.4167
+s  = 9.6522
+SE = 9.6522 / √36 = 1.6087
+df = 35
+
+t  = (82.4167 − 78) / 1.6087 = 2.7455
+t_{0.975, 35} = 2.0301
+
+p  = 0.0095   (< 0.05  → reject H0)
+CI = 82.4167 ± 2.0301 · 1.6087 = [79.1508, 85.6825]
+MOE = 3.2658
+d  = 4.4167 / 9.6522 = 0.46   (small-to-medium magnitude)
+```
+
+Right-tailed version: `p = 0.0047`, critical `+1.6896`, same CI. The Z-test variant with
+`σ = 9.65` yields `z = 2.7463`, `p = 0.0060`.
+
+## Numerical accuracy
+
+| Quantity | Method | Checked against |
+|---|---|---|
+| `Φ(z)` | `std::erfc` | Φ(1.96) = 0.9750021048517795 |
+| `z_p` | bisection on Φ | z₀.₉₇₅ = 1.959963984540054 |
+| `F_t(t, df)` | regularised incomplete beta | t₀.₉₇₅,₁₀ = 2.228138852, t₀.₉₇₅,₉ = 2.262157163 |
+| p-values | CDF + symmetry | t = 2.7455, df = 35 → p = 0.009473, independent Simpson integration |
+
+Tolerances are `1e-9`–`1e-12` in `tests/test_statistics.cpp`; the chart test asserts that the
+shaded p-value regions sum to the reported p and the rejection regions to α to `1e-9`.
+
+## Assumptions to state in the report
+
+- Observations are independent and the score sample is representative.
+- The t-test assumes approximate normality of the sampling mean; `n = 36` makes the CLT a
+  reasonable justification, and the t distribution also covers the extra uncertainty in `s`.
+- The Z-test is only valid when σ is known from the population, not estimated from the same
+  sample.
+- Scores are treated as a continuous measurement on the exam scale.

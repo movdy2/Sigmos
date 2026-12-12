@@ -1,0 +1,3 @@
+add_executable(math105_cli stats_cli.cpp)
+target_link_libraries(math105_cli PRIVATE math105_core)
+math105_enable_warnings(math105_cli)
