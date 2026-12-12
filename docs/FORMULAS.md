@@ -1,4 +1,4 @@
-# Formulas and methodology — Math 105 lab 04
+# Formulas and methodology — Sigmos (Math 105 lab 04)
 
 This note collects the equations the workbench applies, the assumptions behind them, and the
 worked values for the shipped dataset. It is written to drop into the methodology and results
@@ -122,6 +122,26 @@ d  = 4.4167 / 9.6522 = 0.46   (small-to-medium magnitude)
 
 Right-tailed version: `p = 0.0047`, critical `+1.6896`, same CI. The Z-test variant with
 `σ = 9.65` yields `z = 2.7463`, `p = 0.0060`.
+
+## Probability Lab
+
+| Distribution | Density / mass | Mean | Variance |
+|---|---|---|---|
+| Normal `N(μ, σ²)` | `f(x) = 1/(σ√(2π)) · exp(−(x−μ)²/(2σ²))` | `μ` | `σ²` |
+| Binomial `B(n, p)` | `P(X = k) = C(n,k) pᵏ (1−p)ⁿ⁻ᵏ` | `np` | `np(1−p)` |
+| Poisson `P(λ)` | `P(X = k) = e^(−λ) λᵏ / k!` | `λ` | `λ` |
+
+Accumulated probabilities: `P(X ≤ x)` from the CDF; `P(X > x) = 1 − P(X ≤ x)`;
+`P(X < k) = P(X ≤ k) − P(X = k)` for the discrete kinds (for a continuous kind `<` and `≤` agree).
+
+**Central Limit Theorem panel.** Draw `m` samples of size `n` from the chosen distribution; the
+sample means have `E[x̄] = μ` and `SD[x̄] = σ/√n`. Sigmos uses a deterministic xorshift64* RNG with
+Box–Muller normals, Bernoulli sums for the binomial and Knuth's method for the Poisson, so the
+panel and `tests/test_distributions.cpp` see the same draws for the same seed.
+
+**LaTeX writer.** `Latex::fromPlainMath` maps `σ`, `μ`, `α`, `√`, `≤`, `±`, `·`, `²`, subscripts and
+combining macrons (`x̄` → `\bar{x}`) to LaTeX; `Latex::toPlainText` maps the report back to readable
+text so the printed session never depends on a TeX installation.
 
 ## Numerical accuracy
 

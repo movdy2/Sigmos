@@ -34,11 +34,11 @@
 #include <cmath>
 #include <utility>
 
-#ifndef MATH105_SOURCE_DIR
-#define MATH105_SOURCE_DIR "."
+#ifndef SIGMOS_SOURCE_DIR
+#define SIGMOS_SOURCE_DIR "."
 #endif
 
-namespace math105::ui {
+namespace sigmos::ui {
 namespace {
 
 QString number(double value, int decimals) {
@@ -884,7 +884,7 @@ void WorkbenchPage::updateSpreadLabels() {
 
 QString WorkbenchPage::sampleDatasetPath() const {
     const QString source =
-        QStringLiteral(MATH105_SOURCE_DIR) + QStringLiteral("/data/lab04_scores.csv");
+        QStringLiteral(SIGMOS_SOURCE_DIR) + QStringLiteral("/data/lab04_scores.csv");
     if (QFileInfo::exists(source)) {
         return source;
     }
@@ -1109,7 +1109,7 @@ void WorkbenchPage::updateInterpretation() {
     effectLabel_->setText(QStringLiteral("Cohen's d = %1 \u00b7 %2 effect")
                               .arg(number(result_.effectSize, 2),
                                    QString::fromStdString(effectSizeLabel(result_.effectSize))));
-    interpretationText_->setText(QString::fromStdString(math105::interpretationText(result_)));
+    interpretationText_->setText(QString::fromStdString(sigmos::interpretationText(result_)));
 }
 
 void WorkbenchPage::setDecision(const QString& text, const QString& state) {
@@ -1147,7 +1147,7 @@ void WorkbenchPage::exportMarkdown() {
     }
     const QString path = QFileDialog::getSaveFileName(
         this, tr("Export Markdown report"),
-        QDir(directory).filePath(QStringLiteral("math105_report.md")),
+        QDir(directory).filePath(QStringLiteral("sigmos_report.md")),
         tr("Markdown (*.md)"));
     if (path.isEmpty()) {
         return;
@@ -1174,7 +1174,7 @@ void WorkbenchPage::exportCsv() {
     }
     const QString path = QFileDialog::getSaveFileName(
         this, tr("Export results CSV"),
-        QDir(directory).filePath(QStringLiteral("math105_results.csv")),
+        QDir(directory).filePath(QStringLiteral("sigmos_results.csv")),
         tr("CSV (*.csv)"));
     if (path.isEmpty()) {
         return;
@@ -1211,4 +1211,4 @@ void WorkbenchPage::markField(QLineEdit* edit, bool error) {
     repolish(edit);
 }
 
-} // namespace math105::ui
+} // namespace sigmos::ui

@@ -2,7 +2,7 @@
 // Number formatting shared by the LCD readout, the CLI and the exported report.
 #include <string>
 
-namespace math105::Format {
+namespace sigmos::Format {
 
 /// Fixed notation, 4 decimals by default: "82.4170"; non-finite values render as "n/a".
 std::string fixed(double value, int decimals = 4);
@@ -17,4 +17,4 @@ std::string percent(double fraction, int decimals = 1);
 /// "36" for whole numbers, otherwise fixed(2).
 std::string integer(double value);
 
-} // namespace math105::Format
+} // namespace sigmos::Format

@@ -1,0 +1,154 @@
+// Session model + text format: the `.sigmos` file round-trips, and bad files are rejected.
+#include "Report.h"
+#include "Session.h"
+
+#include <iostream>
+#include <string>
+
+namespace {
+
+int failures = 0;
+
+#define CHECK(condition)                                                                           \
+    do {                                                                                           \
+        if (!(condition)) {                                                                        \
+            ++failures;                                                                            \
+            std::cerr << "FAIL line " << __LINE__ << ": " #condition "\n";                         \
+        }                                                                                          \
+    } while (0)
+
+#define CHECK_EQUAL(actual, expected)                                                              \
+    do {                                                                                           \
+        const std::string value_ = (actual);                                                       \
+        const std::string wanted_ = (expected);                                                    \
+        if (value_ != wanted_) {                                                                   \
+            ++failures;                                                                            \
+            std::cerr << "FAIL line " << __LINE__ << ": got '" << value_ << "' wanted '" << wanted_ \
+                      << "'\n";                                                                    \
+        }                                                                                          \
+    } while (0)
+
+bool contains(const std::string& text, const std::string& fragment) {
+    return text.find(fragment) != std::string::npos;
+}
+
+void testRuns() {
+    sigmos::Session session;
+    CHECK(session.runCount() == 0);
+    CHECK(session.recent(5).empty());
+
+    const sigmos::RunRecord& first = session.addRun("Hypothesis test", "n = 36 · t-test", "p = 0.0095");
+    CHECK(first.id == 1);
+    session.addRun("Probability Lab", "Normal μ = 100 σ = 15", "P(X ≤ 115) = 0.8413");
+    const sigmos::RunRecord& third = session.addRun("Calculator", "1.96*sqrt(9.65^2/36)", "3.1526");
+    CHECK(third.id == 3);
+    CHECK(session.runCount() == 3);
+
+    const std::vector<sigmos::RunRecord> recent = session.recent(2);
+    CHECK(recent.size() == 2);
+    CHECK(recent.front().id == 3);
+    CHECK(recent.back().id == 2);
+
+    CHECK(session.removeRun(2));
+    CHECK(!session.removeRun(2));
+    CHECK(session.runCount() == 2);
+
+    const sigmos::RunRecord& fourth = session.addRun("Probability Lab", "Poisson λ = 3", "P(X = 2) = 0.2240");
+    CHECK(fourth.id == 4);   // ids never reuse a removed id
+}
+
+void testRoundTrip() {
+    sigmos::Session session;
+    session.setTitle("lab_04 · t-test and notes");
+    session.setNotes("Mean score rose to 82.4.\nSecond line with a tab\tinside.");
+    session.addEquation({"Standard error", "SE = s/\\sqrt{n}"});
+    session.addEquation({"Test statistic", "t = \\frac{\\bar{x} - \\mu_0}{s/\\sqrt{n}}"});
+    session.addRun("Hypothesis test", "n = 36, s = 9.6522, μ0 = 78", "t = 2.7455 · p = 0.0095", true);
+    session.addRun("Calculator", "bad input", "input error", false);
+    session.setLastExport("/tmp/sigmos-report.md");
+
+    const std::string text = session.toText();
+    CHECK(contains(text, "sigmos-session 1"));
+    CHECK(contains(text, "run\t1"));
+
+    sigmos::Session restored;
+    std::string error;
+    CHECK(sigmos::Session::fromText(text, restored, &error));
+    CHECK(error.empty());
+    CHECK_EQUAL(restored.title(), session.title());
+    CHECK_EQUAL(restored.notes(), session.notes());
+    CHECK_EQUAL(restored.lastExport(), session.lastExport());
+    CHECK(restored.equations().size() == 2);
+    CHECK_EQUAL(restored.equations()[1].title, "Test statistic");
+    CHECK(restored.runCount() == 2);
+    CHECK(!restored.runs()[1].valid);
+
+    // Re-serialising the parsed session reproduces the file byte for byte.
+    CHECK_EQUAL(restored.toText(), text);
+
+    // A restored session keeps counting ids where the file stopped.
+    const sigmos::RunRecord& next = restored.addRun("Calculator", "2+2", "4");
+    CHECK(next.id == 3);
+}
+
+void testBadInput() {
+    sigmos::Session session;
+    std::string error;
+
+    CHECK(!sigmos::Session::fromText("", session, &error));
+    CHECK(contains(error, "empty"));
+
+    CHECK(!sigmos::Session::fromText("something else\n", session, &error));
+    CHECK(contains(error, "header"));
+
+    CHECK(!sigmos::Session::fromText("sigmos-session 1\nmystery\t1\n", session, &error));
+    CHECK(contains(error, "unknown entry"));
+    CHECK(session.runCount() == 0);   // untouched on failure
+}
+
+void testSlug() {
+    CHECK_EQUAL(sigmos::Session::slug("Lab 04 · t-test"), "lab-04-t-test");
+    CHECK_EQUAL(sigmos::Session::slug("   "), "session");
+    CHECK_EQUAL(sigmos::Session::slug("A/B"), "a-b");
+}
+
+void testReports() {
+    sigmos::Session session;
+    session.setTitle("lab_04");
+    session.setNotes("Notes body");
+    session.addEquation({"Standard error", "SE = s/\\sqrt{n}"});
+    session.addRun("Hypothesis test", "n = 36 · t-test", "p = 0.0095");
+
+    const std::string markdown = sigmos::sessionMarkdown(session, "2026-12-12 22:41");
+    CHECK(contains(markdown, "# SIGMOS"));
+    CHECK(contains(markdown, "Notes body"));
+    CHECK(contains(markdown, "SE = s/\\sqrt{n}"));
+    CHECK(contains(markdown, "sqrt(n)"));
+    CHECK(contains(markdown, "| 1 | Hypothesis test |"));
+
+    const std::string text = sigmos::sessionPlainText(session, "2026-12-12 22:41");
+    CHECK(contains(text, "SIGMOS · SESSION REPORT"));
+    CHECK(contains(text, "#1  Hypothesis test"));
+    CHECK(contains(text, "input  n = 36 · t-test"));
+    CHECK(text.find('<') == std::string::npos);   // never HTML
+
+    sigmos::Session empty;
+    CHECK(contains(sigmos::sessionPlainText(empty, ""), "No run saved yet"));
+}
+
+} // namespace
+
+int main() {
+    testRuns();
+    testRoundTrip();
+    testBadInput();
+    testSlug();
+    testReports();
+
+    if (failures == 0) {
+        std::cout << "test_session: all checks passed\n";
+        return 0;
+    }
+    std::cerr << "test_session: " << failures << " failure(s)\n";
+    return 1;
+}
