@@ -27,8 +27,8 @@ add_library(sigmos_ui STATIC
     MainWindow.cpp
     ${SIGMOS_FORMS}
 )
-target_include_directories(sigmos_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(sigmos_ui PUBLIC sigmos_core Qt6::Widgets Qt6::PrintSupport)
+target_include_directories(sigmos_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src/data)
+target_link_libraries(sigmos_ui PUBLIC sigmos_core sigmos_data Qt6::Widgets Qt6::PrintSupport)
 target_compile_definitions(sigmos_ui PRIVATE SIGMOS_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 sigmos_enable_warnings(sigmos_ui STRICT)
 
