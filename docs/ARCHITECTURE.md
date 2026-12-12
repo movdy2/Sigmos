@@ -61,17 +61,20 @@ double precision for the quantiles this app displays.
 
 ## UI composition
 
-`MainWindow` owns the header (brand, breadcrumb, dataset chip, status badge, version), the
-workbench page and the footer (engine caption, dataset, build identity).
+`MainWindow` reproduces the Figma window chrome: a 34 px title bar (Σ mark, document name,
+window controls), a 26 px menu row (`File`, `Edit`, `Data`, `Help`), the 218 px navigation sidebar
+(brand mark, nav items, build identity) and a 26 px status bar (engine caption, dataset, build).
 
-`WorkbenchPage` builds three columns:
+`WorkbenchPage` fills the workspace to the right of the sidebar:
 
-1. **Data source** (fixed 318 px): MANUAL/CSV segmented switch, validated fields, test model,
-   tail toggle, run/reset, formula reference, error banner.
-2. **Chart column** (stretch): custom-painted sampling distribution, legend, sample summary and
-   interpretation cards.
-3. **LCD readout** (fixed 342 px): p-value hero, tabular monospace metrics, decision badge and
-   export buttons.
+1. **Analysis toolbar** (78 px): test title, live model subtitle, dataset chip, `READY` /
+   `CALCULATED` / `INPUT ERROR` badge, `RUN TEST` and `RESET`.
+2. **Data and parameters** (fixed 244 px, `#3c3836`, radius 6, 14 px padding): MANUAL/CSV
+   segmented switch, a two-column field grid, test model, tail toggle, error banner, formula.
+3. **Visualization and assumptions** (stretch, ≥ 454 px): custom-painted sampling distribution,
+   legend, sample-summary and model-interpretation cards.
+4. **Results and summary** (fixed 308 px, LCD `#28333b`): p-value hero, tabular monospace metrics,
+   decision badge and export buttons.
 
 State changes are synchronous: every edit re-parses, validates, recalculates and repaints. A
 `syncing_` guard prevents CSV population from firing intermediate calculations.
@@ -91,8 +94,8 @@ and invalid fields; widgets are repolished after a property changes.
 ## Build identity
 
 CMake reads the version from the top-level `project(...)` and captures the short git commit, then
-generates `build/src/core/version.h`. The header shows `v0.1.0`; the footer shows the commit and
-build date. `math105_cli` prints the commit in its banner.
+generates `build/src/core/version.h`. The sidebar shows `v0.1.0` and the commit; the status bar
+shows the build date. `math105_cli` prints the commit in its banner.
 
 ## Enforcement
 

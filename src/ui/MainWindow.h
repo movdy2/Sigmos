@@ -14,13 +14,14 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
 
 private:
-    QWidget* buildHeader();
+    QWidget* buildTitleBar();
+    QWidget* buildMenuRow();
+    QWidget* buildSidebar();
     QWidget* buildFooter();
-    void setBadge(const QString& text, const QString& state);
+    void showStatusNotice(const QString& text);
+    void showAbout();
 
     WorkbenchPage* workbench_ = nullptr;
-    QLabel* statusBadge_ = nullptr;
-    QLabel* datasetChip_ = nullptr;
     QLabel* statusLeft_ = nullptr;
     QLabel* statusDataset_ = nullptr;
     QLabel* statusRight_ = nullptr;

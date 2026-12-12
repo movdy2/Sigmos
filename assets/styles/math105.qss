@@ -30,90 +30,208 @@ QLabel {
     background: transparent;
 }
 
-/* ---------------------------------------------------------------- header ---- */
+/* ------------------------------------------------------------ window chrome -- */
 
-QFrame#appHeader {
-    background: #32302f;
+QFrame#titleBar {
+    background: #242424;
     border: none;
     border-bottom: 1px solid #504945;
 }
 
-QLabel#brandPrimary {
+QLabel#appMark {
     color: #83a598;
     font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 700;
+    min-width: 16px;
 }
 
-QLabel#brandSecondary {
-    color: #a89984;
+QLabel#appTitle {
+    color: #bdaa93;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+QLabel#appDocument {
+    color: #928375;
     font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
-    font-size: 9px;
-    font-weight: 700;
+    font-size: 10px;
 }
 
-QFrame#headerDivider {
-    background: #504945;
+QPushButton#windowControl,
+QPushButton#windowControlClose {
+    background: transparent;
     border: none;
-}
-
-QLabel#breadcrumb {
-    color: #928374;
+    border-radius: 4px;
+    color: #928375;
     font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
-    font-size: 9px;
+    font-size: 11px;
 }
 
-QLabel#versionTag {
+QPushButton#windowControl:hover {
+    background: #3c3836;
+    color: #ebdbb2;
+}
+
+QPushButton#windowControlClose:hover {
+    background: #cc241d;
+    color: #fbf1c7;
+}
+
+QFrame#appMenuBar {
+    background: #282828;
+    border: none;
+    border-bottom: 1px solid #504945;
+}
+
+QMenuBar#appMenuBarWidget {
+    background: transparent;
+    border: none;
+    padding: 0px;
+}
+
+QMenuBar#appMenuBarWidget::item {
+    background: transparent;
+    color: #a89984;
+    font-size: 11px;
+    padding: 3px 10px;
+    margin: 1px 1px;
+    border-radius: 4px;
+}
+
+QMenuBar#appMenuBarWidget::item:selected {
+    background: #3c3836;
+    color: #ebdbb2;
+}
+
+QMenu {
+    background: #32302f;
+    border: 1px solid #504945;
+    border-radius: 6px;
+    padding: 5px;
+}
+
+QMenu::item {
+    color: #ebdbb2;
+    font-size: 11px;
+    padding: 6px 20px 6px 14px;
+    border-radius: 4px;
+}
+
+QMenu::item:selected {
+    background: #458588;
+    color: #fbf1c7;
+}
+
+QMenu::item:disabled {
+    color: #665c54;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: #504945;
+    margin: 5px 8px;
+}
+
+QLabel#menuHint {
     color: #665c54;
     font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
     font-size: 9px;
 }
 
-QLabel#chip,
-QLabel#datasetChip {
-    background: #3c3836;
-    border: 1px solid #504945;
-    border-radius: 9px;
-    color: #a89984;
-    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
-    font-size: 9px;
-    font-weight: 600;
-    padding: 2px 9px;
+/* ---------------------------------------------------------------- sidebar --- */
+
+QWidget#workspace {
+    background: #282828;
 }
 
-QLabel#datasetChip {
+QFrame#sidebar {
+    background: #282828;
+    border: none;
+    border-right: 1px solid #504945;
+}
+
+QLabel#brandMark {
+    background: #20333b;
+    border: 1px solid #458588;
+    border-radius: 4px;
     color: #83a598;
-    border-color: #458588;
-    background: rgba(69, 133, 136, 32);
-}
-
-QLabel#statusBadge {
-    background: #3c3836;
-    border: 1px solid #504945;
-    border-radius: 10px;
-    color: #928374;
     font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 700;
-    padding: 3px 13px;
 }
 
-QLabel#statusBadge[state="ready"] {
-    color: #b8bb26;
-    border-color: rgba(184, 187, 38, 140);
-    background: rgba(184, 187, 38, 26);
+QLabel#brandPrimary {
+    color: #ebdbb2;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
 }
 
-QLabel#statusBadge[state="calc"] {
-    color: #83a598;
-    border-color: #458588;
-    background: rgba(69, 133, 136, 46);
+QLabel#brandSecondary {
+    color: #928375;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
 }
 
-QLabel#statusBadge[state="error"] {
-    color: #fb4934;
-    border-color: #cc241d;
-    background: rgba(204, 36, 29, 46);
+QLabel#navSection {
+    color: #665c54;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 0px 0px 4px 10px;
+}
+
+QPushButton#navItem {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #928375;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 10px;
+    padding: 9px 10px;
+    min-height: 40px;
+    text-align: left;
+}
+
+QPushButton#navItem:hover {
+    background: #32302f;
+    color: #ebdbb2;
+}
+
+QPushButton#navItem[active="true"] {
+    background: #344549;
+    border: 1px solid #458588;
+    color: #ebdbb2;
+    font-weight: 700;
+}
+
+QLabel#sidebarMeta {
+    color: #665c54;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+}
+
+/* ---------------------------------------------------------------- toolbar --- */
+
+QFrame#analysisToolbar {
+    background: #282828;
+    border: none;
+    border-bottom: 1px solid #504945;
+}
+
+QLabel#toolbarTitle {
+    color: #ebdbb2;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+QLabel#toolbarSubtitle {
+    color: #928375;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
 }
 
 /* ---------------------------------------------------------------- footer ---- */
@@ -143,7 +261,7 @@ QFrame#card,
 QFrame#sourcePanel {
     background: #3c3836;
     border: 1px solid #504945;
-    border-radius: 10px;
+    border-radius: 6px;
 }
 
 QFrame#insetPanel {
@@ -430,7 +548,7 @@ QLabel#decisionBadge[decision="idle"] {
 QFrame#lcdPanel {
     background: #28333b;
     border: 1px solid #3f4b53;
-    border-radius: 10px;
+    border-radius: 6px;
 }
 
 QLabel#lcdTitle {
