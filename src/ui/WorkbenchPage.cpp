@@ -145,12 +145,105 @@ WorkbenchPage::WorkbenchPage(QWidget* parent) : QWidget(parent) {
 }
 
 void WorkbenchPage::buildUi() {
-    auto* root = new QHBoxLayout(this);
-    root->setContentsMargins(16, 16, 16, 12);
-    root->setSpacing(14);
-    root->addWidget(buildSourcePanel(), 0);
-    root->addWidget(buildChartColumn(), 1);
-    root->addWidget(buildReadoutPanel(), 0);
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
+
+    root->addWidget(buildToolbar());
+
+    auto* body = new QWidget(this);
+    auto* layout = new QHBoxLayout(body);
+    layout->setContentsMargins(16, 12, 16, 12);
+    layout->setSpacing(12);
+    layout->addWidget(buildSourcePanel(), 0);
+    layout->addWidget(buildChartColumn(), 1);
+    layout->addWidget(buildReadoutPanel(), 0);
+    root->addWidget(body, 1);
+}
+
+// ----------------------------------------------------------------------------- toolbar
+
+QWidget* WorkbenchPage::buildToolbar() {
+    auto* bar = new QFrame(this);
+    bar->setObjectName(QStringLiteral("analysisToolbar"));
+    bar->setFixedHeight(78);
+
+    auto* layout = new QHBoxLayout(bar);
+    layout->setContentsMargins(16, 0, 16, 0);
+    layout->setSpacing(12);
+
+    auto* titleBlock = new QWidget(bar);
+    auto* titleLayout = new QVBoxLayout(titleBlock);
+    titleLayout->setContentsMargins(0, 0, 0, 0);
+    titleLayout->setSpacing(2);
+    titleLayout->addWidget(makeLabel(tr("ONE-SAMPLE HYPOTHESIS TEST"),
+                                     QStringLiteral("toolbarTitle"), titleBlock));
+    toolbarSubtitle_ = makeLabel(tr("t-test \u00b7 sample s"), QStringLiteral("toolbarSubtitle"),
+                                 titleBlock);
+    titleLayout->addWidget(toolbarSubtitle_);
+    layout->addWidget(titleBlock);
+
+    layout->addSpacing(4);
+    datasetChip_ = makeChip(QStringLiteral("MANUAL INPUT"), bar);
+    datasetChip_->setObjectName(QStringLiteral("datasetChip"));
+    layout->addWidget(datasetChip_);
+    layout->addStretch();
+
+    statusBadge_ = new QLabel(tr("READY"), bar);
+    statusBadge_->setObjectName(QStringLiteral("statusBadge"));
+    statusBadge_->setProperty("state", QStringLiteral("ready"));
+    statusBadge_->setAlignment(Qt::AlignCenter);
+    statusBadge_->setMinimumHeight(24);
+    layout->addWidget(statusBadge_);
+
+    auto* runButton = new QPushButton(tr("RUN TEST"), bar);
+    runButton->setObjectName(QStringLiteral("primaryButton"));
+    runButton->setCursor(Qt::PointingHandCursor);
+    runButton->setMinimumHeight(34);
+    runButton->setMinimumWidth(112);
+    layout->addWidget(runButton);
+
+    auto* resetButton = new QPushButton(tr("RESET"), bar);
+    resetButton->setObjectName(QStringLiteral("ghostButton"));
+    resetButton->setCursor(Qt::PointingHandCursor);
+    resetButton->setMinimumHeight(34);
+    resetButton->setFixedWidth(76);
+    layout->addWidget(resetButton);
+
+    connect(runButton, &QPushButton::clicked, this, [this] { runCalculation(); });
+    connect(resetButton, &QPushButton::clicked, this, [this] { resetInputs(); });
+
+    return bar;
+}
+
+void WorkbenchPage::focusManualSummary() {
+    if (sourceStack_ == nullptr) {
+        return;
+    }
+    sourceStack_->setCurrentIndex(0);
+    manualButton_->setChecked(true);
+    csvButton_->setChecked(false);
+    nEdit_->setFocus();
+    nEdit_->selectAll();
+    showNotice(tr("Manual summary \u00b7 edit n, x\u0304, s and \u03bc\u2080"));
+}
+
+void WorkbenchPage::focusCsvSummary() {
+    if (sourceStack_ == nullptr) {
+        return;
+    }
+    sourceStack_->setCurrentIndex(1);
+    csvButton_->setChecked(true);
+    manualButton_->setChecked(false);
+    showNotice(tr("CSV summaries feed n, x\u0304 and s automatically"));
+}
+
+void WorkbenchPage::runCalculation() {
+    if (!ready_) {
+        return;
+    }
+    recalculate();
+    showNotice(tr("Test recalculated \u00b7 %1").arg(QString::fromStdString(datasetLabel_)));
 }
 
 // ----------------------------------------------------------------------------- source panel
@@ -158,12 +251,12 @@ void WorkbenchPage::buildUi() {
 QWidget* WorkbenchPage::buildSourcePanel() {
     auto* panel = makeCard(this);
     panel->setObjectName(QStringLiteral("sourcePanel"));
-    panel->setFixedWidth(318);
+    panel->setFixedWidth(244);
     panel->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
 
     auto* layout = new QVBoxLayout(panel);
-    layout->setContentsMargins(16, 16, 16, 16);
-    layout->setSpacing(11);
+    layout->setContentsMargins(14, 14, 14, 14);
+    layout->setSpacing(12);
 
     layout->addWidget(makeSectionHeader(tr("DATA SOURCE"), tr("LAB 04"), panel));
 
@@ -199,23 +292,6 @@ QWidget* WorkbenchPage::buildSourcePanel() {
     errorBanner_->setVisible(false);
     layout->addWidget(errorBanner_);
 
-    auto* actionRow = new QWidget(panel);
-    auto* actionLayout = new QHBoxLayout(actionRow);
-    actionLayout->setContentsMargins(0, 0, 0, 0);
-    actionLayout->setSpacing(8);
-    auto* runButton = new QPushButton(tr("RUN TEST"), actionRow);
-    runButton->setObjectName(QStringLiteral("primaryButton"));
-    runButton->setCursor(Qt::PointingHandCursor);
-    runButton->setMinimumHeight(38);
-    auto* resetButton = new QPushButton(tr("RESET"), actionRow);
-    resetButton->setObjectName(QStringLiteral("ghostButton"));
-    resetButton->setCursor(Qt::PointingHandCursor);
-    resetButton->setMinimumHeight(38);
-    resetButton->setFixedWidth(72);
-    actionLayout->addWidget(runButton, 1);
-    actionLayout->addWidget(resetButton);
-    layout->addWidget(actionRow);
-
     layout->addStretch();
     layout->addWidget(makeDivider(panel));
 
@@ -224,8 +300,6 @@ QWidget* WorkbenchPage::buildSourcePanel() {
     formulaText_->setTextInteractionFlags(Qt::TextSelectableByMouse);
     layout->addWidget(formulaText_);
 
-    connect(runButton, &QPushButton::clicked, this, [this] { recalculate(); });
-    connect(resetButton, &QPushButton::clicked, this, [this] { resetInputs(); });
     connect(manualButton_, &QPushButton::clicked, this, [this] {
         sourceStack_->setCurrentIndex(0);
         errorBanner_->setVisible(false);
@@ -242,28 +316,33 @@ QWidget* WorkbenchPage::buildManualPage() {
     auto* page = new QWidget(this);
     auto* layout = new QVBoxLayout(page);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(9);
+    layout->setSpacing(10);
 
-    layout->addWidget(makeFieldBlock(tr("SAMPLE SIZE  n"), nEdit_, QStringLiteral("36"), page,
-                                     new QIntValidator(0, 1000000000, page)));
-    layout->addWidget(makeFieldBlock(tr("SAMPLE MEAN  x\u0304"), meanEdit_, QStringLiteral("82.42"),
-                                     page, makeNumberValidator(page)));
-    layout->addWidget(makeFieldBlock(tr("SAMPLE s"), spreadEdit_, QStringLiteral("9.65"), page,
-                                     makeNumberValidator(page), &spreadFieldLabel_));
-    layout->addWidget(makeFieldBlock(tr("NULL MEAN  \u03bc\u2080"), nullEdit_, QStringLiteral("78"),
-                                     page, makeNumberValidator(page)));
+    auto* gridWidget = new QWidget(page);
+    auto* grid = new QGridLayout(gridWidget);
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setHorizontalSpacing(8);
+    grid->setVerticalSpacing(8);
 
-    auto* statisticsRow = new QWidget(page);
-    auto* statisticsLayout = new QHBoxLayout(statisticsRow);
-    statisticsLayout->setContentsMargins(0, 0, 0, 0);
-    statisticsLayout->setSpacing(10);
-    statisticsLayout->addWidget(makeFieldBlock(tr("CONFIDENCE %"), confidenceEdit_,
-                                                QStringLiteral("95"), statisticsRow,
-                                                makeNumberValidator(statisticsRow)));
-    statisticsLayout->addWidget(makeFieldBlock(tr("SIGNIFICANCE \u03b1"), alphaEdit_,
-                                                QStringLiteral("0.05"), statisticsRow,
-                                                makeNumberValidator(statisticsRow)));
-    layout->addWidget(statisticsRow);
+    grid->addWidget(makeFieldBlock(tr("SAMPLE n"), nEdit_, QStringLiteral("36"), gridWidget,
+                                   new QIntValidator(0, 1000000000, gridWidget)),
+                    0, 0);
+    grid->addWidget(makeFieldBlock(tr("MEAN x\u0304"), meanEdit_, QStringLiteral("82.42"),
+                                   gridWidget, makeNumberValidator(gridWidget)),
+                    0, 1);
+    grid->addWidget(makeFieldBlock(tr("SAMPLE s"), spreadEdit_, QStringLiteral("9.65"), gridWidget,
+                                   makeNumberValidator(gridWidget), &spreadFieldLabel_),
+                    1, 0);
+    grid->addWidget(makeFieldBlock(tr("NULL \u03bc\u2080"), nullEdit_, QStringLiteral("78"),
+                                   gridWidget, makeNumberValidator(gridWidget)),
+                    1, 1);
+    grid->addWidget(makeFieldBlock(tr("CONFIDENCE %"), confidenceEdit_, QStringLiteral("95"),
+                                   gridWidget, makeNumberValidator(gridWidget)),
+                    2, 0);
+    grid->addWidget(makeFieldBlock(tr("SIGNIFICANCE \u03b1"), alphaEdit_, QStringLiteral("0.05"),
+                                   gridWidget, makeNumberValidator(gridWidget)),
+                    2, 1);
+    layout->addWidget(gridWidget);
 
     auto* kindBlock = new QWidget(page);
     auto* kindLayout = new QVBoxLayout(kindBlock);
@@ -383,6 +462,7 @@ QWidget* WorkbenchPage::buildCsvPage() {
 
 QWidget* WorkbenchPage::buildChartColumn() {
     auto* column = new QWidget(this);
+    column->setMinimumWidth(454);
     auto* layout = new QVBoxLayout(column);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(12);
@@ -442,8 +522,8 @@ QWidget* WorkbenchPage::buildChartColumn() {
 QWidget* WorkbenchPage::buildSummaryCard() {
     auto* card = makeCard(this);
     auto* layout = new QVBoxLayout(card);
-    layout->setContentsMargins(16, 14, 16, 14);
-    layout->setSpacing(8);
+    layout->setContentsMargins(14, 12, 14, 12);
+    layout->setSpacing(7);
 
     layout->addWidget(makeSectionHeader(tr("SAMPLE SUMMARY"), tr("x\u0304 \u00b1 t \u00b7 SE"), card));
 
@@ -468,8 +548,8 @@ QWidget* WorkbenchPage::buildSummaryCard() {
 QWidget* WorkbenchPage::buildInterpretationCard() {
     auto* card = makeCard(this);
     auto* layout = new QVBoxLayout(card);
-    layout->setContentsMargins(16, 14, 16, 14);
-    layout->setSpacing(8);
+    layout->setContentsMargins(14, 12, 14, 12);
+    layout->setSpacing(7);
 
     layout->addWidget(makeSectionHeader(tr("MODEL INTERPRETATION"), tr("H\u2080 : \u03bc = \u03bc\u2080"),
                                         card));
@@ -498,12 +578,12 @@ QWidget* WorkbenchPage::buildInterpretationCard() {
 QWidget* WorkbenchPage::buildReadoutPanel() {
     auto* panel = makeCard(this);
     panel->setObjectName(QStringLiteral("lcdPanel"));
-    panel->setFixedWidth(342);
+    panel->setFixedWidth(308);
     panel->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
 
     auto* layout = new QVBoxLayout(panel);
-    layout->setContentsMargins(18, 16, 18, 14);
-    layout->setSpacing(6);
+    layout->setContentsMargins(14, 14, 14, 12);
+    layout->setSpacing(5);
 
     auto* headerRow = new QWidget(panel);
     auto* headerLayout = new QHBoxLayout(headerRow);
@@ -707,6 +787,21 @@ void WorkbenchPage::recalculate() {
         result_.kind == TestKind::ZTest
             ? QStringLiteral("Z \u00b7 NORMAL")
             : QStringLiteral("t \u00b7 df %1").arg(number(result_.df, 0)));
+
+    if (toolbarSubtitle_ != nullptr) {
+        toolbarSubtitle_->setText(
+            QStringLiteral("%1 \u00b7 n %2 \u00b7 x\u0304 %3 \u00b7 %4 %5 \u00b7 \u03bc\u2080 %6")
+                .arg(QString::fromLatin1(testKindLabel(result_.kind)),
+                     QString::fromStdString(Format::integer(result_.n)),
+                     number(result_.mean, 4),
+                     result_.kind == TestKind::ZTest ? QStringLiteral("\u03c3")
+                                                     : QStringLiteral("s"),
+                     number(result_.spread, 4),
+                     number(result_.nullMean, 4)));
+    }
+    if (datasetChip_ != nullptr) {
+        datasetChip_->setText(QString::fromStdString(datasetLabel_).toUpper());
+    }
 
     setStatus(datasetLabel_ == "manual input" ? tr("CALCULATED") : tr("CALCULATED \u00b7 CSV"),
               QStringLiteral("calc"));
@@ -1028,6 +1123,11 @@ void WorkbenchPage::setDecision(const QString& text, const QString& state) {
 }
 
 void WorkbenchPage::setStatus(const QString& text, const QString& state) {
+    if (statusBadge_ != nullptr) {
+        statusBadge_->setText(text);
+        statusBadge_->setProperty("state", state);
+        repolish(statusBadge_);
+    }
     emit statusChanged(text, state);
 }
 

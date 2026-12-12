@@ -22,17 +22,28 @@
   button { font:inherit; border:none; cursor:pointer; }
   .app { min-height:100vh; display:flex; flex-direction:column; }
 
-  /* header */
-  .app-header {
-    height:64px; flex:0 0 64px; display:flex; align-items:center; gap:16px;
-    padding:0 20px; background:var(--panel-deep); border-bottom:1px solid var(--border);
+  /* window chrome */
+  .titlebar {
+    height:34px; flex:0 0 34px; display:flex; align-items:center; gap:10px;
+    padding:0 6px 0 12px; background:#242424; border-bottom:1px solid var(--border);
   }
-  .brand { display:flex; flex-direction:column; line-height:1.15; }
-  .brand .name { font-family:var(--mono); font-size:20px; font-weight:700; color:var(--accent-soft); }
-  .brand .sub { font-family:var(--mono); font-size:9px; font-weight:700; color:var(--dim); letter-spacing:.04em; }
-  .divider-v { width:1px; height:34px; background:var(--border); }
-  .breadcrumb { font-family:var(--mono); font-size:9px; color:var(--muted); }
-  .spacer { flex:1; }
+  .app-mark { font-family:var(--mono); font-size:16px; font-weight:700; color:var(--accent-soft); }
+  .app-title { font-size:11px; font-weight:600; color:#bdaa93; }
+  .app-doc { font-family:var(--mono); font-size:10px; color:#928375; }
+  .win {
+    width:24px; height:24px; border-radius:4px; background:transparent;
+    color:#928375; font-family:var(--mono); font-size:11px; line-height:1;
+  }
+  .win:hover { background:var(--panel); color:var(--text); }
+  .win.close:hover { background:#cc241d; color:#fbf1c7; }
+  .menubar {
+    height:26px; flex:0 0 26px; display:flex; align-items:center; gap:2px;
+    padding:0 12px 0 6px; background:var(--canvas); border-bottom:1px solid var(--border);
+    font-size:11px; color:var(--dim);
+  }
+  .menubar span.item { padding:3px 10px; border-radius:4px; }
+  .menubar span.item:hover { background:var(--panel); color:var(--text); }
+  .menu-hint { font-family:var(--mono); font-size:9px; color:#665c54; }
   .chip {
     font-family:var(--mono); font-size:9px; font-weight:600; padding:2px 9px; border-radius:9px;
     border:1px solid var(--border); background:var(--panel); color:var(--dim); white-space:nowrap;
@@ -47,13 +58,52 @@
   .badge.error { color:var(--red); border-color:#cc241d; background:rgba(204,36,29,.18); }
   .version { font-family:var(--mono); font-size:9px; color:#665c54; }
 
+  /* sidebar */
+  .shell { flex:1; display:flex; min-height:0; }
+  .sidebar {
+    flex:0 0 218px; width:218px; display:flex; flex-direction:column; gap:4px;
+    padding:12px; background:var(--canvas); border-right:1px solid var(--border);
+  }
+  .brand { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .brand-mark {
+    width:28px; height:32px; display:flex; align-items:center; justify-content:center;
+    background:#20333b; border:1px solid var(--accent); border-radius:4px;
+    font-family:var(--mono); font-size:14px; font-weight:700; color:var(--accent-soft);
+  }
+  .brand-text { display:flex; flex-direction:column; line-height:1.15; }
+  .brand-text .name { font-family:var(--mono); font-size:12px; font-weight:700; color:var(--text); }
+  .brand-text .sub { font-family:var(--mono); font-size:8px; font-weight:700; color:#928375; letter-spacing:.04em; }
+  .nav-section { font-family:var(--mono); font-size:8px; font-weight:700; color:#665c54; padding:0 0 4px 10px; }
+  .nav-item {
+    min-height:40px; padding:9px 10px; text-align:left; border-radius:4px;
+    background:transparent; border:1px solid transparent; color:#928375;
+    font-family:var(--mono); font-size:10px;
+  }
+  .nav-item:hover { background:var(--panel-deep); color:var(--text); }
+  .nav-item.active { background:#344549; border-color:var(--accent); color:var(--text); font-weight:700; }
+  .nav-gap { height:6px; }
+  .nav-meta { font-family:var(--mono); font-size:8px; color:#665c54; }
+  .hr-lite { height:1px; background:var(--border); margin:6px 0 4px; }
+  .shell-main { flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; }
+
+  /* toolbar */
+  .toolbar {
+    height:78px; flex:0 0 78px; display:flex; align-items:center; gap:12px;
+    padding:0 16px; background:var(--canvas); border-bottom:1px solid var(--border);
+  }
+  .toolbar-text { display:flex; flex-direction:column; gap:2px; }
+  .toolbar-title { font-family:var(--mono); font-size:12px; font-weight:700; color:var(--text); }
+  .toolbar-sub { font-family:var(--mono); font-size:9px; color:#928375; }
+  .toolbar .primary { flex:0 0 112px; height:34px; }
+  .toolbar .ghost { flex:0 0 76px; width:76px; height:34px; }
+
   /* layout */
   .workbench {
-    flex:1; display:grid; grid-template-columns:318px minmax(420px,1fr) 342px;
-    gap:14px; padding:16px 16px 12px; min-height:0;
+    flex:1; display:grid; grid-template-columns:244px minmax(454px,1fr) 308px;
+    gap:12px; padding:12px 16px; min-height:0;
   }
   .card {
-    background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    background:var(--panel); border:1px solid var(--border); border-radius:6px;
     display:flex; flex-direction:column;
   }
   .panel-title-row { display:flex; align-items:center; gap:8px; }
@@ -63,7 +113,7 @@
   .panel-title-row .spacer { flex:1; }
 
   /* source */
-  .source { padding:16px; gap:11px; }
+  .source { padding:14px; gap:12px; }
   .mode { display:flex; }
   .mode button {
     flex:1; height:30px; background:var(--panel-deep); border:1px solid var(--border);
@@ -86,7 +136,8 @@
   .field select { cursor:pointer; text-align:left; }
   .field input:focus, .field select:focus { border-color:var(--accent); background:#2e3230; }
   .field input.invalid { border-color:var(--red); background:rgba(204,36,29,.12); color:var(--red); }
-  .field-row { display:flex; gap:10px; }
+  .field-row { display:flex; gap:8px; }
+  .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .field-row .field { flex:1; }
   .tail { display:flex; gap:6px; }
   .tail button {
@@ -148,7 +199,7 @@
   .interpretation { font-size:11px; line-height:1.55; color:#d5c4a1; }
 
   /* LCD */
-  .lcd { background:var(--lcd); border:1px solid #3f4b53; border-radius:10px; padding:16px 18px 14px; gap:6px; }
+  .lcd { background:var(--lcd); border:1px solid #3f4b53; border-radius:6px; padding:14px 14px 12px; gap:5px; }
   .lcd-head { display:flex; align-items:center; gap:8px; }
   .lcd-head .spacer { flex:1; }
   .lcd-title { font-family:var(--mono); font-size:10px; font-weight:700; color:var(--lcd-text); }
@@ -171,15 +222,16 @@
 
   /* footer */
   .footer {
-    flex:0 0 30px; height:30px; display:flex; align-items:center; gap:12px; padding:0 18px;
+    flex:0 0 26px; height:26px; display:flex; align-items:center; gap:12px; padding:0 16px;
     background:#242322; border-top:1px solid var(--border);
     font-family:var(--mono); font-size:9px; color:var(--muted);
   }
   .footer .strong { color:var(--dim); font-weight:700; }
   .footer .spacer { flex:1; }
   .footer .preview-tag { color:#665c54; }
-  @media (max-width:1100px) {
-    .workbench { grid-template-columns:300px minmax(400px,1fr); }
+  @media (max-width:1180px) {
+    .sidebar { flex:0 0 190px; width:190px; }
+    .workbench { grid-template-columns:230px minmax(400px,1fr); }
     .lcd { grid-column:1 / -1; }
     .cards { grid-template-columns:1fr; }
   }
@@ -187,21 +239,60 @@
 </head>
 <body>
 <div class="app">
-  <header class="app-header">
-    <div class="brand"><span class="name">MATH 105</span><span class="sub">STATS&nbsp;&nbsp;WORKBENCH</span></div>
-    <div class="divider-v"></div>
-    <div class="breadcrumb">PROBABILITY &amp; STATISTICS&nbsp; /&nbsp; LAB 04&nbsp; /&nbsp; NORMAL DISTRIBUTION &amp; ONE-SAMPLE TEST</div>
+  <div class="titlebar">
+    <span class="app-mark">Σ</span>
+    <span class="app-title">MATH 105 Stats</span>
+    <span class="app-doc">— lab_04.math105</span>
     <div class="spacer"></div>
-    <span class="chip dataset" id="datasetChip">MANUAL INPUT</span>
-    <span class="badge ready" id="statusBadge">READY</span>
-    <span class="version">v0.1.0</span>
-  </header>
+    <button class="win" aria-label="minimize">–</button>
+    <button class="win" aria-label="maximize">□</button>
+    <button class="win close" aria-label="close">✕</button>
+  </div>
+
+  <nav class="menubar">
+    <span class="item">File</span><span class="item">Edit</span><span class="item">Data</span><span class="item">Help</span>
+    <div class="spacer"></div>
+    <span class="menu-hint">lab_04 · one-sample inference</span>
+  </nav>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">Σ</span>
+        <div class="brand-text"><span class="name">MATH 105</span><span class="sub">STATS WORKBENCH</span></div>
+      </div>
+      <div class="nav-section">ANALYSIS</div>
+      <button class="nav-item active">Workbench</button>
+      <button class="nav-item">Two-sample test · soon</button>
+      <button class="nav-item">Distribution explorer</button>
+      <div class="nav-gap"></div>
+      <div class="nav-section">DATA</div>
+      <button class="nav-item" id="navSample">lab04_scores.csv</button>
+      <button class="nav-item" id="navImport">Import CSV…</button>
+      <div class="spacer"></div>
+      <div class="hr-lite"></div>
+      <div class="nav-meta">v0.1.0 · browser mirror</div>
+      <div class="nav-meta">normal CDF + Student t</div>
+    </aside>
+
+    <div class="shell-main">
+      <div class="toolbar">
+        <div class="toolbar-text">
+          <span class="toolbar-title">ONE-SAMPLE HYPOTHESIS TEST</span>
+          <span class="toolbar-sub" id="toolbarSub">t-test · sample s</span>
+        </div>
+        <span class="chip dataset" id="datasetChip">MANUAL INPUT</span>
+        <div class="spacer"></div>
+        <span class="badge ready" id="statusBadge">READY</span>
+        <button class="primary" id="runButton">RUN TEST</button>
+        <button class="ghost" id="resetButton">RESET</button>
+      </div>
 
   <main class="workbench">
     <!-- ---------------------------------------------------------- source -->
     <section class="card source">
       <div class="panel-title-row">
-        <span class="panel-title">DATA SOURCE</span><span class="spacer"></span>
+        <span class="panel-title">DATA AND PARAMETERS</span><span class="spacer"></span>
         <span class="chip">LAB 04</span>
       </div>
 
@@ -211,14 +302,16 @@
       </div>
 
       <div class="pane active" id="manualPane">
-        <div class="field"><label for="nInput">SAMPLE SIZE&nbsp; n</label>
-          <input id="nInput" value="36" inputmode="numeric" /></div>
-        <div class="field"><label for="meanInput">SAMPLE MEAN&nbsp; x̄</label>
-          <input id="meanInput" value="82.42" /></div>
-        <div class="field"><label for="spreadInput" id="spreadLabel">SAMPLE s</label>
-          <input id="spreadInput" value="9.65" /></div>
-        <div class="field"><label for="nullInput">NULL MEAN&nbsp; μ₀</label>
-          <input id="nullInput" value="78" /></div>
+        <div class="field-grid">
+          <div class="field"><label for="nInput">SAMPLE n</label>
+            <input id="nInput" value="36" inputmode="numeric" /></div>
+          <div class="field"><label for="meanInput">MEAN x̄</label>
+            <input id="meanInput" value="82.42" /></div>
+          <div class="field"><label for="spreadInput" id="spreadLabel">SAMPLE s</label>
+            <input id="spreadInput" value="9.65" /></div>
+          <div class="field"><label for="nullInput">NULL μ₀</label>
+            <input id="nullInput" value="78" /></div>
+        </div>
         <div class="field-row">
           <div class="field"><label for="confInput">CONFIDENCE %</label><input id="confInput" value="95" /></div>
           <div class="field"><label for="alphaInput">SIGNIFICANCE α</label><input id="alphaInput" value="0.05" /></div>
@@ -253,11 +346,6 @@
       </div>
 
       <div class="error-banner" id="errorBanner"></div>
-
-      <div class="actions">
-        <button class="primary" id="runButton">RUN TEST</button>
-        <button class="ghost" id="resetButton">RESET</button>
-      </div>
 
       <div class="formula" id="formula">SE = s / √n
 t = (x̄ − μ0) / SE
@@ -328,8 +416,10 @@ CI = x̄ ± t(1 − α/2, n−1) · SE</div>
         <button class="secondary" id="exportMd" disabled>EXPORT .MD</button>
         <button class="secondary" id="exportCsv" disabled>EXPORT .CSV</button>
       </div>
-    </aside>
-  </main>
+      </aside>
+      </main>
+    </div>
+  </div>
 
   <footer class="footer">
     <span>ENGINE · one-sample Z / t · normal CDF + Student t</span>
@@ -659,6 +749,7 @@ function showIssues(issues) {
   $('chartSubtitle').textContent = 'H₀ undefined · correct the highlighted fields';
   $('distTag').textContent = 'NO MODEL';
   setStatus('INPUT ERROR', 'error');
+  $('toolbarSub').textContent = 'correct the highlighted fields';
   state.result = null;
   drawChart(null);
   $('interpretation').textContent = 'Resolve the highlighted input to produce a decision.';
@@ -707,6 +798,10 @@ function render(result) {
   $('distTag').textContent = result.kind === 'z' ? 'Z · NORMAL' : `t · df ${fixed(result.df, 0)}`;
   $('exportMd').disabled = false; $('exportCsv').disabled = false;
   setStatus(state.dataset === 'manual input' ? 'CALCULATED' : 'CALCULATED · CSV', 'calc');
+  $('toolbarSub').textContent =
+    `${result.kind === 'z' ? 'z-test · known σ' : 't-test · sample s'} · n ${result.n} · ` +
+    `x̄ ${fixed(result.mean, 4)} · ${result.kind === 'z' ? 'σ' : 's'} ${fixed(result.spread, 4)} · ` +
+    `μ₀ ${fixed(result.nullMean, 4)}`;
   state.result = result;
   drawChart(result);
 }
@@ -1029,6 +1124,7 @@ $('resetButton').addEventListener('click', () => {
   $('errorBanner').classList.remove('visible');
   $('datasetChip').textContent = 'MANUAL INPUT';
   $('footerDataset').textContent = 'MANUAL INPUT';
+  $('toolbarSub').textContent = 't-test · sample s';
   $('fileLabel').textContent = 'No dataset loaded';
   $('columnSelect').innerHTML = '<option>—</option>';
   $('columnSelect').disabled = true;
@@ -1040,6 +1136,15 @@ $('resetButton').addEventListener('click', () => {
 });
 
 $('sampleButton').addEventListener('click', () => loadCsv(SAMPLE_CSV, 'lab04_scores.csv'));
+$('navSample').addEventListener('click', () => $('sampleButton').click());
+$('navImport').addEventListener('click', () => $('importButton').click());
+document.querySelectorAll('.nav-item:not([id])').forEach(item => {
+  item.addEventListener('click', () => {
+    if (item.classList.contains('active')) return;
+    item.classList.add('active');
+    setTimeout(() => item.classList.remove('active'), 700);
+  });
+});
 $('importButton').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', event => {
   const file = event.target.files[0];

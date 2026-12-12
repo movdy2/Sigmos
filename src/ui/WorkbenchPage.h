@@ -29,6 +29,16 @@ public:
     /// window has connected to the signals (construction happens before those connections).
     void initialize();
 
+    // Command surface used by the window menu bar and toolbar.
+    void runCalculation();
+    void importCsv();
+    void loadSampleDataset();
+    void resetInputs();
+    void exportMarkdown();
+    void exportCsv();
+    void focusManualSummary();
+    void focusCsvSummary();
+
 signals:
     void statusChanged(const QString& text, const QString& state);
     void datasetChanged(const QString& label);
@@ -36,6 +46,7 @@ signals:
 
 private:
     void buildUi();
+    QWidget* buildToolbar();
     QWidget* buildSourcePanel();
     QWidget* buildManualPage();
     QWidget* buildCsvPage();
@@ -47,11 +58,8 @@ private:
 
     bool collectSettings();
     void recalculate();
-    void resetInputs();
     void updateSpreadLabels();
 
-    void importCsv();
-    void loadSampleDataset();
     bool loadCsvFile(const QString& path);
     void populateColumns();
     void applyCsvColumn();
@@ -63,12 +71,9 @@ private:
     void updateInterpretation();
     void presentIssues(const std::vector<ValidationIssue>& issues);
     void setDecision(const QString& text, const QString& state);
-    void setChartEmpty(const QString& message);
     void setStatus(const QString& text, const QString& state);
     void showNotice(const QString& text);
 
-    void exportMarkdown();
-    void exportCsv();
     void clearFieldErrors();
     void markField(QLineEdit* edit, bool error);
 
@@ -125,6 +130,11 @@ private:
     QLabel* decisionBadge_ = nullptr;
     QLabel* effectLabel_ = nullptr;
     QLabel* interpretationText_ = nullptr;
+
+    // Toolbar
+    QLabel* toolbarSubtitle_ = nullptr;
+    QLabel* statusBadge_ = nullptr;
+    QLabel* datasetChip_ = nullptr;
 
     // LCD readout
     QLabel* pValueBig_ = nullptr;
