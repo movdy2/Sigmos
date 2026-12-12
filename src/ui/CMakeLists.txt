@@ -32,7 +32,7 @@ target_link_libraries(sigmos_ui PUBLIC sigmos_core Qt6::Widgets Qt6::PrintSuppor
 target_compile_definitions(sigmos_ui PRIVATE SIGMOS_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 sigmos_enable_warnings(sigmos_ui STRICT)
 
-add_executable(Sigmos main.cpp ${CMAKE_SOURCE_DIR}/assets/assets.qrc)
+add_executable(Sigmos ${CMAKE_SOURCE_DIR}/src/main.cpp ${CMAKE_SOURCE_DIR}/assets/assets.qrc)
 target_link_libraries(Sigmos PRIVATE sigmos_ui)
 sigmos_enable_warnings(Sigmos STRICT)
 
