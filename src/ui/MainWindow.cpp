@@ -1,323 +1,249 @@
 #include "MainWindow.h"
 
-#include "Components.h"
+#include "ui_MainWindow.h"
+
+#include "HypothesisPage.h"
+#include "NotesPage.h"
+#include "ProbabilityLabPage.h"
+#include "SessionPage.h"
+#include "SessionStore.h"
 #include "Theme.h"
-#include "WorkbenchPage.h"
+#include "UiSupport.h"
 #include "version.h"
 
-#include <QAction>
-#include <QKeySequence>
-#include <QFrame>
-#include <QHBoxLayout>
-#include <QLabel>
-#include <QMenu>
-#include <QMenuBar>
+#include <QAbstractButton>
+#include <QButtonGroup>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QSizePolicy>
 #include <QTimer>
-#include <QVBoxLayout>
-#include <QWidget>
-
-#include <functional>
+#include <QtGlobal>
 
 namespace sigmos::ui {
-namespace {
 
-QPushButton* makeNavItem(const QString& text, bool active, QWidget* parent) {
-    auto* button = new QPushButton(text, parent);
-    button->setObjectName(QStringLiteral("navItem"));
-    button->setProperty("active", active);
-    button->setCursor(Qt::PointingHandCursor);
-    button->setCheckable(false);
-    button->setMinimumHeight(40);
-    button->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-    button->setFocusPolicy(Qt::NoFocus);
-    return button;
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainWindow) {
+    ui_->setupUi(this);
+    setWindowTitle(QStringLiteral("Sigmos \u00b7 Math 105 Probability & Statistics"));
+    engineCaption_ = ui_->statusLeft->text();
+
+    buildPages();
+    connectSignals();
+    connectActions();
+    refreshSidebar();
+
+    showPage(0);
+    ui_->btnNavHypothesis->setChecked(true);
+    showStatus(engineCaption_, QStringLiteral("ready"));
+    ui_->appDocument->setText(QStringLiteral("\u2014 %1").arg(QString::fromStdString(session_.title())));
+    ui_->statusRight->setText(QStringLiteral("%1 %2")
+                                  .arg(QString::fromLatin1(kAppName),
+                                       QString::fromLatin1(kVersion)));
 }
 
-QLabel* makeNavSection(const QString& text, QWidget* parent) {
-    auto* label = makeLabel(text.toUpper(), QStringLiteral("navSection"), parent);
-    return label;
+MainWindow::~MainWindow() {
+    delete ui_;
 }
 
-void addNavSpacing(QVBoxLayout* layout) {
-    layout->addSpacing(6);
-}
+void MainWindow::buildPages() {
+    hypothesisPage_ = new HypothesisPage(this);
+    probabilityPage_ = new ProbabilityLabPage(this);
+    notesPage_ = new NotesPage(this);
+    sessionPage_ = new SessionPage(this);
 
-} // namespace
+    hypothesisPage_->attachSession(&session_);
+    probabilityPage_->attachSession(&session_);
+    notesPage_->attachSession(&session_);
+    sessionPage_->attachSession(&session_);
+    notesPage_->refreshFromSession();
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("Sigmos \u00b7 Workbench"));
-    resize(1280, 800);
-    setMinimumSize(1280, 760);
+    ui_->pages->addWidget(hypothesisPage_);
+    ui_->pages->addWidget(probabilityPage_);
+    ui_->pages->addWidget(notesPage_);
+    ui_->pages->addWidget(sessionPage_);
 
-    auto* central = new QWidget(this);
-    central->setObjectName(QStringLiteral("appRoot"));
-    central->setAttribute(Qt::WA_StyledBackground, true);
-
-    auto* layout = new QVBoxLayout(central);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(0);
-    layout->addWidget(buildTitleBar());
-    layout->addWidget(buildMenuRow());
-
-    auto* workspace = new QWidget(central);
-    workspace->setObjectName(QStringLiteral("workspace"));
-    workspace->setAttribute(Qt::WA_StyledBackground, true);
-    auto* workspaceLayout = new QHBoxLayout(workspace);
-    workspaceLayout->setContentsMargins(0, 0, 0, 0);
-    workspaceLayout->setSpacing(0);
-    workspaceLayout->addWidget(buildSidebar());
-
-    workbench_ = new WorkbenchPage(workspace);
-    workspaceLayout->addWidget(workbench_, 1);
-    layout->addWidget(workspace, 1);
-    layout->addWidget(buildFooter());
-    setCentralWidget(central);
-
-    connect(workbench_, &WorkbenchPage::statusChanged, this,
-            [this](const QString& text, const QString&) {
-                statusLeft_->setText(QStringLiteral("ENGINE \u00b7 %1").arg(text));
-            });
-    connect(workbench_, &WorkbenchPage::datasetChanged, this, [this](const QString& label) {
-        statusDataset_->setText(label.toUpper());
-    });
-    connect(workbench_, &WorkbenchPage::noticeRequested, this,
-            [this](const QString& text) { showStatusNotice(text); });
-
-    workbench_->initialize();
-}
-
-QWidget* MainWindow::buildTitleBar() {
-    auto* bar = new QFrame(this);
-    bar->setObjectName(QStringLiteral("titleBar"));
-    bar->setFixedHeight(34);
-
-    auto* layout = new QHBoxLayout(bar);
-    layout->setContentsMargins(12, 0, 6, 0);
-    layout->setSpacing(10);
-
-    auto* mark = makeLabel(QStringLiteral("\u03a3"), QStringLiteral("appMark"), bar);
-    mark->setAlignment(Qt::AlignCenter);
-    layout->addWidget(mark);
-
-    layout->addWidget(makeLabel(QStringLiteral("Sigmos"), QStringLiteral("appTitle"), bar));
-    layout->addWidget(makeLabel(QStringLiteral("\u2014 lab_04.sigmos"),
-                                QStringLiteral("appDocument"), bar));
-    layout->addStretch();
-
-    auto* minimize = new QPushButton(QStringLiteral("\u2013"), bar);
-    auto* maximize = new QPushButton(QStringLiteral("\u25a1"), bar);
-    auto* close = new QPushButton(QStringLiteral("\u2715"), bar);
-    minimize->setObjectName(QStringLiteral("windowControl"));
-    maximize->setObjectName(QStringLiteral("windowControl"));
-    close->setObjectName(QStringLiteral("windowControlClose"));
-    const auto controls = {minimize, maximize, close};
-    for (auto* button : controls) {
-        button->setFixedSize(24, 24);
-        button->setCursor(Qt::ArrowCursor);
-        button->setFocusPolicy(Qt::NoFocus);
-        layout->addWidget(button);
+    navGroup_ = new QButtonGroup(this);
+    navGroup_->setExclusive(true);
+    navGroup_->addButton(ui_->btnNavHypothesis, 0);
+    navGroup_->addButton(ui_->btnNavProbability, 1);
+    navGroup_->addButton(ui_->btnNavNotes, 2);
+    navGroup_->addButton(ui_->btnNavSession, 3);
+    for (QPushButton* button : {ui_->btnNavHypothesis, ui_->btnNavProbability, ui_->btnNavNotes,
+                               ui_->btnNavSession}) {
+        button->setCheckable(true);
+        button->setProperty("active", QStringLiteral("false"));
     }
-
-    connect(minimize, &QPushButton::clicked, this, [this] { showMinimized(); });
-    connect(maximize, &QPushButton::clicked, this, [this] {
-        setWindowState(isMaximized() ? Qt::WindowNoState : Qt::WindowMaximized);
-    });
-    connect(close, &QPushButton::clicked, this, [this] { close(); });
-
-    return bar;
 }
 
-QWidget* MainWindow::buildMenuRow() {
-    auto* row = new QFrame(this);
-    row->setObjectName(QStringLiteral("appMenuBar"));
-    row->setFixedHeight(26);
+void MainWindow::connectSignals() {
+    connect(navGroup_, &QButtonGroup::idClicked, this, [this](int id) { showPage(id); });
 
-    auto* layout = new QHBoxLayout(row);
-    layout->setContentsMargins(6, 0, 12, 0);
-    layout->setSpacing(0);
+    connect(ui_->btnMinimize, &QPushButton::clicked, this, &QWidget::showMinimized);
+    connect(ui_->btnMaximize, &QPushButton::clicked, this, [this] {
+        isMaximized() ? showNormal() : showMaximized();
+    });
+    connect(ui_->btnClose, &QPushButton::clicked, this, &QWidget::close);
 
-    auto* bar = new QMenuBar(row);
-    bar->setObjectName(QStringLiteral("appMenuBarWidget"));
-    bar->setNativeMenuBar(false);
-    bar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    connect(hypothesisPage_, &HypothesisPage::statusChanged, this, &MainWindow::showStatus);
+    connect(hypothesisPage_, &HypothesisPage::datasetChanged, this, [this](const QString& label) {
+        ui_->statusDataset->setText(label);
+    });
+    connect(hypothesisPage_, &HypothesisPage::noticeRequested, this, &MainWindow::showNotice);
+    connect(probabilityPage_, &ProbabilityLabPage::statusChanged, this, &MainWindow::showStatus);
+    connect(probabilityPage_, &ProbabilityLabPage::noticeRequested, this, &MainWindow::showNotice);
+    connect(notesPage_, &NotesPage::statusChanged, this, &MainWindow::showStatus);
+    connect(notesPage_, &NotesPage::noticeRequested, this, &MainWindow::showNotice);
+    connect(sessionPage_, &SessionPage::statusChanged, this, &MainWindow::showStatus);
+    connect(sessionPage_, &SessionPage::noticeRequested, this, &MainWindow::showNotice);
 
-    const auto addMenuAction = [this](QMenu* menu, const QString& text,
-                                      const QKeySequence& shortcut,
-                                      const std::function<void()>& handler) {
-        auto* action = new QAction(text, this);
-        if (!shortcut.isEmpty()) {
-            action->setShortcut(shortcut);
+    // Any page that writes to the session refreshes the sidebar counters and the Session page.
+    connect(hypothesisPage_, &HypothesisPage::runRecorded, this, &MainWindow::refreshWorkspace);
+    connect(probabilityPage_, &ProbabilityLabPage::runRecorded, this,
+            &MainWindow::refreshWorkspace);
+    connect(notesPage_, &NotesPage::sessionChanged, this, &MainWindow::refreshWorkspace);
+    connect(sessionPage_, &SessionPage::sessionChanged, this, &MainWindow::refreshWorkspace);
+    connect(sessionPage_, &SessionPage::sessionLoaded, this, [this] {
+        notesPage_->refreshFromSession();
+        refreshWorkspace();
+        ui_->appDocument->setText(
+            QStringLiteral("\u2014 %1").arg(QString::fromStdString(session_.title())));
+    });
+}
+
+void MainWindow::connectActions() {
+    connect(ui_->actionImportCsv, &QAction::triggered, this, [this] {
+        showPage(0);
+        hypothesisPage_->importCsv();
+    });
+    connect(ui_->actionLoadSample, &QAction::triggered, this, [this] {
+        showPage(0);
+        hypothesisPage_->loadSampleDataset();
+    });
+    connect(ui_->actionSaveSession, &QAction::triggered, this, [this] {
+        notesPage_->flushToSession();
+        showPage(3);
+        sessionPage_->saveSessionFile();
+    });
+    connect(ui_->actionOpenSession, &QAction::triggered, this, [this] {
+        showPage(3);
+        sessionPage_->refreshFileList();
+        sessionPage_->openSelectedSession();
+    });
+    connect(ui_->actionExportMarkdown, &QAction::triggered, this, &MainWindow::exportActivePage);
+    connect(ui_->actionPrintReport, &QAction::triggered, this, [this] {
+        notesPage_->flushToSession();
+        sessionPage_->refreshReport();
+        showPage(3);
+        sessionPage_->printReport();
+    });
+    connect(ui_->actionQuit, &QAction::triggered, this, &QWidget::close);
+    connect(ui_->actionRecalculate, &QAction::triggered, this, [this] {
+        if (ui_->pages->currentIndex() == 0) {
+            showPage(0);
+            hypothesisPage_->runCalculation();
+        } else {
+            showPage(1);
+            probabilityPage_->calculate();
         }
-        connect(action, &QAction::triggered, this, handler);
-        menu->addAction(action);
-    };
-
-    auto* fileMenu = bar->addMenu(tr("File"));
-    addMenuAction(fileMenu, tr("Import score CSV\u2026"), QKeySequence(QKeySequence::Open),
-                  [this] { workbench_->importCsv(); });
-    addMenuAction(fileMenu, tr("Load lab04_scores.csv"), QKeySequence(QStringLiteral("Ctrl+L")),
-                  [this] { workbench_->loadSampleDataset(); });
-    fileMenu->addSeparator();
-    addMenuAction(fileMenu, tr("Export report .md\u2026"), QKeySequence(QStringLiteral("Ctrl+E")),
-                  [this] { workbench_->exportMarkdown(); });
-    addMenuAction(fileMenu, tr("Export results .csv\u2026"),
-                  QKeySequence(QStringLiteral("Ctrl+Shift+E")),
-                  [this] { workbench_->exportCsv(); });
-    fileMenu->addSeparator();
-    addMenuAction(fileMenu, tr("Quit"), QKeySequence(QKeySequence::Quit), [this] { close(); });
-
-    auto* editMenu = bar->addMenu(tr("Edit"));
-    addMenuAction(editMenu, tr("Recalculate"), QKeySequence(QStringLiteral("F5")),
-                  [this] { workbench_->runCalculation(); });
-    addMenuAction(editMenu, tr("Reset inputs"), QKeySequence(QStringLiteral("Ctrl+R")),
-                  [this] { workbench_->resetInputs(); });
-
-    auto* dataMenu = bar->addMenu(tr("Data"));
-    addMenuAction(dataMenu, tr("Use manual summary"), QKeySequence(),
-                  [this] { workbench_->focusManualSummary(); });
-    addMenuAction(dataMenu, tr("Score column summary"), QKeySequence(),
-                  [this] { workbench_->focusCsvSummary(); });
-
-    auto* helpMenu = bar->addMenu(tr("Help"));
-    addMenuAction(helpMenu, tr("About Sigmos"), QKeySequence(),
-                  [this] { showAbout(); });
-
-    layout->addWidget(bar);
-    layout->addStretch();
-
-    layout->addWidget(makeLabel(QStringLiteral("lab_04 \u00b7 one-sample inference"),
-                                QStringLiteral("menuHint"), row));
-
-    return row;
+    });
+    connect(ui_->actionResetInputs, &QAction::triggered, this, &MainWindow::resetActivePage);
+    connect(ui_->actionShowHypothesis, &QAction::triggered, this, [this] { showPage(0); });
+    connect(ui_->actionShowProbability, &QAction::triggered, this, [this] { showPage(1); });
+    connect(ui_->actionShowNotes, &QAction::triggered, this, [this] { showPage(2); });
+    connect(ui_->actionShowSession, &QAction::triggered, this, [this] { showPage(3); });
+    connect(ui_->actionAbout, &QAction::triggered, this, &MainWindow::showAbout);
 }
 
-QWidget* MainWindow::buildSidebar() {
-    auto* sidebar = new QFrame(this);
-    sidebar->setObjectName(QStringLiteral("sidebar"));
-    sidebar->setFixedWidth(218);
-    sidebar->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
-
-    auto* layout = new QVBoxLayout(sidebar);
-    layout->setContentsMargins(12, 12, 12, 12);
-    layout->setSpacing(4);
-
-    auto* brand = new QWidget(sidebar);
-    auto* brandLayout = new QHBoxLayout(brand);
-    brandLayout->setContentsMargins(0, 0, 0, 0);
-    brandLayout->setSpacing(10);
-
-    auto* mark = makeLabel(QStringLiteral("\u03a3"), QStringLiteral("brandMark"), brand);
-    mark->setAlignment(Qt::AlignCenter);
-    mark->setFixedSize(28, 32);
-    brandLayout->addWidget(mark);
-
-    auto* brandText = new QWidget(brand);
-    auto* brandTextLayout = new QVBoxLayout(brandText);
-    brandTextLayout->setContentsMargins(0, 0, 0, 0);
-    brandTextLayout->setSpacing(0);
-    brandTextLayout->addWidget(
-        makeLabel(QStringLiteral("Sigmos"), QStringLiteral("brandPrimary"), brandText));
-    brandTextLayout->addWidget(
-        makeLabel(QStringLiteral("STATS WORKBENCH"), QStringLiteral("brandSecondary"), brandText));
-    brandLayout->addWidget(brandText);
-    brandLayout->addStretch();
-    layout->addWidget(brand);
-    layout->addSpacing(14);
-
-    layout->addWidget(makeNavSection(tr("Analysis"), sidebar));
-    layout->addWidget(makeNavItem(tr("Workbench"), true, sidebar));
-    layout->addWidget(makeNavItem(tr("Two-sample test \u00b7 soon"), false, sidebar));
-    layout->addWidget(makeNavItem(tr("Distribution explorer"), false, sidebar));
-    addNavSpacing(layout);
-
-    layout->addWidget(makeNavSection(tr("Data"), sidebar));
-    layout->addWidget(makeNavItem(tr("lab04_scores.csv"), false, sidebar));
-    layout->addWidget(makeNavItem(tr("Import CSV\u2026"), false, sidebar));
-    addNavSpacing(layout);
-
-    layout->addStretch();
-
-    layout->addWidget(makeDivider(sidebar));
-    layout->addSpacing(4);
-    layout->addWidget(makeLabel(QStringLiteral("v%1 \u00b7 %2")
-                                    .arg(QString::fromLatin1(kVersion),
-                                         QString::fromLatin1(kBuildCommit)),
-                                QStringLiteral("sidebarMeta"), sidebar));
-    layout->addWidget(makeLabel(QStringLiteral("normal CDF + Student t"),
-                                QStringLiteral("sidebarMeta"), sidebar));
-
-    // Navigation is intentionally honest about scope: only the workbench is live in lab 04.
-    const auto navItems = sidebar->findChildren<QPushButton*>(QStringLiteral("navItem"));
-    for (auto* item : navItems) {
-        const QString text = item->text();
-        connect(item, &QPushButton::clicked, this, [this, text] {
-            if (text.startsWith(QStringLiteral("Workbench"))) {
-                showStatusNotice(tr("Workbench \u00b7 one-sample hypothesis test"));
-            } else if (text.startsWith(QStringLiteral("lab04_scores"))) {
-                workbench_->loadSampleDataset();
-            } else if (text.startsWith(QStringLiteral("Import CSV"))) {
-                workbench_->importCsv();
-            } else {
-                showStatusNotice(
-                    tr("%1 \u00b7 planned for the next lab, not part of lab_04").arg(text));
-            }
-        });
+void MainWindow::showPage(int index) {
+    ui_->pages->setCurrentIndex(index);
+    if (QAbstractButton* button = navGroup_->button(index)) {
+        button->setChecked(true);
     }
-
-    return sidebar;
+    const int count = navGroup_->buttons().size();
+    for (int position = 0; position < count; ++position) {
+        QPushButton* button = qobject_cast<QPushButton*>(navGroup_->button(position));
+        if (button == nullptr) {
+            continue;
+        }
+        setState(button, "active", position == index ? QStringLiteral("true")
+                                                     : QStringLiteral("false"));
+    }
+    if (index == 3) {
+        notesPage_->flushToSession();
+        sessionPage_->refreshRuns();
+        sessionPage_->refreshReport();
+    }
 }
 
-QWidget* MainWindow::buildFooter() {
-    auto* footer = new QFrame(this);
-    footer->setObjectName(QStringLiteral("statusBar"));
-    footer->setFixedHeight(26);
-
-    auto* layout = new QHBoxLayout(footer);
-    layout->setContentsMargins(16, 0, 16, 0);
-    layout->setSpacing(12);
-
-    engineCaption_ = QStringLiteral("ENGINE \u00b7 one-sample Z / t \u00b7 normal CDF + Student t");
-    statusLeft_ = makeLabel(engineCaption_, QStringLiteral("statusText"), footer);
-    layout->addWidget(statusLeft_);
-
-    layout->addWidget(makeLabel(QStringLiteral("\u00b7"), QStringLiteral("statusText"), footer));
-
-    statusDataset_ = makeLabel(QStringLiteral("MANUAL INPUT"), QStringLiteral("statusTextStrong"),
-                               footer);
-    layout->addWidget(statusDataset_);
-    layout->addStretch();
-
-    statusRight_ = makeLabel(
-        QStringLiteral("Sigmos %1  \u00b7  build %2  \u00b7  %3")
-            .arg(QString::fromLatin1(kVersion), QString::fromLatin1(kBuildCommit),
-                 QString::fromLatin1(kBuildDate)),
-        QStringLiteral("statusText"), footer);
-    layout->addWidget(statusRight_);
-
-    return footer;
+void MainWindow::showStatus(const QString& text, const QString& state) {
+    ui_->statusLeft->setText(text);
+    ui_->statusLeft->setProperty("state", state);
+    repolish(ui_->statusLeft);
 }
 
-void MainWindow::showStatusNotice(const QString& text) {
-    statusLeft_->setText(text);
+void MainWindow::showNotice(const QString& text) {
+    ui_->statusRight->setText(text);
     QTimer::singleShot(6000, this, [this] {
-        if (statusLeft_ != nullptr) {
-            statusLeft_->setText(engineCaption_);
-        }
+        ui_->statusRight->setText(QStringLiteral("%1 %2")
+                                      .arg(QString::fromLatin1(kAppName),
+                                           QString::fromLatin1(kVersion)));
     });
 }
 
 void MainWindow::showAbout() {
-    QMessageBox::about(
-        this, tr("About Sigmos"),
-        tr("<b>Sigmos</b> %1<br/>"
-           "Probability &amp; statistics workbench \u00b7 one-sample inference.<br/><br/>"
-           "build %2 \u00b7 %3<br/>"
-           "Qt-free core (math, CSV, report) + Qt 6 widgets.")
-            .arg(QString::fromLatin1(kVersion), QString::fromLatin1(kBuildCommit),
-                 QString::fromLatin1(kBuildDate)));
+    const QString text =
+        QStringLiteral("<b>%1 %2</b><br>MATH 105 probability &amp; statistics workbench.<br><br>"
+                       "One-sample Z / t tests, normal · binomial · Poisson probabilities, "
+                       "sampling and CLT simulation, LaTeX notes, scientific calculator, "
+                       "session files and Markdown / CSV / print export.<br><br>"
+                       "Build %3 (%4) · Qt %5<br>Core engine tested with ctest, no GUI required.")
+            .arg(QString::fromLatin1(kAppName), QString::fromLatin1(kVersion),
+                 QString::fromLatin1(kBuildCommit), QString::fromLatin1(kBuildDate),
+                 QString::fromLatin1(qVersion()));
+    QMessageBox::about(this, QStringLiteral("About Sigmos"), text);
+}
+
+void MainWindow::refreshSidebar() {
+    ui_->sidebarMeta->setText(QStringLiteral("%1 run(s) \u00b7 %2 equation(s)")
+                                  .arg(session_.runCount())
+                                  .arg(session_.equations().size()));
+    ui_->sessionTitle->setText(QString::fromStdString(session_.title()));
+    ui_->sidebarBuild->setText(QStringLiteral("build %1 \u00b7 Qt %2")
+                                   .arg(QString::fromLatin1(kBuildCommit),
+                                        QString::fromLatin1(qVersion())));
+    ui_->statusDataset->setText(QStringLiteral("%1 run(s) saved").arg(session_.runCount()));
+}
+
+void MainWindow::refreshWorkspace() {
+    refreshSidebar();
+}
+
+void MainWindow::exportActivePage() {
+    switch (ui_->pages->currentIndex()) {
+    case 1:
+        probabilityPage_->exportMarkdown();
+        break;
+    case 3:
+        sessionPage_->exportCurrentSession();
+        break;
+    default:
+        showPage(0);
+        hypothesisPage_->exportMarkdown();
+        break;
+    }
+}
+
+void MainWindow::resetActivePage() {
+    switch (ui_->pages->currentIndex()) {
+    case 1:
+        probabilityPage_->resetInputs();
+        break;
+    case 2:
+        notesPage_->clearCalculator();
+        break;
+    default:
+        showPage(0);
+        hypothesisPage_->resetInputs();
+        break;
+    }
 }
 
 } // namespace sigmos::ui

@@ -1,30 +1,55 @@
 #pragma once
+// Workbench shell: hosts the four Designer pages inside the MainWindow.ui chrome and owns the
+// session that the pages fill.
+#include "Session.h"
+
 #include <QMainWindow>
 
+QT_BEGIN_NAMESPACE
+namespace Ui {
+class MainWindow;
+}
+QT_END_NAMESPACE
+
+class QButtonGroup;
 class QLabel;
 
 namespace sigmos::ui {
 
-class WorkbenchPage;
+class HypothesisPage;
+class ProbabilityLabPage;
+class NotesPage;
+class SessionPage;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
     explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow() override;
 
 private:
-    QWidget* buildTitleBar();
-    QWidget* buildMenuRow();
-    QWidget* buildSidebar();
-    QWidget* buildFooter();
-    void showStatusNotice(const QString& text);
+    void buildPages();
+    void connectSignals();
+    void connectActions();
+    void showPage(int index);
+    void showStatus(const QString& text, const QString& state);
+    void showNotice(const QString& text);
     void showAbout();
+    void refreshSidebar();
+    void refreshWorkspace();
+    void exportActivePage();
+    void resetActivePage();
 
-    WorkbenchPage* workbench_ = nullptr;
-    QLabel* statusLeft_ = nullptr;
-    QLabel* statusDataset_ = nullptr;
-    QLabel* statusRight_ = nullptr;
+    Ui::MainWindow* ui_ = nullptr;
+    QButtonGroup* navGroup_ = nullptr;
+
+    HypothesisPage* hypothesisPage_ = nullptr;
+    ProbabilityLabPage* probabilityPage_ = nullptr;
+    NotesPage* notesPage_ = nullptr;
+    SessionPage* sessionPage_ = nullptr;
+
+    sigmos::Session session_;
     QString engineCaption_;
 };
 
