@@ -29,6 +29,9 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QFile>
+#include <QHash>
 #include <QDir>
 #include <QImage>
 #include <QPixmap>
@@ -230,6 +233,24 @@ bool MainWindow::smokeVisitPages() {
     return true;
 }
 
+namespace {
+
+/// A page's shape without its pixels: how many widgets it has and where they sit. Two renders can
+/// agree on every colour and still be wrong - a form that loses a hundred labels paints a cleaner
+/// picture - so the baseline folder carries this beside the PNGs and the comparison reads both.
+QString pageShape(QWidget* page) {
+    QCryptographicHash hash(QCryptographicHash::Sha1);
+    const QList<QWidget*> widgets = page->findChildren<QWidget*>();
+    for (QWidget* widget : widgets) {
+        const QRect geometry = widget->geometry();
+        hash.addData(widget->metaObject()->className(), qstrlen(widget->metaObject()->className()));
+        hash.addData(reinterpret_cast<const char*>(&geometry), sizeof(geometry));
+    }
+    return QStringLiteral("%1 %2").arg(widgets.size()).arg(QString::fromLatin1(hash.result().toHex()));
+}
+
+}  // namespace
+
 bool MainWindow::captureScreens(const QString& directory) {
     QDir folder;
     if (!folder.mkpath(directory)) {
@@ -241,6 +262,7 @@ bool MainWindow::captureScreens(const QString& directory) {
     const sigmos::Language saved = language_;
     resize(kScreenWidth, kScreenHeight);
     bool ok = true;
+    QStringList manifest;
     const int pages = static_cast<int>(navGroup_->buttons().size());
     for (const sigmos::Language language : {sigmos::Language::English, sigmos::Language::Arabic}) {
         setLanguage(language);
@@ -252,11 +274,24 @@ bool MainWindow::captureScreens(const QString& directory) {
                 std::cerr << "sigmos screenshots: cannot write " << path.toStdString() << '\n';
                 ok = false;
             }
+            const QString name = screenFileName(page, language).section(QLatin1Char('.'), 0, 0);
+            manifest << name + QLatin1Char(' ') + pageShape(ui_->pages->currentWidget());
         }
     }
     setLanguage(saved);
     showPage(0);
     QCoreApplication::processEvents();
+
+    QFile shapes(folder.filePath(QStringLiteral("pages.txt")));
+    if (shapes.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        shapes.write(manifest.join(QLatin1Char('\n')).toUtf8());
+        shapes.write("\n");
+        shapes.close();
+    } else {
+        std::cerr << "sigmos screenshots: cannot write pages.txt\n";
+        ok = false;
+    }
+
     if (ok) {
         std::cout << "sigmos screenshots: " << (pages * 2) << " screens written to "
                   << directory.toStdString() << '\n';
@@ -269,6 +304,24 @@ bool MainWindow::compareScreens(const QString& directory) {
     resize(kScreenWidth, kScreenHeight);
     bool ok = true;
     int compared = 0;
+
+    // The structural half of the comparison. Pixels catch a moved pixel; shape catches a page that
+    // lost a hundred labels and painted something that still looks tidy. Absent manifest, the
+    // comparison is the pixels alone, which is how the folder was before this existed.
+    QHash<QString, QString> expectedShapes;
+    QFile shapes(QDir(directory).filePath(QStringLiteral("pages.txt")));
+    if (shapes.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        const QStringList lines =
+            QString::fromUtf8(shapes.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        for (const QString& line : lines) {
+            const QStringList parts = line.split(QLatin1Char(' '));
+            if (parts.size() == 3) {
+                expectedShapes.insert(parts.at(0), parts.at(1) + QLatin1Char(' ') + parts.at(2));
+            }
+        }
+        shapes.close();
+    }
+    int shapeChecks = 0;
     const int pages = static_cast<int>(navGroup_->buttons().size());
     for (const sigmos::Language language : {sigmos::Language::English, sigmos::Language::Arabic}) {
         setLanguage(language);
@@ -276,6 +329,17 @@ bool MainWindow::compareScreens(const QString& directory) {
             showPage(page);
             QCoreApplication::processEvents();
             const QString name = screenFileName(page, language);
+            const QString leaf = name.section(QLatin1Char('.'), 0, 0);
+            if (expectedShapes.contains(leaf)) {
+                const QString actual = pageShape(ui_->pages->currentWidget());
+                ++shapeChecks;
+                if (actual != expectedShapes.value(leaf)) {
+                    std::cerr << "sigmos screenshots: " << name.toStdString()
+                              << " changed shape (" << expectedShapes.value(leaf).toStdString()
+                              << " -> " << actual.toStdString() << ")\n";
+                    ok = false;
+                }
+            }
             const QImage fresh = grab().toImage().convertToFormat(QImage::Format_RGB32);
             const QImage baseline =
                 QImage(QDir(directory).filePath(name)).convertToFormat(QImage::Format_RGB32);
