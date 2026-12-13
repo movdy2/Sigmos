@@ -57,8 +57,10 @@ void checkSweep(const char* label, const sigmos::DistributionSpec& s, double aro
                       << " cdf=" << cumulative << "\n";
         }
     }
+    // A mean may legitimately be infinite - t with one degree of freedom has no finite variance,
+    // and neither has F(1,1) - and the panel says so in words. What it may never be is NaN.
     const sigmos::DistributionStats stats = sigmos::distributionStats(s);
-    if (!isFinite(stats.mean) || !isFinite(stats.variance)) {
+    if (std::isnan(stats.mean) || std::isnan(stats.variance)) {
         ++failures;
         std::cerr << "FAIL " << label << ": mean=" << stats.mean << " variance=" << stats.variance
                   << "\n";
@@ -170,6 +172,21 @@ int main() {
         const sigmos::CltResult a = sigmos::simulateSampling(spec(DistributionKind::Normal), 10, 20, 7u);
         const sigmos::CltResult b = sigmos::simulateSampling(spec(DistributionKind::Normal), 10, 20, 7u);
         CHECK(a.meanOfMeans == b.meanOfMeans);
+    }
+
+    // --- the two distributions whose moments genuinely do not exist ----------------------------
+    {
+        sigmos::DistributionSpec t = spec(DistributionKind::StudentT);
+        t.degrees = 1.0;
+        const sigmos::DistributionStats stats = sigmos::distributionStats(t);
+        CHECK(std::isinf(stats.variance));      // Cauchy: no second moment
+        CHECK(!std::isnan(stats.mean));
+
+        sigmos::DistributionSpec f = spec(DistributionKind::F);
+        f.degrees = 1.0;
+        f.degrees2 = 1.0;
+        const sigmos::DistributionStats heavy = sigmos::distributionStats(f);
+        CHECK(std::isinf(heavy.mean));          // df2 = 1: no first moment
     }
 
     // --- the quantile at the ends of the interval ----------------------------------------------
