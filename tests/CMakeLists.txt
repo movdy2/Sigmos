@@ -74,6 +74,12 @@ if(SIGMOS_LUA_EXECUTABLE)
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_translations.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_TRANSLATION_FILES})
 
+    # Every chapter says which textbook section it follows, and the book has to be one of the
+    # bibliography's.
+    add_test(NAME lua_citation_guard
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_citations.lua
+                     --root ${CMAKE_SOURCE_DIR})
+
     add_test(NAME lua_layering_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_layering.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_GUARD_FILES})
