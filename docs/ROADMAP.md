@@ -84,6 +84,14 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
+- [x] **Workbook export.** `src/core/XlsWriter` writes a real `.xlsx`: a stored ZIP with the five
+      package parts, inline strings, numbers as numbers and one bold cell format, no third-party
+      library. `Report::sessionWorkbook` lays out three sheets — the activity log (id as a number,
+      `yes`/`no` for validity), a key/value summary and the report line by line — and the Session
+      page exports it from **LOG .XLSX**. `test_xls` checks the container (central directory count,
+      every part well-formed by name), the cell types, the XML escaping, the sheet-name rules and
+      both refusals (no sheets, unwritable path).
+
 - [x] **The solver shows its working.** `SolveResult` carries `steps` (the formula, the same
       formula with the numbers in, the answer) and a `check`: the answer is put back through
       another form of the same relation and has to reproduce the value the student typed, to the

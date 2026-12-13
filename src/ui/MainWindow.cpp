@@ -112,7 +112,8 @@ bool MainWindow::smokeVisitPages() {
         QStringLiteral("expRateEdit"),   QStringLiteral("fDf2Edit"),
         QStringLiteral("estKindCombo"),  QStringLiteral("estMarginEdit"),
         QStringLiteral("residualTable"), QStringLiteral("tablesText"),
-        QStringLiteral("btnExportChapter"), QStringLiteral("btnExportRunsCsv")};
+        QStringLiteral("btnExportChapter"), QStringLiteral("btnExportRunsCsv"),
+        QStringLiteral("btnExportWorkbook")};
     for (const QString& name : widgets) {
         if (findChild<QWidget*>(name) == nullptr) {
             std::cerr << "sigmos smoke: missing widget " << name.toStdString() << '\n';

@@ -14,6 +14,7 @@ add_library(sigmos_core STATIC
     FormulaSheet.cpp
     StudyContent.cpp
     Localization.cpp
+    XlsWriter.cpp
 )
 target_include_directories(sigmos_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
