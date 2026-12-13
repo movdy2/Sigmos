@@ -78,7 +78,7 @@ int DesignPreview::checkAllForms() {
                            && page->width() == screen.width && page->height() == screen.height
                            && widgets > 0;
         std::cout << (built ? "design form ok: " : "design form broken: ") << screen.root << ' '
-                  << page->width << 'x' << page->height << " with " << widgets << " widgets\n";
+                  << page->width() << 'x' << page->height() << " with " << widgets << " widgets\n";
         if (!built) {
             ++failures;
         }
