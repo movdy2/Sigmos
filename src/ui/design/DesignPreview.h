@@ -24,6 +24,10 @@ public:
     /// runs this so ctest proves the screens come up, not only that they compile.
     static int checkAllForms();
 
+    /// Writes one PNG per form, named `design_<root>.png`, so `--screenshots` hands a reviewer the
+    /// converted screens beside the pages of the workbench.
+    static bool captureForms(const QString& directory);
+
 private:
     void showScreen(int index);
 

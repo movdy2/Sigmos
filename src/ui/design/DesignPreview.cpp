@@ -9,6 +9,8 @@
 #include "ui_TwoSampleTTest.h"
 
 #include <QComboBox>
+#include <QCoreApplication>
+#include <QDir>
 #include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -86,6 +88,37 @@ int DesignPreview::checkAllForms() {
         delete page;
     }
     return failures == 0 ? 0 : 1;
+}
+
+bool DesignPreview::captureForms(const QString& directory) {
+    QDir folder;
+    if (!folder.mkpath(directory)) {
+        std::cerr << "sigmos screenshots: cannot create " << directory.toStdString() << '\n';
+        return false;
+    }
+    folder = QDir(directory);
+    loadDesignFonts();
+    bool ok = true;
+    int written = 0;
+    for (const Screen& screen : kScreens) {
+        QWidget* page = screen.build();
+        page->ensurePolished();
+        QCoreApplication::processEvents();
+        const QString path =
+            folder.filePath(QStringLiteral("design_%1.png").arg(QString::fromLatin1(screen.root)));
+        if (page->grab().save(path, "PNG")) {
+            ++written;
+        } else {
+            std::cerr << "sigmos screenshots: cannot write " << path.toStdString() << '\n';
+            ok = false;
+        }
+        delete page;
+    }
+    if (ok) {
+        std::cout << "sigmos screenshots: " << written << " design screens written to "
+                  << directory.toStdString() << '\n';
+    }
+    return ok;
 }
 
 DesignPreview::DesignPreview(QWidget* parent) : QDialog(parent) {

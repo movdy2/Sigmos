@@ -83,7 +83,11 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     if (!screenshots.isEmpty()) {
-        return window.captureScreens(screenshots) ? 0 : 1;
+        // The pages of the workbench and the screens converted from the design, so one artifact shows
+        // both what the application is and what it was drawn from.
+        const bool pages = window.captureScreens(screenshots);
+        const bool forms = sigmos::ui::DesignPreview::captureForms(screenshots);
+        return pages && forms ? 0 : 1;
     }
     if (!checkScreenshots.isEmpty()) {
         return window.compareScreens(checkScreenshots) ? 0 : 1;
