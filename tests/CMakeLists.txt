@@ -104,6 +104,13 @@ if(SIGMOS_LUA_EXECUTABLE)
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_citations.lua
                      --root ${CMAKE_SOURCE_DIR})
 
+    # Every picture a design form paints has to be in the bundle: a missing one renders an empty box
+    # and says nothing.
+    file(GLOB SIGMOS_DESIGN_FORM_FILES ${CMAKE_SOURCE_DIR}/src/ui/design/*.ui)
+    add_test(NAME lua_design_assets
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_design_assets.lua
+                     --root ${CMAKE_SOURCE_DIR} ${SIGMOS_DESIGN_FORM_FILES})
+
     add_test(NAME lua_layering_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_layering.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_GUARD_FILES})
