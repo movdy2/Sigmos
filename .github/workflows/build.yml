@@ -301,7 +301,9 @@ jobs:
   # annotations are, and a broken Windows build has to say why.
   windows:
     name: workbench (Windows, MSVC)
-    runs-on: windows-latest
+    # windows-latest has moved to an image where the Visual Studio generator is not found; the
+    # 2022 image still ships the C++ workload the Qt MSVC build needs.
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
 
