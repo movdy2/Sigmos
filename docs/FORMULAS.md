@@ -146,6 +146,31 @@ Box–Muller normals, Bernoulli sums for the binomial, Knuth's method for the Po
 transform (bisection on the CDF) for the continuous kinds, so the panel and
 `tests/test_distributions.cpp` see the same draws for the same seed.
 
+## Sampling distributions (chapter 8)
+
+| Row of the table | Formula | Reads |
+|---|---|---|
+| t | `t_{α/2, ν}` from the t distribution | a mean with an estimated σ at small `n` |
+| z | `z_{α/2} = 1.95996...` at 95 % | the limit the t row approaches |
+| chi-square | `χ²_{α, ν}` from the χ² distribution, `ν = n − 1` | a variance or a goodness of fit |
+| F | `F_{α}(ν₁, ν₂)` from the F distribution | a ratio of two variances |
+
+`sigmos_cli --tables --rows 4` prints `t(0.975) = 12.7062, 4.3027, 3.1824, 2.7764` beside
+`z = 1.9600` and `χ²(0.95) = 3.8415, 5.9915, 7.8147, 9.4877` with `F(0.95, ν, 6)`.
+
+## Estimation (chapter 9)
+
+| Quantity | Formula | Notes |
+|---|---|---|
+| Mean interval | `x̄ ± t_{α/2, n−1} · s/√n` (or `z` when σ is known) | one-sided: `x̄ + t_α s/√n` for a lower bound |
+| Proportion interval | `p̂ ± z_{α/2} √(p̂(1 − p̂)/n)` | large sample; `p̂ = k/n` |
+| Size for a mean | `n = (z σ / e)²` rounded up | `e` is the target margin |
+| Size for a proportion | `n = z² p(1 − p) / e²` rounded up | `p = 1/2` is the conservative choice |
+
+Worked values (`--proportion 45 --trials 120`): `p̂ = 0.3750`, `SE = 0.0442`, `z = 1.9600`,
+`MOE = 0.0866`, interval `[0.2884, 0.4616]`; the one-sided lower bound at 95 % is `0.3023`.
+`--size proportion --prop 0.3 --margin 0.04` gives `504.19` before rounding, so `n = 505`.
+
 **LaTeX writer.** `Latex::fromPlainMath` maps `σ`, `μ`, `α`, `√`, `≤`, `±`, `·`, `²`, subscripts and
 combining macrons (`x̄` → `\bar{x}`) to LaTeX; `Latex::toPlainText` maps the report back to readable
 text so the printed session never depends on a TeX installation.

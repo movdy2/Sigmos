@@ -23,8 +23,8 @@ QString fmt(const std::string& text) {
     return QString::fromStdString(text);
 }
 
-QString number(double value) {
-    return QString::fromStdString(Format::fixed(value));
+QString number(double value, int decimals = 4) {
+    return QString::fromStdString(Format::fixed(value, decimals));
 }
 
 QString pText(double p) {
@@ -91,11 +91,19 @@ void AnalysisPage::connectSignals() {
                                                            : QStringLiteral("CHI-SQUARE"));
                 setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
             });
+    connect(ui_->estKindCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int kind) { showEstimateKind(kind); });
+    connect(ui_->estSideCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int) {
+                setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
+            });
     connect(ui_->btnRunAnalysis, &QPushButton::clicked, this, &AnalysisPage::run);
     connect(ui_->btnResetAnalysis, &QPushButton::clicked, this, &AnalysisPage::reset);
     for (QLineEdit* edit : {ui_->n1Edit, ui_->mean1Edit, ui_->sd1Edit, ui_->n2Edit, ui_->mean2Edit,
                             ui_->sd2Edit, ui_->alphaEdit, ui_->chiObservedEdit,
-                            ui_->chiExpectedEdit, ui_->xEdit, ui_->yEdit}) {
+                            ui_->chiExpectedEdit, ui_->xEdit, ui_->yEdit, ui_->estNEdit,
+                            ui_->estMeanEdit, ui_->estSdEdit, ui_->estGuessEdit,
+                            ui_->estMarginEdit, ui_->estConfEdit}) {
         connect(edit, &QLineEdit::returnPressed, this, &AnalysisPage::run);
     }
 }
@@ -117,6 +125,9 @@ void AnalysisPage::showModel(int index) {
     ui_->interpretationText->setText(QStringLiteral("Pick a model, fill its inputs and run it."));
     ui_->residualCaption->setVisible(false);
     ui_->residualTable->setVisible(false);
+    // Estimation reads a confidence level, not a significance level.
+    ui_->alphaCaption->setVisible(index != 3);
+    ui_->alphaEdit->setVisible(index != 3);
 
     switch (index) {
     case 1:
@@ -129,6 +140,12 @@ void AnalysisPage::showModel(int index) {
         ui_->readoutModel->setText(QStringLiteral("Linear regression"));
         ui_->readoutMainCaption->setText(QStringLiteral("SLOPE"));
         break;
+    case 3:
+        modelName_ = QStringLiteral("Estimation");
+        ui_->readoutModel->setText(QStringLiteral("Estimation"));
+        ui_->readoutMainCaption->setText(QStringLiteral("INTERVAL"));
+        showEstimateKind(ui_->estKindCombo->currentIndex());
+        break;
     case 0:
     default:
         modelName_ = QStringLiteral("Two-sample t-test");
@@ -138,6 +155,51 @@ void AnalysisPage::showModel(int index) {
     }
     setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
     emit statusChanged(modelName_, QStringLiteral("ready"));
+}
+
+void AnalysisPage::showEstimateKind(int kind) {
+    // 0 mean interval, 1 proportion interval, 2 size for a mean, 3 size for a proportion.
+    const bool sizing = kind >= 2;
+    const bool proportion = kind == 1 || kind == 3;
+
+    ui_->estNCaption->setVisible(!sizing);
+    ui_->estNEdit->setVisible(!sizing);
+    ui_->estMeanCaption->setVisible(kind == 0 || kind == 1);
+    ui_->estMeanEdit->setVisible(kind == 0 || kind == 1);
+    ui_->estSdCaption->setVisible(!proportion);
+    ui_->estSdEdit->setVisible(!proportion);
+    ui_->estGuessCaption->setVisible(proportion);
+    ui_->estGuessEdit->setVisible(proportion);
+    ui_->estMarginCaption->setVisible(sizing);
+    ui_->estMarginEdit->setVisible(sizing);
+    ui_->estSideCaption->setVisible(!sizing);
+    ui_->estSideCombo->setVisible(!sizing);
+    ui_->estZBox->setVisible(kind == 0);
+
+    ui_->estNCaption->setText(proportion ? QStringLiteral("TRIALS n")
+                                         : QStringLiteral("SAMPLE SIZE n"));
+    ui_->estMeanCaption->setText(proportion ? QStringLiteral("SUCCESSES k")
+                                            : QStringLiteral("MEAN x-bar"));
+    ui_->estSdCaption->setText(kind == 0 ? QStringLiteral("SPREAD s or sigma")
+                                         : QStringLiteral("SPREAD sigma"));
+    ui_->estGuessCaption->setText(QStringLiteral("GUESS p"));
+    ui_->estMarginCaption->setText(proportion ? QStringLiteral("TARGET MARGIN e")
+                                              : QStringLiteral("TARGET MARGIN e"));
+    ui_->readoutMainCaption->setText(sizing ? QStringLiteral("SAMPLE SIZE")
+                                            : QStringLiteral("INTERVAL"));
+    ui_->estHint->setText(proportion
+                              ? QStringLiteral("Trials and successes estimate p; a proportion size "
+                                               "reads the planning guess and the margin.")
+                              : QStringLiteral("A mean interval reads n, x-bar and the spread; "
+                                               "sizing reads the target margin."));
+}
+
+/// A one-sided interval has an open end; print it as the number line writes it.
+QString intervalBound(double value) {
+    if (std::isinf(value)) {
+        return value > 0.0 ? QStringLiteral("+\u221e") : QStringLiteral("\u2212\u221e");
+    }
+    return number(value);
 }
 
 void AnalysisPage::refresh() {
@@ -280,6 +342,9 @@ void AnalysisPage::run() {
         break;
     case 2:
         runRegression();
+        break;
+    case 3:
+        runEstimation();
         break;
     case 0:
     default:
@@ -478,6 +543,184 @@ void AnalysisPage::runRegression() {
     }
 }
 
+void AnalysisPage::runEstimation() {
+    const int kind = ui_->estKindCombo->currentIndex();
+    const int sideIndex = ui_->estSideCombo->currentIndex();
+    const sigmos::IntervalSide side = sideIndex == 1   ? sigmos::IntervalSide::LowerBound
+                                      : sideIndex == 2 ? sigmos::IntervalSide::UpperBound
+                                                       : sigmos::IntervalSide::TwoSided;
+
+    bool confidenceOk = false;
+    const double percent = ui_->estConfEdit->text().trimmed().toDouble(&confidenceOk);
+    markField(ui_->estConfEdit, !confidenceOk || !(percent > 0.0 && percent < 100.0));
+    if (!confidenceOk || !(percent > 0.0 && percent < 100.0)) {
+        showError(QStringLiteral("The confidence is a percentage strictly between 0 and 100."));
+        return;
+    }
+    const double confidence = percent / 100.0;
+
+    // Sizing: the target margin and the spread (or the planning guess) are what matter.
+    if (kind >= 2) {
+        bool marginOk = false;
+        const double margin = ui_->estMarginEdit->text().trimmed().toDouble(&marginOk);
+        markField(ui_->estMarginEdit, !marginOk);
+        if (!marginOk) {
+            showError(QStringLiteral("The target margin must be a number."));
+            return;
+        }
+
+        sigmos::SampleSizeResult result;
+        if (kind == 2) {
+            double spread = 0.0;
+            if (!readNumber(ui_->estSdEdit, spread)) {
+                return;
+            }
+            result = sigmos::sampleSizeForMean(spread, margin, confidence);
+        } else {
+            double guess = 0.0;
+            if (!readNumber(ui_->estGuessEdit, guess)) {
+                return;
+            }
+            result = sigmos::sampleSizeForProportion(guess, margin, confidence);
+        }
+        if (!result.ok) {
+            showError(fmt(result.issues.empty() ? std::string("The inputs were refused.")
+                                                : result.issues.front().message));
+            return;
+        }
+
+        const QString model = kind == 2 ? QStringLiteral("Sample size for a mean")
+                                        : QStringLiteral("Sample size for a proportion");
+        const QString interpretation =
+            kind == 2 ? QStringLiteral("Take at least %1 observations: (z %2 / %3)^2 = %4, rounded "
+                                       "up from %5.")
+                            .arg(number(result.n), number(result.guess), number(margin),
+                                 number(result.n), number(result.raw))
+                      : QStringLiteral("Take at least %1 trials: z^2 p (1 - p) / e^2 with p = %2 = "
+                                       "%3, rounded up from %4.")
+                            .arg(number(result.n), number(result.guess), number(result.n),
+                                 number(result.raw));
+
+        ui_->readoutModel->setText(model);
+        markField(ui_->estMarginEdit, false);
+        ui_->analysisError->clear();
+        ui_->readoutMainCaption->setText(QStringLiteral("SAMPLE SIZE"));
+        ui_->readoutMain->setText(number(result.n));
+        ui_->pCaption->setText(QStringLiteral("CRITICAL z"));
+        ui_->pValue->setText(number(result.criticalValue));
+        ui_->criticalCaption->setText(QStringLiteral("MARGIN"));
+        ui_->criticalValue->setText(number(margin));
+        ui_->dfCaption->setText(QStringLiteral("CONFIDENCE"));
+        ui_->dfValue->setText(QStringLiteral("%1%").arg(number(percent, 1)));
+        ui_->intervalCaption->setText(QStringLiteral("n BEFORE ROUNDING"));
+        ui_->intervalValue->setText(number(result.raw));
+        ui_->effectCaption->setText(QStringLiteral("PLANNING VALUE"));
+        ui_->effectValue->setText(number(result.guess));
+        ui_->interpretationText->setText(interpretation);
+        ui_->decisionBadge->setText(QStringLiteral("SIZED"));
+        setBadge(ui_->statusBadge, QStringLiteral("ESTIMATED"), QStringLiteral("calculated"));
+        lastValid_ = true;
+        decisionText_ = QStringLiteral("sized");
+
+        report_ << QStringLiteral("## %1").arg(model)
+                << QStringLiteral("- n = %1 (raw %2)").arg(number(result.n), number(result.raw))
+                << QStringLiteral("- z = %1, planning value %2, margin %3")
+                       .arg(number(result.criticalValue), number(result.guess), number(margin));
+        if (session_ != nullptr) {
+            session_->addRun(model.toStdString(), "n = " + number(result.n).toStdString(),
+                             "margin = " + number(margin).toStdString(), true);
+            emit runRecorded();
+        }
+        emit statusChanged(QStringLiteral("%1 \u00b7 n = %2 \u00b7 margin %3")
+                               .arg(model, number(result.n), number(margin)),
+                           QStringLiteral("calculated"));
+        return;
+    }
+
+    // Intervals: a mean reads n, x-bar and the spread; a proportion reads trials and successes.
+    sigmos::EstimationResult result;
+    QString model;
+    if (kind == 1) {
+        double trials = 0.0;
+        double successes = 0.0;
+        if (!readNumber(ui_->estNEdit, trials) || !readNumber(ui_->estMeanEdit, successes)) {
+            return;
+        }
+        model = QStringLiteral("Interval for a proportion");
+        result = sigmos::proportionInterval(successes, trials, confidence, side);
+    } else {
+        double n = 0.0;
+        double mean = 0.0;
+        double spread = 0.0;
+        if (!readNumber(ui_->estNEdit, n) || !readNumber(ui_->estMeanEdit, mean) ||
+            !readNumber(ui_->estSdEdit, spread)) {
+            return;
+        }
+        model = QStringLiteral("Interval for a mean");
+        const sigmos::TestKind testKind =
+            ui_->estZBox->isChecked() ? sigmos::TestKind::ZTest : sigmos::TestKind::TTest;
+        result = sigmos::meanInterval(mean, spread, n, confidence, testKind, side);
+    }
+    if (!result.ok) {
+        showError(fmt(result.issues.empty() ? std::string("The inputs were refused.")
+                                            : result.issues.front().message));
+        return;
+    }
+
+    const QString bounds = QStringLiteral("[%1, %2]")
+                               .arg(intervalBound(result.lower), intervalBound(result.upper));
+    const QString interpretation =
+        result.side == sigmos::IntervalSide::TwoSided
+            ? QStringLiteral("%1 %2 \u00b1 %3 gives %4 at %5 % confidence.")
+                  .arg(kind == 1 ? QStringLiteral("p-hat") : QStringLiteral("x-bar"),
+                       number(result.estimate), number(result.marginOfError), bounds,
+                       number(percent, 1))
+            : QStringLiteral("%1 %2 %3 %4 gives %5 at %6 % confidence.")
+                  .arg(kind == 1 ? QStringLiteral("p-hat") : QStringLiteral("x-bar"),
+                       number(result.estimate),
+                       result.side == sigmos::IntervalSide::LowerBound ? QStringLiteral("\u2212")
+                                                                       : QStringLiteral("+"),
+                       number(result.marginOfError), bounds, number(percent, 1));
+
+    ui_->readoutModel->setText(model);
+    ui_->analysisError->clear();
+    ui_->readoutMainCaption->setText(QStringLiteral("INTERVAL"));
+    ui_->readoutMain->setText(bounds);
+    ui_->pCaption->setText(QStringLiteral("STANDARD ERROR"));
+    ui_->pValue->setText(number(result.standardError));
+    ui_->criticalCaption->setText(QStringLiteral("CRITICAL"));
+    ui_->criticalValue->setText(number(result.criticalValue));
+    ui_->dfCaption->setText(kind == 1 ? QStringLiteral("ESTIMATE")
+                                      : QStringLiteral("DEGREES OF FREEDOM"));
+    ui_->dfValue->setText(kind == 1 ? number(result.estimate)
+                                    : number(ui_->estNEdit->text().toDouble() - 1.0));
+    ui_->intervalCaption->setText(QStringLiteral("MOE"));
+    ui_->intervalValue->setText(number(result.marginOfError));
+    ui_->effectCaption->setText(QStringLiteral("CONFIDENCE"));
+    ui_->effectValue->setText(QStringLiteral("%1%").arg(number(percent, 1)));
+    ui_->interpretationText->setText(interpretation);
+    ui_->decisionBadge->setText(fmt(sigmos::intervalSideName(result.side)).toUpper());
+    setBadge(ui_->statusBadge, QStringLiteral("ESTIMATED"), QStringLiteral("calculated"));
+    lastValid_ = true;
+    decisionText_ = fmt(sigmos::intervalSideName(result.side));
+
+    report_ << QStringLiteral("## %1").arg(model)
+            << QStringLiteral("- %1 %2").arg(kind == 1 ? QStringLiteral("p-hat")
+                                                       : QStringLiteral("x-bar"),
+                                            number(result.estimate))
+            << QStringLiteral("- SE = %1, critical = %2, MOE = %3")
+                   .arg(number(result.standardError), number(result.criticalValue),
+                        number(result.marginOfError))
+            << QStringLiteral("- interval %1 (%2)").arg(bounds, decisionText_);
+    if (session_ != nullptr) {
+        session_->addRun(model.toStdString(), bounds.toStdString(),
+                         decisionText_.toStdString(), true);
+        emit runRecorded();
+    }
+    emit statusChanged(QStringLiteral("%1 \u00b7 %2 \u00b7 %3").arg(model, bounds, decisionText_),
+                       QStringLiteral("calculated"));
+}
+
 void AnalysisPage::reset() {
     ui_->n1Edit->setText(QStringLiteral("12"));
     ui_->mean1Edit->setText(QStringLiteral("85"));
@@ -494,6 +737,15 @@ void AnalysisPage::reset() {
     ui_->chiObservedEdit->setText(QStringLiteral("4,6,17,16,8,9"));
     ui_->chiExpectedEdit->setText(QStringLiteral("10,10,10,10,10,10"));
     ui_->xEdit->setText(QStringLiteral("1,2,3,4,5,6"));
+    ui_->estKindCombo->setCurrentIndex(0);
+    ui_->estNEdit->setText(QStringLiteral("36"));
+    ui_->estMeanEdit->setText(QStringLiteral("82.4"));
+    ui_->estSdEdit->setText(QStringLiteral("9.6"));
+    ui_->estGuessEdit->setText(QStringLiteral("0.3"));
+    ui_->estMarginEdit->setText(QStringLiteral("4.9"));
+    ui_->estConfEdit->setText(QStringLiteral("95"));
+    ui_->estSideCombo->setCurrentIndex(0);
+    ui_->estZBox->setChecked(false);
     ui_->yEdit->setText(QStringLiteral("2.1,3.9,6.2,8.1,9.8,12.3"));
     showModel(ui_->modeCombo->currentIndex());
     emit statusChanged(QStringLiteral("analysis reset"), QStringLiteral("ready"));

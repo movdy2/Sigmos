@@ -33,6 +33,8 @@ Rules enforced by `tests/test_layering.cpp` and `tools/check_layering.lua`:
 |---|---|
 | `core/Stats.*` | one-sample Z/t-test: SE, statistic, p-value, critical value, CI, Cohen's d, verdicts |
 | `core/Distributions.*` | nine families (normal, binomial, Poisson, exponential, uniform, gamma, t, χ², F): densities, CDFs, quantiles, stats, plot geometry, CLT sampler |
+| `core/Sampling.*` | chapter 8 table: t beside z, chi-square and F critical values for df = 1..n |
+| `core/Estimation.*` | chapter 9 extras: mean and proportion intervals, one-sided bounds, sample sizes |
 | `core/CsvData.*` | delimited-text parser, column selection, sample summary (`n`, `x̄`, `s`, …) |
 | `core/CurvePlot.*` | chart geometry (axis range, ticks, shaded regions) shared by widget and CLI |
 | `core/Calculator.*` | recursive-descent calculator with `Ans`, history, implicit multiplication |
@@ -72,13 +74,14 @@ One `key<TAB>value…` line per entry, `\n`/`\t`/`\\` escaped. `Session::toText(
 controls), 26 px menu row, 218 px navigation sidebar and a 26 px status bar. Pages live in a
 stacked widget:
 
-0. **Study hub** — the page the window opens on. Counter tiles, then three tabs: *Chapters*
-   (course content by book chapter), *Formula solver* (substitute-and-evaluate) and *Overview*
-   (the four workbench areas plus the activity log).
+0. **Study hub** — the page the window opens on. Counter tiles, then four tabs: *Chapters*
+   (course content by book chapter), *Formula solver* (substitute-and-evaluate), *Overview*
+   (the four workbench areas plus the activity log) and *Tables* (the chapter 8 critical values
+   for t beside z, chi-square and F, computed from the engine).
 1. **Hypothesis test** — analysis toolbar (78 px), *Data and parameters* (244 px), *Visualization
    and assumptions* (≥ 454 px), *Results and summary* (308 px, LCD register).
-2. **Analysis** — *Model* combo (two samples / chi-square / regression) over a stacked input panel,
-   and a readout: LCD statistic, decision badge, p-value, critical value, df, interval, effect and
+2. **Analysis** — *Model* combo (two samples / chi-square / regression / estimation) over a stacked
+   input panel, and a readout: LCD statistic, decision badge, p-value, critical value, df, interval, effect and
    one paragraph of interpretation. ANOVA runs on the same page in the chi-square/ANOVA family.
 3. **Probability Lab** — distribution selector, parameters, query point, chart, readout, CLT card.
 4. **Notes** — LaTeX editor, preview, calculator keypad and history.

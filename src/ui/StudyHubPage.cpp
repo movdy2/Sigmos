@@ -27,6 +27,11 @@ QString fmt(const std::string& text) {
     return QString::fromStdString(text);
 }
 
+/// A fixed-width column for the sampling table, which is drawn in a monospaced edit.
+QString column(double value, int width) {
+    return QString::fromStdString(Format::fixed(value, 4)).rightJustified(width);
+}
+
 /// `t = (xbar - mu0)/(s/sqrt(n))` -> `t = (x̄ − μ₀)/(s/√n)` for the panels.
 QString prettyExpression(const std::string& expression) {
     QString text = fmt(expression);
@@ -85,6 +90,8 @@ StudyHubPage::StudyHubPage(QWidget* parent) : QWidget(parent), ui_(new Ui::Study
     connectSignals();
     populateChapters();
     refreshFormulaChapters();
+    ui_->tablesAlphaCombo->setCurrentIndex(1);
+    refreshTables();
 }
 
 StudyHubPage::~StudyHubPage() {
@@ -149,6 +156,11 @@ void StudyHubPage::connectSignals() {
     connect(ui_->btnSolve, &QPushButton::clicked, this, &StudyHubPage::solve);
     connect(ui_->btnResetSolver, &QPushButton::clicked, this, &StudyHubPage::resetSolver);
 
+    connect(ui_->tablesAlphaCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int) { refreshTables(); });
+    connect(ui_->tablesDf2Edit, &QLineEdit::returnPressed, this, &StudyHubPage::refreshTables);
+    connect(ui_->tablesRowsEdit, &QLineEdit::returnPressed, this, &StudyHubPage::refreshTables);
+
     connect(ui_->btnClearActivity, &QPushButton::clicked, this, &StudyHubPage::clearActivity);
     connect(ui_->activityList, &QListWidget::itemDoubleClicked, this,
             [this](QListWidgetItem*) { openSelectedActivity(); });
@@ -190,6 +202,49 @@ void StudyHubPage::refresh() {
         item->setFlags(Qt::NoItemFlags);
         ui_->activityList->addItem(item);
     }
+}
+
+void StudyHubPage::refreshTables() {
+    // The alpha combo carries the literal levels, so the table and the readout cannot disagree.
+    const QStringList levels = {QStringLiteral("0.10"), QStringLiteral("0.05"),
+                                QStringLiteral("0.01")};
+    const int index = std::clamp(ui_->tablesAlphaCombo->currentIndex(), 0, levels.size() - 1);
+    bool df2Ok = false;
+    bool rowsOk = false;
+    const double df2 = ui_->tablesDf2Edit->text().trimmed().toDouble(&df2Ok);
+    const double rows = ui_->tablesRowsEdit->text().trimmed().toDouble(&rowsOk);
+    markField(ui_->tablesDf2Edit, !df2Ok);
+    markField(ui_->tablesRowsEdit, !rowsOk);
+    if (!df2Ok || !rowsOk || rows < 1.0 || rows > 60.0) {
+        ui_->tablesText->setPlainText(
+            QStringLiteral("F df2 must be a positive number and ROWS must be between 1 and 60."));
+        return;
+    }
+
+    const sigmos::SamplingTable table =
+        sigmos::samplingTable(levels.at(index).toDouble(), df2, static_cast<int>(std::lround(rows)));
+    if (!table.ok) {
+        ui_->tablesText->setPlainText(
+            fmt(table.issues.empty() ? std::string("The table was refused.") : table.issues.front()));
+        return;
+    }
+
+    // Fixed-width columns so a monospaced edit reads like the printed pages in the book.
+    QString text = QStringLiteral("%1%2%3%4%5")
+                       .arg(QStringLiteral("df").rightJustified(5),
+                            QStringLiteral("t 1-a/2").rightJustified(12),
+                            QStringLiteral("z 1-a/2").rightJustified(12),
+                            QStringLiteral("chi2 1-a").rightJustified(13),
+                            QStringLiteral("F 1-a").rightJustified(12));
+    for (const sigmos::SamplingRow& row : table.rows) {
+        text += QStringLiteral("\n%1%2%3%4%5")
+                    .arg(QString::fromStdString(Format::integer(row.df)).rightJustified(5),
+                         column(row.tCritical, 12), column(row.zCritical, 12),
+                         column(row.chiCritical, 13), column(row.fCritical, 12));
+    }
+    text += QStringLiteral("\n\nalpha = %1, F denominator df = %2")
+                .arg(levels.at(index), QString::number(df2));
+    ui_->tablesText->setPlainText(text);
 }
 
 void StudyHubPage::openSelectedActivity() {

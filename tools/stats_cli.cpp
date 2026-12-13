@@ -1,9 +1,11 @@
 // Qt-free runner: same engine as the workbench, useful for CI smoke tests and quick demos.
 #include "CsvData.h"
 #include "Distributions.h"
+#include "Estimation.h"
 #include "Format.h"
 #include "Inference.h"
 #include "Report.h"
+#include "Sampling.h"
 #include "Stats.h"
 #include "version.h"
 
@@ -50,6 +52,19 @@ void printUsage() {
         << "  --paired <a,b,..> <c,d,..>   paired t-test on two comma-separated lists\n"
         << "  --gof <counts> <expected>    chi-square goodness of fit\n"
         << "  --regression <x,..> <y,..>   least-squares line, r, r², slope test\n"
+        << "\nEstimation (chapter 9):\n"
+        << "  --proportion <k> --trials <n>    confidence interval for a proportion\n"
+        << "  --interval mean                  confidence interval for a mean\n"
+        << "                                   (--n --mean --sd, --kind z|t)\n"
+        << "  --size mean|proportion           sample size for a target margin\n"
+        << "                                   (--sd or --prop <guess>, --margin <moe>)\n"
+        << "  --one-sided lower|upper          one bound instead of two, for intervals and sizing\n"
+        << "  --confidence <pct>               confidence level in percent (default: 95)\n"
+        << "\nSampling tables (chapter 8):\n"
+        << "  --tables                         t beside z, chi-square and F critical values\n"
+        << "  --alpha <value>                  level for the table (default: 0.05)\n"
+        << "  --df2 <value>                    F denominator df (default: 6)\n"
+        << "  --rows <count>                   table rows, df = 1..rows (default: 15)\n"
         << "  --help                 show this help\n";
 }
 
@@ -100,6 +115,12 @@ std::vector<double> parseList(const std::string& text, bool& ok) {
     return values;
 }
 
+/// A one-sided interval has an open end; print it as the number line writes it.
+std::string intervalText(double value) {
+    return std::isinf(value) ? std::string(value > 0.0 ? "+inf" : "-inf")
+                             : sigmos::Format::fixed(value);
+}
+
 const char* tailToken(sigmos::Tail tail) {
     switch (tail) {
     case sigmos::Tail::LeftTailed:
@@ -120,6 +141,23 @@ int runInferenceCli(int argc, char** argv) {
     bool gof = false;
     bool regression = false;
     bool welch = false;
+    bool estimation = false;
+    bool tables = false;
+    double tableDf2 = 6.0;
+    double tableRows = 15.0;
+    bool proportion = false;
+    bool meanInterval = false;
+    std::string sizeMode;
+    sigmos::IntervalSide side = sigmos::IntervalSide::TwoSided;
+    sigmos::TestKind intervalKind = sigmos::TestKind::TTest;
+    double successes = 45.0;
+    double trials = 120.0;
+    double confidence = 0.95;
+    double margin = 0.04;
+    double guess = 0.5;
+    double sampleMean = 82.4;
+    double sampleSd = 9.6;
+    double sampleN = 36.0;
     double alpha = 0.05;
     sigmos::Tail tail = sigmos::Tail::TwoTailed;
     double n1 = 12.0, mean1 = 85.0, sd1 = 4.0;
@@ -145,6 +183,42 @@ int runInferenceCli(int argc, char** argv) {
             regression = true;
             listA = value();
             listB = value();
+        } else if (arg == "--tables") {
+            tables = true;
+        } else if (arg == "--rows") {
+            parseDouble(value(), tableRows);
+        } else if (arg == "--df2") {
+            parseDouble(value(), tableDf2);
+        } else if (arg == "--proportion") {
+            estimation = true;
+            proportion = true;
+            parseDouble(value(), successes);
+        } else if (arg == "--trials") {
+            parseDouble(value(), trials);
+        } else if (arg == "--interval") {
+            estimation = true;
+            meanInterval = value() == "mean";
+        } else if (arg == "--size") {
+            estimation = true;
+            sizeMode = value();
+        } else if (arg == "--one-sided") {
+            const std::string direction = value();
+            side = direction == "lower"   ? sigmos::IntervalSide::LowerBound
+                   : direction == "upper" ? sigmos::IntervalSide::UpperBound
+                                          : sigmos::IntervalSide::TwoSided;
+        } else if (arg == "--confidence") {
+            double percent = 95.0;
+            if (parseDouble(value(), percent)) {
+                confidence = percent / 100.0;
+            }
+        } else if (arg == "--margin") {
+            parseDouble(value(), margin);
+        } else if (arg == "--prop") {
+            parseDouble(value(), guess);
+        } else if (arg == "--mean") {
+            parseDouble(value(), sampleMean);
+        } else if (arg == "--sd") {
+            parseDouble(value(), sampleSd);
         } else if (arg == "--n1") {
             parseDouble(value(), n1);
         } else if (arg == "--mean1") {
@@ -157,6 +231,8 @@ int runInferenceCli(int argc, char** argv) {
             parseDouble(value(), mean2);
         } else if (arg == "--sd2") {
             parseDouble(value(), sd2);
+        } else if (arg == "--n") {
+            parseDouble(value(), sampleN);
         } else if (arg == "--alpha") {
             parseDouble(value(), alpha);
         } else if (arg == "--tail") {
@@ -167,11 +243,83 @@ int runInferenceCli(int argc, char** argv) {
         }
     }
 
-    if (!twoSample && !paired && !gof && !regression) {
+    if (!twoSample && !paired && !gof && !regression && !estimation && !tables) {
         return -1;
     }
 
     std::cout << "Sigmos CLI " << sigmos::kVersion << '\n';
+
+    if (tables) {
+        const sigmos::SamplingTable table =
+            sigmos::samplingTable(alpha, tableDf2, static_cast<int>(std::lround(tableRows)));
+        if (!table.ok) {
+            for (const auto& issue : table.issues) {
+                std::cout << "INPUT ERROR  " << issue << '\n';
+            }
+            return 1;
+        }
+        std::cout << sigmos::samplingTableMarkdown(table);
+        return 0;
+    }
+
+    if (proportion) {
+        const sigmos::EstimationResult result =
+            sigmos::proportionInterval(successes, trials, confidence, side);
+        if (!result.ok) {
+            for (const auto& issue : result.issues) {
+                std::cout << "INPUT ERROR  " << issue.field << ": " << issue.message << '\n';
+            }
+            return 1;
+        }
+        std::cout << "proportion interval (" << sigmos::intervalSideName(result.side) << ", "
+                  << confidence * 100.0 << " %) on " << successes << " of " << trials << '\n'
+                  << "p-hat = " << sigmos::Format::fixed(result.estimate)
+                  << " · SE = " << sigmos::Format::fixed(result.standardError)
+                  << " · z = " << sigmos::Format::fixed(result.criticalValue)
+                  << " · MOE = " << sigmos::Format::fixed(result.marginOfError) << '\n'
+                  << "interval [" << intervalText(result.lower) << ", " << intervalText(result.upper)
+                  << "]\n";
+        return 0;
+    }
+
+    if (meanInterval) {
+        const sigmos::EstimationResult result =
+            sigmos::meanInterval(sampleMean, sampleSd, sampleN, confidence, intervalKind, side);
+        if (!result.ok) {
+            for (const auto& issue : result.issues) {
+                std::cout << "INPUT ERROR  " << issue.field << ": " << issue.message << '\n';
+            }
+            return 1;
+        }
+        std::cout << "mean interval (" << sigmos::intervalSideName(result.side) << ", "
+                  << confidence * 100.0 << " %) on n = " << sampleN << '\n'
+                  << "x-bar = " << sigmos::Format::fixed(result.estimate)
+                  << " · SE = " << sigmos::Format::fixed(result.standardError)
+                  << " · critical = " << sigmos::Format::fixed(result.criticalValue)
+                  << " · MOE = " << sigmos::Format::fixed(result.marginOfError) << '\n'
+                  << "interval [" << intervalText(result.lower) << ", " << intervalText(result.upper)
+                  << "]\n";
+        return 0;
+    }
+
+    if (sizeMode == "mean" || sizeMode == "proportion") {
+        const sigmos::SampleSizeResult result =
+            sizeMode == "mean" ? sigmos::sampleSizeForMean(sampleSd, margin, confidence)
+                               : sigmos::sampleSizeForProportion(guess, margin, confidence);
+        if (!result.ok) {
+            for (const auto& issue : result.issues) {
+                std::cout << "INPUT ERROR  " << issue.field << ": " << issue.message << '\n';
+            }
+            return 1;
+        }
+        std::cout << "sample size for a margin of " << margin << " at " << confidence * 100.0
+                  << " %\n"
+                  << (sizeMode == "mean" ? "sigma = " : "planning p = ") << result.guess
+                  << " · z = " << sigmos::Format::fixed(result.criticalValue)
+                  << " · n before rounding = " << sigmos::Format::fixed(result.raw)
+                  << " · n = " << sigmos::Format::fixed(result.n) << '\n';
+        return 0;
+    }
 
     if (twoSample) {
         sigmos::TwoSampleSettings settings;
