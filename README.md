@@ -21,6 +21,10 @@ docs/         architecture, formulas, report/session formats
 
 ## Features
 
+* **Study hub** — the opening screen: the eleven course chapters in textbook order (Walpole 9e)
+  with objectives, one-statement sections and formulas, a searchable chapter list, and a formula
+  solver that substitutes known values and evaluates the expression.
+
 **Probability Lab** — Normal, Binomial and Poisson distributions:
 
 * density / mass at a query point, `P(X ≤ x)`, `P(X < x)`, `P(X > x)`;

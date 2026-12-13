@@ -69,20 +69,23 @@ One `key<TAB>value…` line per entry, `\n`/`\t`/`\\` escaped. `Session::toText(
 controls), 26 px menu row, 218 px navigation sidebar and a 26 px status bar. Pages live in a
 stacked widget:
 
+0. **Study hub** — the page the window opens on. Counter tiles, then three tabs: *Chapters*
+   (course content by book chapter), *Formula solver* (substitute-and-evaluate) and *Overview*
+   (the four workbench areas plus the activity log).
 1. **Hypothesis test** — analysis toolbar (78 px), *Data and parameters* (244 px), *Visualization
    and assumptions* (≥ 454 px), *Results and summary* (308 px, LCD register).
 2. **Probability Lab** — distribution selector, parameters, query point, chart, readout, CLT card.
 3. **Notes** — LaTeX editor, preview, calculator keypad and history.
 4. **Session** — saved runs, session files, report preview and print/export buttons.
 
-`MainWindow` owns the single `sigmos::Session` instance and hands it to the four pages; pages never
+`MainWindow` owns the single `sigmos::Session` instance and hands it to the five pages; pages never
 talk to each other, they only emit `statusChanged` / `noticeRequested` / `runRecorded` for the
 window to refresh the status strip and the sidebar counters.
 
 Theme tokens: canvas `#282828`, panel `#3c3836`, border `#504945`, accent `#458588`,
 accent-soft `#83a598`, LCD `#28333b`, text `#ebdbb2`, dim `#a89984`, amber `#d79921`, red `#fb4934`.
 
-Each screen is a Qt Designer form (`src/ui/MainWindow.ui`, `HypothesisPage.ui`,
+Each screen is a Qt Designer form (`src/ui/MainWindow.ui`, `StudyHubPage.ui`, `HypothesisPage.ui`,
 `ProbabilityLabPage.ui`, `NotesPage.ui`, `SessionPage.ui`) compiled by AUTOUIC; the matching C++
 class only binds the widgets to `sigmos_core`, so no geometry is written by hand and no
 `ui_*.h` is ever edited. Custom widgets promoted from the forms are qualified with their
@@ -95,6 +98,26 @@ defaults (lab_04: n = 36, x̄ = 82.4167, s = 9.6522, μ₀ = 78, 95 %, α = 0.05
 the badge to `INPUT ERROR`, marks the offending fields (`fieldError`) and leaves the previous
 chart untouched. Every valid run is appended to the session, which is what the Session page,
 the sidebar counters and the exported report read.
+
+## Study Hub content
+
+`src/core/StudyContent.{h,cpp}` is the course text the Study hub renders: eleven chapters in the
+order of the course textbook — Walpole, Myers, Myers & Ye, *Probability & Statistics for Engineers
+& Scientists*, 9th ed. (Pearson, 2012) — each with a two-sentence summary, the objectives, and
+sections that carry one statement per line plus the formulas they introduce. Chapter and section
+numbers follow the book (`Walpole 9e, ch. 5`), so a lecture note can be placed without guesswork.
+`Applied Statistics and Probability for Engineers` (Montgomery & Runger, 6th ed., Wiley, 2013) is
+the second reference for the same ordering.
+
+The catalogue is plain C++ with no database and no external files, which keeps it testable:
+`tests/test_study_content.cpp` checks the book order, the search behaviour, the house style of the
+entries (single statements, no padding) and that every `formulaId` used by a chapter exists in
+`src/core/FormulaSheet`, and that every formula of the sheet is reachable from some chapter. To add
+or correct content, edit `studyChapters()`; nothing else has to change.
+
+`StudyHubPage` renders a chapter into `chapterContentLayout` as plain widgets (section titles,
+bullet labels and the formula blocks) inside a `QScrollArea` — no rich-text or HTML engine is
+involved. Search filters the chapter list through `searchChapters()`.
 
 ## Build identity
 
