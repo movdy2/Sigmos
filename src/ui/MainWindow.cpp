@@ -455,19 +455,29 @@ void MainWindow::refreshWorkspace() {
 }
 
 void MainWindow::exportActivePage() {
+    // Each page exports its own report. The Session page exports the whole session, the hub the
+    // chapter on screen; the notes page has nothing to export, and says so instead of quietly
+    // exporting whichever page the default branch used to jump to.
     switch (ui_->pages->currentIndex()) {
+    case 0:
+        studyHubPage_->exportChapter();
+        break;
+    case 1:
+        hypothesisPage_->exportMarkdown();
+        break;
     case 2:
         analysisPage_->exportMarkdown();
         break;
     case 3:
         probabilityPage_->exportMarkdown();
         break;
+    case 4:
+        showNotice(QStringLiteral("The notes have no export; the report and the log are on Session."));
+        break;
     case 5:
         sessionPage_->exportCurrentSession();
         break;
     default:
-        showPage(1);
-        hypothesisPage_->exportMarkdown();
         break;
     }
 }
@@ -476,6 +486,9 @@ void MainWindow::resetActivePage() {
     switch (ui_->pages->currentIndex()) {
     case 0:
         studyHubPage_->resetSolver();
+        break;
+    case 1:
+        hypothesisPage_->resetInputs();
         break;
     case 2:
         analysisPage_->reset();
@@ -486,9 +499,10 @@ void MainWindow::resetActivePage() {
     case 4:
         notesPage_->clearCalculator();
         break;
+    case 5:
+        showNotice(QStringLiteral("The session page keeps no inputs to reset."));
+        break;
     default:
-        showPage(1);
-        hypothesisPage_->resetInputs();
         break;
     }
 }
