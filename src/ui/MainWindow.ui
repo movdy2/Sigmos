@@ -217,6 +217,7 @@
   </action>
   <action name="actionDesignPreview">
    <property name="text"><string>Design preview…</string></property>
+   <property name="shortcut"><string>Ctrl+Shift+D</string></property>
   </action>
   <action name="actionAbout">
    <property name="text"><string>About Sigmos</string></property>
