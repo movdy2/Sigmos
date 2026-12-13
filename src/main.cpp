@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "design/DesignPreview.h"
 #include "Theme.h"
 #include "version.h"
 
@@ -16,19 +17,23 @@ int main(int argc, char* argv[]) {
     // `--screenshots <dir>` writes one PNG per page and `--check-screenshots <dir>` compares the
     // painted pages with the baselines committed under tests/screenshots/baseline.
     bool smoke = false;
+    bool checkDesignForms = false;
     QString screenshots;
     QString checkScreenshots;
     for (int index = 1; index < argc; ++index) {
         const char* argument = argv[index];
         if (std::strcmp(argument, "--smoke") == 0) {
             smoke = true;
+        } else if (std::strcmp(argument, "--check-design-forms") == 0) {
+            checkDesignForms = true;
         } else if (std::strcmp(argument, "--screenshots") == 0 && index + 1 < argc) {
             screenshots = QString::fromLocal8Bit(argv[++index]);
         } else if (std::strcmp(argument, "--check-screenshots") == 0 && index + 1 < argc) {
             checkScreenshots = QString::fromLocal8Bit(argv[++index]);
         }
     }
-    const bool headless = smoke || !screenshots.isEmpty() || !checkScreenshots.isEmpty();
+    const bool headless =
+        smoke || checkDesignForms || !screenshots.isEmpty() || !checkScreenshots.isEmpty();
     if (headless) {
         // Every headless mode renders the same window twice and compares it: the report preview
         // prints the time, so the clock is pinned instead of being read.
@@ -60,6 +65,12 @@ int main(int argc, char* argv[]) {
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/sigmos.svg")));
 
     sigmos::ui::applyTheme(app);
+
+    if (checkDesignForms) {
+        // The forms converted from the Figma exports: build each one, check it against the size the
+        // design states, and leave without a window.
+        return sigmos::ui::DesignPreview::checkAllForms();
+    }
 
     sigmos::ui::MainWindow window;
     window.show();

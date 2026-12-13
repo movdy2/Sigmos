@@ -1,0 +1,1070 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+<class>OneSampleEdited</class>
+<widget class="QWidget" name="OneSampleEdited"><property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>800</height></rect></property>
+<property name="minimumSize"><size><width>1280</width><height>800</height></size></property>
+<widget class="QFrame" name="window_title_bar"><property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>34</height></rect></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/window_title_bar_4.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="window_identity"><property name="geometry"><rect><x>12</x><y>7</y><width>346</width><height>21</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="application_symbol"><property name="geometry"><rect><x>0</x><y>0</y><width>11</width><height>21</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 16px; font-weight: 400</string></property>
+<property name="text"><string>Σ</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="window_title"><property name="geometry"><rect><x>18</x><y>4</y><width>225</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>MATH 105 Probability &amp; Statistics Assistant</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="document"><property name="geometry"><rect><x>250</x><y>4</y><width>97</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>— lab_04.math105</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="window_controls"><property name="geometry"><rect><x>1186</x><y>11</y><width>82</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="minus"><property name="geometry"><rect><x>0</x><y>0</y><width>12</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector"><property name="geometry"><rect><x>2</x><y>6</y><width>7</width><height>0</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="square"><property name="geometry"><rect><x>36</x><y>1</y><width>10</width><height>10</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_1"><property name="geometry"><rect><x>1</x><y>1</y><width>8</width><height>8</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_1.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="_x"><property name="geometry"><rect><x>70</x><y>0</y><width>12</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_2"><property name="geometry"><rect><x>3</x><y>3</y><width>6</width><height>6</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_2.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="menu_bar"><property name="geometry"><rect><x>0</x><y>34</y><width>1280</width><height>26</height></rect></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/menu_bar_4.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="menu"><property name="geometry"><rect><x>12</x><y>7</y><width>20</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>File</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="menu_1"><property name="geometry"><rect><x>53</x><y>7</y><width>22</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Edit</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="menu_2"><property name="geometry"><rect><x>96</x><y>7</y><width>26</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Data</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="menu_3"><property name="geometry"><rect><x>143</x><y>7</y><width>44</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Analysis</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="menu_4"><property name="geometry"><rect><x>208</x><y>7</y><width>27</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>View</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="menu_5"><property name="geometry"><rect><x>256</x><y>7</y><width>25</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Help</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="application_workspace"><property name="geometry"><rect><x>0</x><y>60</y><width>1280</width><height>714</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="navigation_sidebar"><property name="geometry"><rect><x>0</x><y>0</y><width>218</width><height>714</height></rect></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/navigation_sidebar_4.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="application_identity"><property name="geometry"><rect><x>12</x><y>12</y><width>194</width><height>50</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="app_mark"><property name="geometry"><rect><x>4</x><y>9</y><width>28</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="sigma"><property name="geometry"><rect><x>8</x><y>3</y><width>13</width><height>26</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 20px; font-weight: 400</string></property>
+<property name="text"><string>Σ</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="brand"><property name="geometry"><rect><x>41</x><y>8</y><width>117</width><height>34</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="app_title"><property name="geometry"><rect><x>0</x><y>0</y><width>118</width><height>18</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 15px; font-weight: 600</string></property>
+<property name="text"><string>MATH 105 Stats</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="edition"><property name="geometry"><rect><x>0</x><y>22</y><width>94</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>DESKTOP ASSISTANT</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="modules"><property name="geometry"><rect><x>12</x><y>82</y><width>194</width><height>344</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="section_label"><property name="geometry"><rect><x>0</x><y>0</y><width>196</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>WORKSPACE</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="navigation_item"><property name="geometry"><rect><x>0</x><y>16</y><width>194</width><height>40</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="layout_dashboard"><property name="geometry"><rect><x>9</x><y>12</y><width>16</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_3"><property name="geometry"><rect><x>2</x><y>2</y><width>12</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_3.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="module_label"><property name="geometry"><rect><x>34</x><y>14</y><width>151</width><height>13</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name"><property name="geometry"><rect><x>0</x><y>0</y><width>152</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Dashboard &amp; Recent Runs</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="navigation_item_1"><property name="geometry"><rect><x>0</x><y>60</y><width>194</width><height>40</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="chart_no_axes_column"><property name="geometry"><rect><x>9</x><y>12</y><width>16</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_4"><property name="geometry"><rect><x>3</x><y>2</y><width>9</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_4.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="module_label_1"><property name="geometry"><rect><x>34</x><y>14</y><width>151</width><height>13</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name_1"><property name="geometry"><rect><x>0</x><y>0</y><width>152</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Descriptive Statistics</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="navigation_item_2"><property name="geometry"><rect><x>0</x><y>104</y><width>194</width><height>48</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="activity"><property name="geometry"><rect><x>9</x><y>16</y><width>16</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_5"><property name="geometry"><rect><x>1</x><y>1</y><width>13</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_5.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="module_label_2"><property name="geometry"><rect><x>34</x><y>10</y><width>151</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name_2"><property name="geometry"><rect><x>0</x><y>0</y><width>152</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Probability Distributions</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QLabel" name="description"><property name="geometry"><rect><x>0</x><y>17</y><width>152</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Normal · Binomial · Poisson</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="navigation_item_3"><property name="geometry"><rect><x>0</x><y>156</y><width>194</width><height>48</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="git_compare_arrows"><property name="geometry"><rect><x>9</x><y>16</y><width>16</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_6"><property name="geometry"><rect><x>1</x><y>2</y><width>13</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_6.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="module_label_3"><property name="geometry"><rect><x>34</x><y>10</y><width>151</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name_3"><property name="geometry"><rect><x>0</x><y>0</y><width>152</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 600</string></property>
+<property name="text"><string>Hypothesis Testing</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QLabel" name="description_1"><property name="geometry"><rect><x>0</x><y>17</y><width>152</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Z / T-Tests</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="navigation_item_4"><property name="geometry"><rect><x>0</x><y>208</y><width>194</width><height>48</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="chart_scatter"><property name="geometry"><rect><x>9</x><y>16</y><width>16</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_7"><property name="geometry"><rect><x>2</x><y>2</y><width>12</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_7.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="module_label_4"><property name="geometry"><rect><x>34</x><y>10</y><width>151</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name_4"><property name="geometry"><rect><x>0</x><y>0</y><width>152</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Linear Regression</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QLabel" name="description_2"><property name="geometry"><rect><x>0</x><y>17</y><width>152</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>&amp; Scatter Plots</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="navigation_item_5"><property name="geometry"><rect><x>0</x><y>260</y><width>194</width><height>40</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="book_open"><property name="geometry"><rect><x>9</x><y>12</y><width>16</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_8"><property name="geometry"><rect><x>1</x><y>2</y><width>13</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_8.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="module_label_5"><property name="geometry"><rect><x>34</x><y>14</y><width>151</width><height>13</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name_5"><property name="geometry"><rect><x>0</x><y>0</y><width>152</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Formulas &amp; Notes</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="navigation_item_6"><property name="geometry"><rect><x>0</x><y>304</y><width>194</width><height>40</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="file_output"><property name="geometry"><rect><x>9</x><y>12</y><width>16</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_9"><property name="geometry"><rect><x>1</x><y>1</y><width>12</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_9.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="module_label_6"><property name="geometry"><rect><x>34</x><y>14</y><width>151</width><height>13</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name_6"><property name="geometry"><rect><x>0</x><y>0</y><width>152</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Export (CSV/Excel)</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="recent_runs"><property name="geometry"><rect><x>12</x><y>446</y><width>194</width><height>94</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="heading"><property name="geometry"><rect><x>6</x><y>0</y><width>182</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="section_label_1"><property name="geometry"><rect><x>0</x><y>0</y><width>62</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>RECENT RUNS</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="count"><property name="geometry"><rect><x>171</x><y>0</y><width>12</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>02</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="recent_run"><property name="geometry"><rect><x>6</x><y>24</y><width>182</width><height>29</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="run_indicator"><property name="geometry"><rect><x>0</x><y>0</y><width>4</width><height>4</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 1px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QFrame" name="run_details"><property name="geometry"><rect><x>12</x><y>0</y><width>170</width><height>29</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name_7"><property name="geometry"><rect><x>0</x><y>0</y><width>171</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>One-sample t-test</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QLabel" name="timestamp"><property name="geometry"><rect><x>0</x><y>17</y><width>66</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Today, 14:36</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="recent_run_1"><property name="geometry"><rect><x>6</x><y>65</y><width>182</width><height>29</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="run_indicator_1"><property name="geometry"><rect><x>0</x><y>0</y><width>4</width><height>4</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 1px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QFrame" name="run_details_1"><property name="geometry"><rect><x>12</x><y>0</y><width>170</width><height>29</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="name_8"><property name="geometry"><rect><x>0</x><y>0</y><width>171</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Normal · Z-test</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QLabel" name="timestamp_1"><property name="geometry"><rect><x>0</x><y>17</y><width>66</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Today, 14:32</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="flexible_space"><property name="geometry"><rect><x>12</x><y>560</y><width>194</width><height>74</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QFrame" name="local_session"><property name="geometry"><rect><x>12</x><y>654</y><width>194</width><height>48</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="hard_drive"><property name="geometry"><rect><x>10</x><y>17</y><width>15</width><height>15</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_10"><property name="geometry"><rect><x>1</x><y>3</y><width>13</width><height>10</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_10.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="session_details"><property name="geometry"><rect><x>34</x><y>10</y><width>80</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="session"><property name="geometry"><rect><x>0</x><y>0</y><width>81</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Local workspace</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="file"><property name="geometry"><rect><x>0</x><y>16</y><width>77</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>lab_04.math105</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="hypothesis_testing_workspace"><property name="geometry"><rect><x>218</x><y>0</y><width>1062</width><height>714</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="analysis_toolbar"><property name="geometry"><rect><x>0</x><y>0</y><width>1062</width><height>78</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="analysis_identity"><property name="geometry"><rect><x>16</x><y>16</y><width>270</width><height>46</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="location"><property name="geometry"><rect><x>0</x><y>0</y><width>208</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>HYPOTHESIS TESTING / ONE-SAMPLE T-TEST</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QFrame" name="title_and_status"><property name="geometry"><rect><x>0</x><y>19</y><width>270</width><height>27</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="title"><property name="geometry"><rect><x>0</x><y>0</y><width>203</width><height>27</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 22px; font-weight: 600</string></property>
+<property name="text"><string>One-Sample t-Test</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QFrame" name="status_badge"><property name="geometry"><rect><x>214</x><y>4</y><width>56</width><height>20</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="indicator"><property name="geometry"><rect><x>7</x><y>8</y><width>4</width><height>4</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 1px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="status"><property name="geometry"><rect><x>16</x><y>4</y><width>34</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 500</string></property>
+<property name="text"><string>EDITED</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="test_mode_switch"><property name="geometry"><rect><x>419</x><y>25</y><width>326</width><height>28</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="test_mode"><property name="geometry"><rect><x>2</x><y>2</y><width>105</width><height>24</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 3px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label"><property name="geometry"><rect><x>19</x><y>6</y><width>69</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>One-Sample Z</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="selected_test_mode"><property name="geometry"><rect><x>109</x><y>2</y><width>107</width><height>24</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 3px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_1"><property name="geometry"><rect><x>20</x><y>6</y><width>68</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 600</string></property>
+<property name="text"><string>One-Sample t</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="test_mode_1"><property name="geometry"><rect><x>219</x><y>2</y><width>105</width><height>24</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 3px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_2"><property name="geometry"><rect><x>20</x><y>6</y><width>67</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Two-Sample t</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="analysis_actions"><property name="geometry"><rect><x>856</x><y>22</y><width>190</width><height>34</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="save_run_Disabled"><property name="geometry"><rect><x>0</x><y>0</y><width>97</width><height>34</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="save"><property name="geometry"><rect><x>12</x><y>10</y><width>14</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_11"><property name="geometry"><rect><x>2</x><y>2</y><width>11</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_11.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QLabel" name="label_3"><property name="geometry"><rect><x>34</x><y>10</y><width>52</width><height>15</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
+<property name="text"><string>Save run</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="export_Disabled"><property name="geometry"><rect><x>105</x><y>0</y><width>85</width><height>34</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="download"><property name="geometry"><rect><x>12</x><y>10</y><width>14</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_12"><property name="geometry"><rect><x>2</x><y>2</y><width>11</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_12.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QLabel" name="label_4"><property name="geometry"><rect><x>34</x><y>10</y><width>40</width><height>15</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
+<property name="text"><string>Export</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="analysis_panels"><property name="geometry"><rect><x>0</x><y>78</y><width>1062</width><height>636</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="data_and_parameters"><property name="geometry"><rect><x>16</x><y>0</y><width>244</width><height>620</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 6px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="panel_heading"><property name="geometry"><rect><x>14</x><y>14</y><width>216</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="title_1"><property name="geometry"><rect><x>0</x><y>0</y><width>118</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
+<property name="text"><string>Data &amp; parameters</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QFrame" name="sliders_horizontal"><property name="geometry"><rect><x>202</x><y>1</y><width>14</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_13"><property name="geometry"><rect><x>2</x><y>2</y><width>11</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_13.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="dataset_source"><property name="geometry"><rect><x>14</x><y>42</y><width>216</width><height>44</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="file_spreadsheet"><property name="geometry"><rect><x>9</x><y>12</y><width>17</width><height>20</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_14"><property name="geometry"><rect><x>3</x><y>2</y><width>11</width><height>17</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_14.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="dataset_details"><property name="geometry"><rect><x>34</x><y>8</y><width>150</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="filename"><property name="geometry"><rect><x>0</x><y>0</y><width>97</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>lab04_scores.csv</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="metadata"><property name="geometry"><rect><x>0</x><y>17</y><width>117</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>25 values · scores in points</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="folder_open"><property name="geometry"><rect><x>192</x><y>15</y><width>15</width><height>15</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_15"><property name="geometry"><rect><x>1</x><y>2</y><width>13</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_15.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="input_mode"><property name="geometry"><rect><x>14</x><y>98</y><width>216</width><height>28</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="mode_tab"><property name="geometry"><rect><x>2</x><y>2</y><width>105</width><height>24</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 3px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_5"><property name="geometry"><rect><x>17</x><y>6</y><width>73</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Summary input</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="mode_tab_1"><property name="geometry"><rect><x>109</x><y>2</y><width>105</width><height>24</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 3px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_6"><property name="geometry"><rect><x>30</x><y>6</y><width>46</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Raw data</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="input_field"><property name="geometry"><rect><x>14</x><y>138</y><width>216</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_7"><property name="geometry"><rect><x>0</x><y>0</y><width>217</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Test distribution</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="control"><property name="geometry"><rect><x>0</x><y>19</y><width>216</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="value"><property name="geometry"><rect><x>10</x><y>9</y><width>62</width><height>15</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>Student’s t</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QFrame" name="chevron_down"><property name="geometry"><rect><x>193</x><y>10</y><width>13</width><height>13</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_16"><property name="geometry"><rect><x>3</x><y>5</y><width>7</width><height>3</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_16.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="sample_parameters"><property name="geometry"><rect><x>14</x><y>201</y><width>216</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="input_field_1"><property name="geometry"><rect><x>0</x><y>0</y><width>103</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_8"><property name="geometry"><rect><x>0</x><y>0</y><width>104</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Sample mean x̄</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="control_1"><property name="geometry"><rect><x>0</x><y>19</y><width>103</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="value_1"><property name="geometry"><rect><x>10</x><y>8</y><width>37</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>52.00</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="input_field_2"><property name="geometry"><rect><x>113</x><y>0</y><width>103</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_9"><property name="geometry"><rect><x>0</x><y>0</y><width>104</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Sample size n</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="control_2"><property name="geometry"><rect><x>0</x><y>19</y><width>103</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="value_2"><property name="geometry"><rect><x>10</x><y>8</y><width>16</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>25</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="population_parameters"><property name="geometry"><rect><x>14</x><y>264</y><width>216</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="input_field_3"><property name="geometry"><rect><x>0</x><y>0</y><width>103</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_10"><property name="geometry"><rect><x>0</x><y>0</y><width>104</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Sample SD s</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="control_3"><property name="geometry"><rect><x>0</x><y>19</y><width>103</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="value_3"><property name="geometry"><rect><x>10</x><y>8</y><width>37</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>10.00</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="input_field_4"><property name="geometry"><rect><x>113</x><y>0</y><width>103</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_11"><property name="geometry"><rect><x>0</x><y>0</y><width>104</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Null mean μ₀</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="control_4"><property name="geometry"><rect><x>0</x><y>19</y><width>103</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="value_4"><property name="geometry"><rect><x>10</x><y>8</y><width>37</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>54.00</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="confidence_parameters"><property name="geometry"><rect><x>14</x><y>327</y><width>216</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="input_field_5"><property name="geometry"><rect><x>0</x><y>0</y><width>103</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_12"><property name="geometry"><rect><x>0</x><y>0</y><width>104</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Confidence</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="control_5"><property name="geometry"><rect><x>0</x><y>19</y><width>103</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="value_5"><property name="geometry"><rect><x>10</x><y>9</y><width>26</width><height>15</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>95%</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QFrame" name="chevron_down_1"><property name="geometry"><rect><x>80</x><y>10</y><width>13</width><height>13</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_17"><property name="geometry"><rect><x>3</x><y>5</y><width>7</width><height>3</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_17.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="input_field_6"><property name="geometry"><rect><x>113</x><y>0</y><width>103</width><height>51</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_13"><property name="geometry"><rect><x>0</x><y>0</y><width>104</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Significance α</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="control_6"><property name="geometry"><rect><x>0</x><y>19</y><width>103</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="value_6"><property name="geometry"><rect><x>10</x><y>8</y><width>30</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>0.05</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="test_direction"><property name="geometry"><rect><x>14</x><y>390</y><width>216</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="selected_checkbox"><property name="geometry"><rect><x>0</x><y>8</y><width>13</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 2px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="check"><property name="geometry"><rect><x>2</x><y>2</y><width>9</width><height>9</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_18"><property name="geometry"><rect><x>2</x><y>2</y><width>6</width><height>4</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_18.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+</widget>
+<widget class="QLabel" name="label_14"><property name="geometry"><rect><x>20</x><y>8</y><width>123</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Two-tailed test (μ ≠ μ₀)</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="divider"><property name="geometry"><rect><x>14</x><y>430</y><width>216</width><height>1</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QFrame" name="button"><property name="geometry"><rect><x>14</x><y>443</y><width>216</width><height>34</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="calculator"><property name="geometry"><rect><x>39</x><y>10</y><width>14</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_19"><property name="geometry"><rect><x>2</x><y>1</y><width>9</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_19.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QLabel" name="label_15"><property name="geometry"><rect><x>61</x><y>10</y><width>117</width><height>15</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
+<property name="text"><string>Calculate &amp; Analyze</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="control_shortcuts"><property name="geometry"><rect><x>14</x><y>489</y><width>216</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="reset"><property name="geometry"><rect><x>0</x><y>0</y><width>85</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Reset parameters</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="keyboard_shortcut"><property name="geometry"><rect><x>151</x><y>0</y><width>66</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Ctrl + Enter</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QLabel" name="input_note"><property name="geometry"><rect><x>14</x><y>513</y><width>217</width><height>28</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Illustrative dataset in points. Population σ is unknown; summary values are editable.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="dataset_validation"><property name="geometry"><rect><x>14</x><y>553</y><width>216</width><height>43</height></rect></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/dataset_validation_4.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="data_range"><property name="geometry"><rect><x>0</x><y>10</y><width>216</width><height>13</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_16"><property name="geometry"><rect><x>0</x><y>0</y><width>55</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>DATA RANGE</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="value_7"><property name="geometry"><rect><x>162</x><y>0</y><width>55</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>32–72 pts</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="valid_observations"><property name="geometry"><rect><x>0</x><y>31</y><width>216</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="circle_check"><property name="geometry"><rect><x>0</x><y>1</y><width>11</width><height>11</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_20"><property name="geometry"><rect><x>1</x><y>1</y><width>9</width><height>9</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_20.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QLabel" name="validation_message"><property name="geometry"><rect><x>17</x><y>0</y><width>130</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>25 of 25 observations valid</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="visualization_and_assumptions"><property name="geometry"><rect><x>272</x><y>0</y><width>454</width><height>620</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="distribution_visualization"><property name="geometry"><rect><x>0</x><y>0</y><width>454</width><height>438</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 6px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="chart_view_controls"><property name="geometry"><rect><x>14</x><y>14</y><width>426</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="chart_tabs"><property name="geometry"><rect><x>0</x><y>0</y><width>131</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="active_chart_tab"><property name="geometry"><rect><x>0</x><y>0</y><width>63</width><height>28</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_17"><property name="geometry"><rect><x>0</x><y>0</y><width>64</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 600</string></property>
+<property name="text"><string>Distribution</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QFrame" name="active_indicator"><property name="geometry"><rect><x>0</x><y>26</y><width>63</width><height>2</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+</widget>
+<widget class="QLabel" name="data_table_tab"><property name="geometry"><rect><x>77</x><y>8</y><width>55</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Data table</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="chart_actions"><property name="geometry"><rect><x>386</x><y>7</y><width>40</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="zoom_in"><property name="geometry"><rect><x>0</x><y>0</y><width>14</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_21"><property name="geometry"><rect><x>2</x><y>2</y><width>11</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_21.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QFrame" name="maximize"><property name="geometry"><rect><x>26</x><y>0</y><width>14</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_22"><property name="geometry"><rect><x>2</x><y>2</y><width>11</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_22.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="chart_heading"><property name="geometry"><rect><x>14</x><y>52</y><width>426</width><height>34</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="title_2"><property name="geometry"><rect><x>0</x><y>0</y><width>162</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
+<property name="text"><string>Null sampling distribution</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="model"><property name="geometry"><rect><x>0</x><y>21</y><width>145</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Preview · T ~ t(df = 24)</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="student_s_t_distribution_chart"><property name="geometry"><rect><x>14</x><y>96</y><width>424</width><height>252</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="t_axis_tick"><property name="geometry"><rect><x>395</x><y>215</y><width>23</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>4</string></property><property name="alignment"><set>Qt::AlignHCenter|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="vertical_gridline"><property name="geometry"><rect><x>406</x><y>26</y><width>1</width><height>180</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="t_axis_tick_1"><property name="geometry"><rect><x>304</x><y>215</y><width>23</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>2</string></property><property name="alignment"><set>Qt::AlignHCenter|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="vertical_gridline_1"><property name="geometry"><rect><x>315</x><y>26</y><width>1</width><height>180</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="t_axis_tick_2"><property name="geometry"><rect><x>212</x><y>215</y><width>23</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>0</string></property><property name="alignment"><set>Qt::AlignHCenter|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="vertical_gridline_2"><property name="geometry"><rect><x>223</x><y>26</y><width>1</width><height>180</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="t_axis_tick_3"><property name="geometry"><rect><x>121</x><y>215</y><width>23</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>−2</string></property><property name="alignment"><set>Qt::AlignHCenter|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="vertical_gridline_3"><property name="geometry"><rect><x>132</x><y>26</y><width>1</width><height>180</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="t_axis_tick_4"><property name="geometry"><rect><x>29</x><y>215</y><width>23</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>−4</string></property><property name="alignment"><set>Qt::AlignHCenter|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="vertical_gridline_4"><property name="geometry"><rect><x>40</x><y>26</y><width>1</width><height>180</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="density_tick"><property name="geometry"><rect><x>7</x><y>21</y><width>29</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>0.40</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="horizontal_gridline"><property name="geometry"><rect><x>40</x><y>26</y><width>366</width><height>1</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="density_tick_1"><property name="geometry"><rect><x>7</x><y>66</y><width>29</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>0.30</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="horizontal_gridline_1"><property name="geometry"><rect><x>40</x><y>71</y><width>366</width><height>1</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="density_tick_2"><property name="geometry"><rect><x>7</x><y>111</y><width>29</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>0.20</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="horizontal_gridline_2"><property name="geometry"><rect><x>40</x><y>116</y><width>366</width><height>1</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="density_tick_3"><property name="geometry"><rect><x>7</x><y>156</y><width>29</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>0.10</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="horizontal_gridline_3"><property name="geometry"><rect><x>40</x><y>161</y><width>366</width><height>1</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="density_tick_4"><property name="geometry"><rect><x>7</x><y>201</y><width>29</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>0.00</string></property><property name="alignment"><set>Qt::AlignRight|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="horizontal_gridline_4"><property name="geometry"><rect><x>40</x><y>206</y><width>366</width><height>1</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="density_axis_title"><property name="geometry"><rect><x>9</x><y>7</y><width>39</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Density</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="null_mean_reference"><property name="geometry"><rect><x>223</x><y>26</y><width>0</width><height>180</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited_null_mean_reference.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+<widget class="QLabel" name="student_s_t_density_curve"><property name="geometry"><rect><x>40</x><y>28</y><width>366</width><height>177</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited_student_s_t_density_curve.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+<widget class="QLabel" name="null_reference_label"><property name="geometry"><rect><x>210</x><y>8</y><width>28</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>t = 0</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="test_statistic_axis_title"><property name="geometry"><rect><x>139</x><y>235</y><width>169</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>t statistic</string></property><property name="alignment"><set>Qt::AlignHCenter|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="chart_legend"><property name="geometry"><rect><x>14</x><y>358</y><width>426</width><height>11</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="curve_legend"><property name="geometry"><rect><x>0</x><y>0</y><width>99</width><height>11</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="line_sample"><property name="geometry"><rect><x>0</x><y>5</y><width>14</width><height>2</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="label_18"><property name="geometry"><rect><x>19</x><y>0</y><width>81</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Student’s t density</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="calculation_availability"><property name="geometry"><rect><x>14</x><y>379</y><width>426</width><height>31</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="chart_status"><property name="geometry"><rect><x>9</x><y>9</y><width>133</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>RECALCULATION REQUIRED</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="p_value_pending"><property name="geometry"><rect><x>387</x><y>9</y><width>31</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>p = —</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="analysis_assumptions"><property name="geometry"><rect><x>0</x><y>450</y><width>454</width><height>170</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 6px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="assumptions_heading"><property name="geometry"><rect><x>14</x><y>14</y><width>426</width><height>15</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="title_3"><property name="geometry"><rect><x>0</x><y>0</y><width>131</width><height>15</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
+<property name="text"><string>Model &amp; interpretation</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="test_type"><property name="geometry"><rect><x>361</x><y>2</y><width>66</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>ONE-SAMPLE T</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="hypotheses"><property name="geometry"><rect><x>14</x><y>41</y><width>426</width><height>32</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="hypothesis"><property name="geometry"><rect><x>0</x><y>0</y><width>207</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="expression"><property name="geometry"><rect><x>8</x><y>8</y><width>73</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>H₀: μ = 54</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="hypothesis_1"><property name="geometry"><rect><x>219</x><y>0</y><width>207</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="expression_1"><property name="geometry"><rect><x>8</x><y>8</y><width>73</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
+<property name="text"><string>H₁: μ ≠ 54</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QLabel" name="assumptions"><property name="geometry"><rect><x>14</x><y>85</y><width>427</width><height>32</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Independent random sample from an approximately normal population. Use the sample SD when population σ is unknown.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+<widget class="QFrame" name="interpretation"><property name="geometry"><rect><x>14</x><y>129</y><width>426</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="info"><property name="geometry"><rect><x>0</x><y>0</y><width>12</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_23"><property name="geometry"><rect><x>1</x><y>1</y><width>10</width><height>10</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_23.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+<widget class="QLabel" name="decision"><property name="geometry"><rect><x>19</x><y>0</y><width>283</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Null mean changed to 54. Recalculate to update the results.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="results_and_summary"><property name="geometry"><rect><x>738</x><y>0</y><width>308</width><height>620</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="statistical_output"><property name="geometry"><rect><x>0</x><y>0</y><width>308</width><height>438</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 6px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="output_heading"><property name="geometry"><rect><x>12</x><y>12</y><width>284</width><height>16</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="title_4"><property name="geometry"><rect><x>0</x><y>0</y><width>117</width><height>16</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
+<property name="text"><string>Statistical readout</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QFrame" name="copy"><property name="geometry"><rect><x>270</x><y>1</y><width>14</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="_vector_24"><property name="geometry"><rect><x>1</x><y>1</y><width>12</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">border-image: url(:/design/shapes/OneSampleEdited__vector_24.svg) 0 0 0 0 stretch stretch;</string></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="lCD_calculation_register"><property name="geometry"><rect><x>12</x><y>38</y><width>284</width><height>281</height></rect></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/lCD_calculation_register_3.png); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QFrame" name="decision_register"><property name="geometry"><rect><x>12</x><y>329</y><width>284</width><height>13</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="decision_label"><property name="geometry"><rect><x>0</x><y>1</y><width>99</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>DECISION @ α = .05</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="decision_1"><property name="geometry"><rect><x>200</x><y>0</y><width>85</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>NOT CALCULATED</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="interval_interpretation"><property name="geometry"><rect><x>12</x><y>352</y><width>284</width><height>68</height></rect></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/interval_interpretation_4.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="effect_and_precision"><property name="geometry"><rect><x>0</x><y>12</y><width>284</width><height>34</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="observed_difference"><property name="geometry"><rect><x>0</x><y>0</y><width>136</width><height>34</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_19"><property name="geometry"><rect><x>0</x><y>0</y><width>80</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Difference from μ₀</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="value_8"><property name="geometry"><rect><x>0</x><y>16</y><width>10</width><height>18</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 14px; font-weight: 400</string></property>
+<property name="text"><string>—</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="margin_of_error"><property name="geometry"><rect><x>148</x><y>0</y><width>136</width><height>34</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_20"><property name="geometry"><rect><x>0</x><y>0</y><width>65</width><height>11</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Margin of error</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="value_9"><property name="geometry"><rect><x>0</x><y>16</y><width>10</width><height>18</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 14px; font-weight: 400</string></property>
+<property name="text"><string>—</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QLabel" name="interval_conclusion"><property name="geometry"><rect><x>0</x><y>56</y><width>285</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Previous results cleared after the edit.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="dataset_summary"><property name="geometry"><rect><x>0</x><y>450</y><width>308</width><height>170</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 6px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="summary_heading"><property name="geometry"><rect><x>14</x><y>14</y><width>280</width><height>15</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="title_5"><property name="geometry"><rect><x>0</x><y>0</y><width>145</width><height>15</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
+<property name="text"><string>Source sample summary</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="sample_count"><property name="geometry"><rect><x>247</x><y>2</y><width>34</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>n = 25</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="summary_metrics"><property name="geometry"><rect><x>14</x><y>39</y><width>280</width><height>74</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="summary_metric"><property name="geometry"><rect><x>0</x><y>0</y><width>280</width><height>20</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="metric_label"><property name="geometry"><rect><x>0</x><y>4</y><width>41</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_21"><property name="geometry"><rect><x>0</x><y>0</y><width>30</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Mean</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="symbol"><property name="geometry"><rect><x>35</x><y>1</y><width>7</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>x̄</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QLabel" name="value_10"><property name="geometry"><rect><x>235</x><y>0</y><width>46</width><height>20</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 15px; font-weight: 400</string></property>
+<property name="text"><string>52.00</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="summary_metric_1"><property name="geometry"><rect><x>0</x><y>27</y><width>280</width><height>20</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="metric_label_1"><property name="geometry"><rect><x>0</x><y>4</y><width>63</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_22"><property name="geometry"><rect><x>0</x><y>0</y><width>46</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Variance</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="symbol_1"><property name="geometry"><rect><x>51</x><y>1</y><width>13</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>s²</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QLabel" name="value_11"><property name="geometry"><rect><x>226</x><y>0</y><width>55</width><height>20</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 15px; font-weight: 400</string></property>
+<property name="text"><string>100.00</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QFrame" name="summary_metric_2"><property name="geometry"><rect><x>0</x><y>54</y><width>280</width><height>20</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="metric_label_2"><property name="geometry"><rect><x>0</x><y>4</y><width>41</width><height>14</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QLabel" name="label_23"><property name="geometry"><rect><x>0</x><y>0</y><width>24</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
+<property name="text"><string>Sum</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="symbol_2"><property name="geometry"><rect><x>29</x><y>1</y><width>13</width><height>13</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
+<property name="text"><string>Σx</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QLabel" name="value_12"><property name="geometry"><rect><x>208</x><y>0</y><width>73</width><height>20</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 15px; font-weight: 400</string></property>
+<property name="text"><string>1,300.00</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="divider_1"><property name="geometry"><rect><x>14</x><y>123</y><width>280</width><height>1</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="variance_convention"><property name="geometry"><rect><x>14</x><y>134</y><width>281</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>lab04_scores.csv · points</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
+</widget>
+</widget>
+</widget>
+</widget>
+</widget>
+</widget>
+<widget class="QFrame" name="status_bar"><property name="geometry"><rect><x>0</x><y>774</y><width>1280</width><height>26</height></rect></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/status_bar_4.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="engine_status"><property name="geometry"><rect><x>12</x><y>7</y><width>346</width><height>12</height></rect></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+<widget class="QFrame" name="ready_indicator"><property name="geometry"><rect><x>0</x><y>4</y><width>5</width><height>5</height></rect></property>
+<property name="styleSheet"><string notr="true">border-radius: 1px</string></property>
+<property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+</widget>
+<widget class="QLabel" name="ready"><property name="geometry"><rect><x>13</x><y>0</y><width>34</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>Edited</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+<widget class="QLabel" name="status_details"><property name="geometry"><rect><x>54</x><y>0</y><width>293</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>│  Null mean changed  │  Recalculate to update results</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+<widget class="QLabel" name="engine_version"><property name="geometry"><rect><x>1046</x><y>7</y><width>223</width><height>12</height></rect></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
+<property name="text"><string>DOUBLE PRECISION  •  Qt Charts  •  v1.4.0</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
+</widget>
+</widget>
+</widget>
+<resources/>
+<connections/>
+</ui>
