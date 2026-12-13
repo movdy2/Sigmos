@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>1280</width><height>800</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Sigmos · Math 105 Probability &amp; Statistics</string>
+  </property>
+  <property name="minimumSize">
+   <size><width>1280</width><height>760</height></size>
+  </property>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QVBoxLayout" name="centralLayout">
+    <property name="spacing"><number>0</number></property>
+    <property name="leftMargin"><number>0</number></property>
+    <property name="topMargin"><number>0</number></property>
+    <property name="rightMargin"><number>0</number></property>
+    <property name="bottomMargin"><number>0</number></property>
+    <item>
+     <widget class="QFrame" name="titleBar">
+      <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+      <property name="maximumSize"><size><width>16777215</width><height>34</height></size></property>
+      <layout class="QHBoxLayout" name="titleBarLayout">
+       <property name="spacing"><number>10</number></property>
+       <property name="leftMargin"><number>12</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>6</number></property>
+       <property name="bottomMargin"><number>0</number></property>
+       <item><widget class="QLabel" name="appMark"><property name="text"><string>Σ</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       <item><widget class="QLabel" name="appTitle"><property name="text"><string>Sigmos</string></property></widget></item>
+       <item><widget class="QLabel" name="appDocument"><property name="text"><string>— lab_04.math105</string></property></widget></item>
+       <item><spacer name="titleBarSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+       <item><widget class="QPushButton" name="btnMinimize"><property name="minimumSize"><size><width>24</width><height>24</height></size></property><property name="maximumSize"><size><width>24</width><height>24</height></size></property><property name="text"><string>–</string></property><property name="cursor"><cursorShape>ArrowCursor</cursorShape></property></widget></item>
+       <item><widget class="QPushButton" name="btnMaximize"><property name="minimumSize"><size><width>24</width><height>24</height></size></property><property name="maximumSize"><size><width>24</width><height>24</height></size></property><property name="text"><string>□</string></property><property name="cursor"><cursorShape>ArrowCursor</cursorShape></property></widget></item>
+       <item><widget class="QPushButton" name="btnClose"><property name="minimumSize"><size><width>24</width><height>24</height></size></property><property name="maximumSize"><size><width>24</width><height>24</height></size></property><property name="text"><string>✕</string></property><property name="cursor"><cursorShape>ArrowCursor</cursorShape></property></widget></item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="bodyLayout">
+      <property name="spacing"><number>0</number></property>
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item>
+       <widget class="QFrame" name="sidebar">
+        <property name="minimumSize"><size><width>218</width><height>0</height></size></property>
+        <property name="maximumSize"><size><width>218</width><height>16777215</height></size></property>
+        <layout class="QVBoxLayout" name="sidebarLayout">
+         <property name="spacing"><number>4</number></property>
+         <property name="leftMargin"><number>12</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>12</number></property>
+         <property name="bottomMargin"><number>12</number></property>
+         <item>
+          <layout class="QHBoxLayout" name="brandLayout">
+           <property name="spacing"><number>10</number></property>
+           <item><widget class="QLabel" name="brandMark"><property name="text"><string>Σ</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="minimumSize"><size><width>28</width><height>32</height></size></property><property name="maximumSize"><size><width>28</width><height>32</height></size></property></widget></item>
+           <item>
+            <layout class="QVBoxLayout" name="brandTextLayout">
+             <property name="spacing"><number>0</number></property>
+             <item><widget class="QLabel" name="brandPrimary"><property name="text"><string>SIGMOS</string></property></widget></item>
+             <item><widget class="QLabel" name="brandSecondary"><property name="text"><string>MATH 105 WORKBENCH</string></property></widget></item>
+            </layout>
+           </item>
+           <item><spacer name="brandSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>10</width><height>10</height></size></property></spacer></item>
+          </layout>
+         </item>
+         <item><widget class="QPushButton" name="btnNavStudyHub"><property name="minimumSize"><size><width>0</width><height>40</height></size></property><property name="text"><string>Study hub</string></property><property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+         <item><widget class="QLabel" name="navAnalysisLabel"><property name="text"><string>ANALYSIS</string></property></widget></item>
+         <item><widget class="QPushButton" name="btnNavHypothesis"><property name="minimumSize"><size><width>0</width><height>40</height></size></property><property name="text"><string>Hypothesis test</string></property><property name="checkable"><bool>true</bool></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+         <item><widget class="QPushButton" name="btnNavAnalysis"><property name="minimumSize"><size><width>0</width><height>40</height></size></property><property name="text"><string>Analysis</string></property><property name="checkable"><bool>true</bool></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+         <item><widget class="QPushButton" name="btnNavProbability"><property name="minimumSize"><size><width>0</width><height>40</height></size></property><property name="text"><string>Probability Lab</string></property><property name="checkable"><bool>true</bool></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+         <item><widget class="QPushButton" name="btnNavNotes"><property name="minimumSize"><size><width>0</width><height>40</height></size></property><property name="text"><string>Notes &amp; calculator</string></property><property name="checkable"><bool>true</bool></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+         <item><widget class="QPushButton" name="btnNavSession"><property name="minimumSize"><size><width>0</width><height>40</height></size></property><property name="text"><string>Session &amp; export</string></property><property name="checkable"><bool>true</bool></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+         <item><spacer name="sidebarSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item>
+         <item><widget class="Line" name="sidebarDivider"><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+         <item><widget class="QLabel" name="sessionTitle"><property name="text"><string>lab_04 session</string></property></widget></item>
+         <item><widget class="QLabel" name="sidebarMeta"><property name="text"><string>v0.2.0</string></property></widget></item>
+         <item><widget class="QLabel" name="sidebarBuild"><property name="text"><string>normal CDF + Student t</string></property></widget></item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QStackedWidget" name="pages">
+        <property name="currentIndex"><number>0</number></property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QFrame" name="statusFrame">
+      <property name="minimumSize"><size><width>0</width><height>26</height></size></property>
+      <property name="maximumSize"><size><width>16777215</width><height>26</height></size></property>
+      <layout class="QHBoxLayout" name="statusLayout">
+       <property name="spacing"><number>12</number></property>
+       <property name="leftMargin"><number>16</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>16</number></property>
+       <property name="bottomMargin"><number>0</number></property>
+       <item><widget class="QLabel" name="statusLeft"><property name="text"><string>ENGINE · one-sample Z / t · normal CDF + Student t</string></property></widget></item>
+       <item><widget class="QLabel" name="statusDataset"><property name="text"><string>MANUAL INPUT</string></property></widget></item>
+       <item><spacer name="statusSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+       <item><widget class="QLabel" name="statusRight"><property name="text"><string>Sigmos</string></property></widget></item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menuBar">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>26</height></rect></property>
+   <widget class="QMenu" name="menuFile">
+    <property name="title"><string>File</string></property>
+    <addaction name="actionImportCsv"/>
+    <addaction name="actionLoadSample"/>
+    <addaction name="separator"/>
+    <addaction name="actionSaveSession"/>
+    <addaction name="actionOpenSession"/>
+    <addaction name="separator"/>
+    <addaction name="actionExportMarkdown"/>
+    <addaction name="actionPrintReport"/>
+    <addaction name="separator"/>
+    <addaction name="actionQuit"/>
+   </widget>
+   <widget class="QMenu" name="menuEdit">
+    <property name="title"><string>Edit</string></property>
+    <addaction name="actionRecalculate"/>
+    <addaction name="actionResetInputs"/>
+   </widget>
+   <widget class="QMenu" name="menuView">
+    <property name="title"><string>View</string></property>
+    <addaction name="actionShowStudyHub"/>
+    <addaction name="actionShowHypothesis"/>
+    <addaction name="actionShowAnalysis"/>
+    <addaction name="actionShowProbability"/>
+    <addaction name="actionShowNotes"/>
+    <addaction name="actionShowSession"/>
+   </widget>
+   <widget class="QMenu" name="menuHelp">
+    <property name="title"><string>Help</string></property>
+    <addaction name="actionAbout"/>
+    <addaction name="actionLanguage"/>
+   </widget>
+   <addaction name="menuFile"/>
+   <addaction name="menuEdit"/>
+   <addaction name="menuView"/>
+   <addaction name="menuHelp"/>
+  </widget>
+  <action name="actionImportCsv">
+   <property name="text"><string>Import score CSV…</string></property>
+   <property name="shortcut"><string>Ctrl+O</string></property>
+  </action>
+  <action name="actionLoadSample">
+   <property name="text"><string>Load lab04_scores.csv</string></property>
+   <property name="shortcut"><string>Ctrl+L</string></property>
+  </action>
+  <action name="actionSaveSession">
+   <property name="text"><string>Save session</string></property>
+   <property name="shortcut"><string>Ctrl+S</string></property>
+  </action>
+  <action name="actionOpenSession">
+   <property name="text"><string>Open session…</string></property>
+   <property name="shortcut"><string>Ctrl+Shift+O</string></property>
+  </action>
+  <action name="actionExportMarkdown">
+   <property name="text"><string>Export report .md…</string></property>
+   <property name="shortcut"><string>Ctrl+E</string></property>
+  </action>
+  <action name="actionPrintReport">
+   <property name="text"><string>Print / PDF…</string></property>
+   <property name="shortcut"><string>Ctrl+P</string></property>
+  </action>
+  <action name="actionQuit">
+   <property name="text"><string>Quit</string></property>
+   <property name="shortcut"><string>Ctrl+Q</string></property>
+  </action>
+  <action name="actionRecalculate">
+   <property name="text"><string>Recalculate</string></property>
+   <property name="shortcut"><string>F5</string></property>
+  </action>
+  <action name="actionResetInputs">
+   <property name="text"><string>Reset inputs</string></property>
+   <property name="shortcut"><string>Ctrl+R</string></property>
+  </action>
+  <action name="actionShowStudyHub">
+   <property name="text"><string>Study hub</string></property>
+   <property name="shortcut"><string>Ctrl+1</string></property>
+  </action>
+  <action name="actionShowHypothesis">
+   <property name="shortcut"><string>Ctrl+2</string></property>
+   <property name="text"><string>Hypothesis test</string></property>
+  </action>
+  <action name="actionShowProbability">
+   <property name="shortcut"><string>Ctrl+4</string></property>
+   <property name="text"><string>Probability Lab</string></property>
+  </action>
+  <action name="actionShowNotes">
+   <property name="shortcut"><string>Ctrl+5</string></property>
+   <property name="text"><string>Notes &amp; calculator</string></property>
+  </action>
+  <action name="actionShowAnalysis">
+   <property name="shortcut"><string>Ctrl+3</string></property>
+   <property name="text"><string>Analysis</string></property>
+  </action>
+  <action name="actionShowSession">
+   <property name="shortcut"><string>Ctrl+6</string></property>
+   <property name="text"><string>Session &amp; export</string></property>
+  </action>
+  <action name="actionLanguage">
+   <property name="text">
+    <string>العربية</string>
+   </property>
+  </action>
+  <action name="actionAbout">
+   <property name="text"><string>About Sigmos</string></property>
+  </action>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

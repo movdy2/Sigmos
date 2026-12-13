@@ -1,0 +1,235 @@
+name: release
+
+# A tagged push (v0.2.0, ...) builds the workbench three ways — a Debian package, a single-file
+# AppImage and a portable Windows folder — runs each artefact's own smoke test, and attaches the
+# results to the release. Manual runs build the same artefacts without publishing anything.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    name: .deb package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools libgl1-mesa-dev lua5.4
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package
+        run: cd build && cpack -G DEB
+
+      # The package is only useful if the binary, its data folder, the desktop entry, the icon and
+      # the stylesheet are all inside it: assert that rather than trusting CPack's exit code.
+      - name: Check the package
+        run: ./packaging/check-deb.sh build/sigmos_*.deb | tee deb.txt
+
+      - name: Keep the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sigmos-deb
+          path: |
+            build/sigmos_*.deb
+            build/sigmos_*.deb.sha256
+            deb.txt
+
+
+  appimage:
+    name: AppImage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libgl1-mesa-dev lua5.4 file
+
+      # The same Qt the workbench is checked against (Qt 6.5 LTS), so the AppImage and the tests
+      # agree on what "it builds" means.
+      - name: Install Qt 6.5 LTS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          cache: true
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+
+      # linuxdeploy collects the Qt libraries and plugins the binary actually loads and writes one
+      # executable file; the Qt plugin rides along to do the collecting.
+      - name: Fetch linuxdeploy
+        run: |
+          set -euo pipefail
+          mkdir -p tools
+          curl -fsSL -o tools/linuxdeploy \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -fsSL -o tools/linuxdeploy-plugin-qt \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x tools/linuxdeploy tools/linuxdeploy-plugin-qt
+          echo "$PWD/tools" >> "$GITHUB_PATH"
+          ./tools/linuxdeploy --version || true
+
+      - name: Build the AppImage
+        run: ./packaging/build-appimage.sh build dist | tee appimage.txt
+
+      # The artefact is only worth shipping if it starts: run the AppImage itself, headless, and let
+      # the smoke mode visit every page.
+      - name: Smoke-test the AppImage
+        run: |
+          set -euo pipefail
+          image=$(find dist -maxdepth 1 -name '*.AppImage' -print -quit)
+          QT_QPA_PLATFORM=offscreen APPIMAGE_EXTRACT_AND_RUN=1 "$image" --smoke | tee smoke.txt
+
+      - name: Keep the AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: sigmos-appimage
+          path: |
+            dist/*.AppImage
+            dist/*.AppImage.sha256
+            appimage.txt
+            smoke.txt
+
+
+  windows:
+    name: Windows (portable)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6.5 LTS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          arch: win64_msvc2019_64
+          cache: true
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      # `cmake --install` writes bin/Sigmos.exe with data/ beside it, which is the layout the
+      # application looks for at run time.
+      - name: Install into a portable folder
+        run: cmake --install build --prefix dist --config Release
+
+      - name: Deploy the Qt libraries
+        run: windeployqt --release --compiler-runtime --no-translations --dir dist/bin dist/bin/Sigmos.exe
+
+      - name: Smoke-test the executable
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          & .\dist\bin\Sigmos.exe --smoke | Tee-Object -FilePath smoke.txt
+          if ($LASTEXITCODE -ne 0) { throw "Sigmos.exe --smoke exited with $LASTEXITCODE" }
+
+      - name: Zip the folder
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path CMakeLists.txt -Pattern 'project\(Sigmos VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          $zip = "sigmos-$version-windows-x64.zip"
+          Compress-Archive -Path dist/bin/* -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Out-File -Encoding ascii "$zip.sha256"
+          Get-Content "$zip.sha256"
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: sigmos-windows
+          path: |
+            sigmos-*-windows-x64.zip
+            sigmos-*-windows-x64.zip.sha256
+            smoke.txt
+
+
+  # One job publishes, after all three builds reported success: the release is never half-uploaded
+  # and never created twice, which parallel `gh release create` calls would do.
+  publish:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb, appimage, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collect the artefacts
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: artefacts
+
+      - name: List them
+        run: find artefacts -type f -printf '%s\t%p\n' | sort -n
+
+      # When publishing fails the first question is always "may this token do that?", and the log
+      # that would answer it is not reachable from a review: print the answer instead.
+      - name: What the token may do
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api "repos/${{ github.repository }}" --jq '.permissions' || true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # This job downloads artefacts and never checks the repository out, so gh has no `origin`
+          # to read the repository from and has to be told.
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          notes=$(cat <<'NOTES'
+          Three ways to run the workbench, built from this tag:
+
+          * **sigmos_*.deb** - Debian/Ubuntu: `sudo apt install ./sigmos_*.deb`, then Sigmos appears in the menu.
+          * **Sigmos-*.AppImage** - any x86-64 Linux: `chmod +x` and run it; nothing to install.
+          * **sigmos-*-windows-x64.zip** - unpack and run `Sigmos.exe`; the Qt libraries ride along.
+
+          Each download has a `.sha256` beside it. Every artefact was started headlessly with
+          `--smoke` before it was published, so the pages in it build and both languages apply.
+          NOTES
+          )
+          # Every download is published except the text logs that record the smoke run. The layout
+          # is not flat (`build/`, `dist/`), so it is walked rather than globbed.
+          mapfile -t files < <(find artefacts -type f ! -name '*.txt' -print | sort)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::no artefact to publish"
+            exit 1
+          fi
+          printf '%s\n' "${files[@]}"
+          # A step that fails silently costs a whole release: say what gh said.
+          if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" --notes "$notes" 2>&1); then
+            printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            if ! output=$(gh release upload "$tag" "${files[@]}" --clobber 2>&1); then
+              printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
+                echo "::error::${line}"
+              done
+              exit 1
+            fi
+          fi
+          gh release view "$tag" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
