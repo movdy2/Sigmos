@@ -1,6 +1,7 @@
 #pragma once
 // Small helpers shared by the Qt pages: string conversion, badge/state styling, file dialogs.
 #include <QComboBox>
+#include <QImage>
 #include <QCoreApplication>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -14,12 +15,65 @@
 #include <QStyle>
 #include <QWidget>
 
+#include <algorithm>
+#include <cstdlib>
 #include <map>
 #include <string>
 #include <utility>
 #include <vector>
 
 namespace sigmos::ui {
+
+/// A channel may move by this much before the pixel counts as changed: anti-aliasing and hinting move
+/// a great many single pixels by a little.
+inline constexpr int kScreenshotChannelTolerance = 12;
+/// Screens are allowed to differ only by paint noise: a real move touches far more than this.
+inline constexpr double kScreenshotMaxMovedPercent = 0.05;
+
+/// What moved between a freshly grabbed screen and its baseline.
+struct ScreenDifference {
+    qint64 moved = 0;
+    int left = 0;
+    int right = -1;
+    int top = 0;
+    int bottom = -1;
+
+    /// The share of the pixels that moved, in percent.
+    [[nodiscard]] double share(int width, int height) const {
+        if (width <= 0 || height <= 0) {
+            return 100.0;
+        }
+        return 100.0 * static_cast<double>(moved) /
+               (static_cast<double>(width) * static_cast<double>(height));
+    }
+};
+
+/// Compares two images of the same size. The rectangle matters as much as the count: a caret, a
+/// scrollbar and a redrawn chart look the same in a count and nothing alike in extent.
+inline ScreenDifference compareScreen(const QImage& fresh, const QImage& baseline, int tolerance) {
+    ScreenDifference difference;
+    difference.left = fresh.width();
+    difference.top = fresh.height();
+    for (int y = 0; y < fresh.height(); ++y) {
+        const auto* left = reinterpret_cast<const QRgb*>(fresh.constScanLine(y));
+        const auto* right = reinterpret_cast<const QRgb*>(baseline.constScanLine(y));
+        for (int x = 0; x < fresh.width(); ++x) {
+            const QRgb a = left[x];
+            const QRgb b = right[x];
+            const int distance = std::max({std::abs(qRed(a) - qRed(b)),
+                                           std::abs(qGreen(a) - qGreen(b)),
+                                           std::abs(qBlue(a) - qBlue(b))});
+            if (distance > tolerance) {
+                ++difference.moved;
+                difference.left = std::min(difference.left, x);
+                difference.right = std::max(difference.right, x);
+                difference.top = std::min(difference.top, y);
+                difference.bottom = std::max(difference.bottom, y);
+            }
+        }
+    }
+    return difference;
+}
 
 /// The folder that holds the sample datasets: `data/` beside the executable, which is where the
 /// installer puts it, falling back to the source tree so a build-tree run still finds its CSV.
