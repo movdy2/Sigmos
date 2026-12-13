@@ -167,6 +167,7 @@ core, the store, the CLI and the tests instead of failing.
 | `reference_values.lua` | recomputes lab_04 from the CSV with an independent implementation (Lanczos gamma + regularised incomplete beta) and compares 16 values; `--check` for ctest |
 | `check_layering.lua` | architecture guard: Qt-free core/data, no optics leftovers, no HTML/JS, Lua-only tools, AUTOUIC enabled |
 | `session_fixture.lua` | writes / round-trips a demo `.sigmos` session for UI testing |
+| `check_design_assets.lua` | every `:/design/...` a form paints exists in `assets/design.qrc`; unused aliases are reported, not failed |
 
 They run as ctest checks when a Lua interpreter is found (`cmake` reports `Lua: …` at configure
 time); otherwise the C++ tests remain the source of truth.

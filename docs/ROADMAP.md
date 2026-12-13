@@ -245,6 +245,11 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       `QFont::setLetterSpacing`. The values are in the export, which is deleted — they are recoverable
       from `git show 21ba20e:figma/` before they are lost.
 
+- [x] **A form cannot paint a picture that is not there.** `tools/check_design_assets.lua` compares
+      every `:/design/...` URL in `src/ui/design/*.ui` with the aliases of `assets/design.qrc`, and
+      ctest `lua_design_assets` runs it. Unused aliases — the export's `@2x` variants and the four
+      fonts the dialog loads rather than paints — are reported, not failed.
+
 ## Deliberately out of scope
 
 - Any HTML, JavaScript or web engine in the GUI — the charts, the LaTeX preview and the report are
