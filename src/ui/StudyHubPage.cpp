@@ -8,11 +8,10 @@
 #include "UiSupport.h"
 
 #include <QComboBox>
-#include <QFormLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidgetItem>
-#include <QHBoxLayout>
 #include <QSignalBlocker>
 #include <QStringList>
 #include <QVBoxLayout>
@@ -27,7 +26,7 @@ QString fmt(const std::string& text) {
     return QString::fromStdString(text);
 }
 
-/// `t = (xbar - mu0)/(s/sqrt(n))` -> `t = (x̄ − μ₀)/(s/√n)` for the panel.
+/// `t = (xbar - mu0)/(s/sqrt(n))` -> `t = (x̄ − μ₀)/(s/√n)` for the panels.
 QString prettyExpression(const std::string& expression) {
     QString text = fmt(expression);
     text.replace(QStringLiteral("sqrt"), QStringLiteral("\u221a"));
@@ -36,15 +35,10 @@ QString prettyExpression(const std::string& expression) {
     text.replace(QStringLiteral("mu"), QStringLiteral("\u03bc"));
     text.replace(QStringLiteral("sigma"), QStringLiteral("\u03c3"));
     text.replace(QStringLiteral("lambda"), QStringLiteral("\u03bb"));
-    text.replace(QStringLiteral("crit"), QStringLiteral("crit"));
     text.replace(QStringLiteral(" * "), QStringLiteral(" \u00b7 "));
     text.replace(QStringLiteral("*"), QStringLiteral("\u00b7"));
     text.replace(QStringLiteral(" - "), QStringLiteral(" \u2212 "));
     return text;
-}
-
-QString prettySymbol(const std::string& symbol) {
-    return prettyExpression(symbol);
 }
 
 int pageForArea(const std::string& area) {
@@ -60,22 +54,31 @@ int pageForArea(const std::string& area) {
     return 4;
 }
 
+QString chapterRowLabel(const StudyChapter& chapter) {
+    return QStringLiteral("%1  %2")
+        .arg(chapter.number, 2, 10, QChar('0'))
+        .arg(fmt(chapter.title));
+}
+
 } // namespace
 
 StudyHubPage::StudyHubPage(QWidget* parent) : QWidget(parent), ui_(new Ui::StudyHubPage) {
     ui_->setupUi(this);
+    chapters_ = studyChapters();
     formulas_ = formulaSheet();
 
     setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
     ui_->tileFormulasValue->setText(QString::number(static_cast<int>(formulas_.size())));
-    ui_->hubChip->setText(QStringLiteral("FORMULAS %1").arg(formulas_.size()));
+    ui_->tileAreasValue->setText(QString::number(static_cast<int>(chapters_.size())));
+    ui_->hubChip->setText(QStringLiteral("MATH 105 \u00b7 %1 CH").arg(chapters_.size()));
     ui_->solverResult->setText(QStringLiteral("\u2014"));
     ui_->solverSubstitution->clear();
     ui_->activityList->setAlternatingRowColors(true);
+    ui_->hubTabs->setCurrentIndex(0);
 
     connectSignals();
-    refreshChapters();
-    refreshInputDefaults();
+    populateChapters();
+    refreshFormulaChapters();
 }
 
 StudyHubPage::~StudyHubPage() {
@@ -88,7 +91,11 @@ void StudyHubPage::attachSession(sigmos::Session* session) {
 }
 
 void StudyHubPage::connectSignals() {
-    connect(ui_->chapterCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+    connect(ui_->searchEdit, &QLineEdit::textChanged, this, [this] { filterChapters(); });
+    connect(ui_->chapterList, &QListWidget::currentRowChanged, this,
+            [this](int row) { showChapter(row); });
+
+    connect(ui_->formulaChapterCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             [this](int) { refreshFormulas(); });
     connect(ui_->formulaCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             [this](int) {
@@ -99,6 +106,7 @@ void StudyHubPage::connectSignals() {
             [this](int) { rebuildInputs(); });
     connect(ui_->btnSolve, &QPushButton::clicked, this, &StudyHubPage::solve);
     connect(ui_->btnResetSolver, &QPushButton::clicked, this, &StudyHubPage::resetSolver);
+
     connect(ui_->btnClearActivity, &QPushButton::clicked, this, &StudyHubPage::clearActivity);
     connect(ui_->activityList, &QListWidget::itemDoubleClicked, this,
             [this](QListWidgetItem*) { openSelectedActivity(); });
@@ -119,7 +127,7 @@ void StudyHubPage::refresh() {
     ui_->tileRunsValue->setText(QString::number(runs));
     ui_->tileEquationsValue->setText(QString::number(equations));
     ui_->tileFormulasValue->setText(QString::number(static_cast<int>(formulas_.size())));
-    ui_->tileAreasValue->setText(QStringLiteral("4"));
+    ui_->tileAreasValue->setText(QString::number(static_cast<int>(chapters_.size())));
 
     ui_->activityList->clear();
     if (session_ != nullptr) {
@@ -143,17 +151,15 @@ void StudyHubPage::refresh() {
 }
 
 void StudyHubPage::openSelectedActivity() {
-    const QListWidgetItem* item = ui_->activityList->currentItem();
-    if (item == nullptr || session_ == nullptr) {
+    QListWidgetItem* item = ui_->activityList->currentItem();
+    if (session_ == nullptr || item == nullptr) {
         return;
     }
-    const QVariant id = item->data(Qt::UserRole);
-    if (!id.isValid()) {
-        return;
-    }
+    const int id = item->data(Qt::UserRole).toInt();
     for (const RunRecord& run : session_->runs()) {
-        if (run.id == id.toInt()) {
+        if (run.id == id) {
             emit navigateRequested(pageForArea(run.area));
+            emit noticeRequested(QStringLiteral("opened %1 from the activity log").arg(fmt(run.area)));
             return;
         }
     }
@@ -161,22 +167,114 @@ void StudyHubPage::openSelectedActivity() {
 
 void StudyHubPage::clearActivity() {
     if (session_ == nullptr || session_->runCount() == 0) {
+        emit noticeRequested(QStringLiteral("the activity log is already empty"));
         return;
     }
     session_->clearRuns();
     refresh();
     emit sessionChanged();
-    emit noticeRequested(QStringLiteral("Activity log cleared."));
+    emit statusChanged(QStringLiteral("activity log cleared"), QStringLiteral("ready"));
 }
 
-void StudyHubPage::refreshChapters() {
-    const QSignalBlocker blocker(ui_->chapterCombo);
-    ui_->chapterCombo->clear();
-    ui_->chapterCombo->addItem(QStringLiteral("All chapters"));
-    for (const std::string& chapter : formulaChapters(formulas_)) {
-        ui_->chapterCombo->addItem(fmt(chapter));
+// ------------------------------------------------------------------ chapters -------
+
+void StudyHubPage::populateChapters() {
+    const QSignalBlocker blocker(ui_->chapterList);
+    ui_->chapterList->clear();
+    visibleChapters_ = searchChapters(chapters_, ui_->searchEdit->text().toStdString());
+    for (const StudyChapter* chapter : visibleChapters_) {
+        ui_->chapterList->addItem(chapterRowLabel(*chapter));
     }
-    ui_->chapterCombo->setCurrentIndex(0);
+    ui_->chapterCount->setText(
+        QStringLiteral("%1 of %2 chapters")
+            .arg(visibleChapters_.size())
+            .arg(chapters_.size()));
+    if (!visibleChapters_.empty()) {
+        ui_->chapterList->setCurrentRow(0);
+        showChapter(0);
+    } else {
+        clearChapterContent();
+        ui_->chapterTitle->setText(QStringLiteral("No chapter matches the search"));
+        ui_->chapterMeta->clear();
+        ui_->chapterSummary->clear();
+        addChapterLabel(QStringLiteral("Clear the search field to show the course again."),
+                        "chapterPlaceholder", true);
+    }
+}
+
+void StudyHubPage::filterChapters() {
+    populateChapters();
+}
+
+void StudyHubPage::clearChapterContent() {
+    auto* layout = ui_->chapterContentLayout;
+    while (QLayoutItem* item = layout->takeAt(0)) {
+        if (QWidget* widget = item->widget()) {
+            widget->deleteLater();
+        }
+        delete item;
+    }
+}
+
+void StudyHubPage::addChapterLabel(const QString& text, const char* objectName, bool wrap) {
+    auto* label = new QLabel(text, ui_->chapterScrollContents);
+    label->setObjectName(QString::fromLatin1(objectName));
+    label->setWordWrap(wrap);
+    label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    ui_->chapterContentLayout->addWidget(label);
+}
+
+void StudyHubPage::addChapterStretch() {
+    ui_->chapterContentLayout->addStretch(1);
+}
+
+void StudyHubPage::showChapter(int row) {
+    clearChapterContent();
+    if (row < 0 || row >= static_cast<int>(visibleChapters_.size())) {
+        addChapterStretch();
+        return;
+    }
+    const StudyChapter& chapter = *visibleChapters_[static_cast<std::size_t>(row)];
+
+    ui_->chapterTitle->setText(fmt(chapterHeading(chapter)));
+    ui_->chapterMeta->setText(QStringLiteral("%1  \u00b7  %2 sections  \u00b7  %3 formulas")
+                                  .arg(fmt(chapter.reference))
+                                  .arg(chapter.sections.size())
+                                  .arg(chapterFormulas(chapter).size()));
+    ui_->chapterSummary->setText(fmt(chapter.summary));
+
+    if (!chapter.objectives.empty()) {
+        addChapterLabel(QStringLiteral("OBJECTIVES"), "chapterSectionTitle");
+        for (const std::string& objective : chapter.objectives) {
+            addChapterLabel(QStringLiteral("\u2022  %1").arg(fmt(objective)), "chapterPoint");
+        }
+    }
+
+    for (const StudySection& section : chapter.sections) {
+        addChapterLabel(fmt(section.title), "chapterSectionTitle");
+        for (const std::string& point : section.points) {
+            addChapterLabel(QStringLiteral("\u2022  %1").arg(fmt(point)), "chapterPoint");
+        }
+        for (const StudyFormula& formula : section.formulas) {
+            addChapterLabel(prettyExpression(formula.display), "chapterFormula");
+            if (!formula.condition.empty()) {
+                addChapterLabel(fmt(formula.condition), "chapterFormulaCondition");
+            }
+        }
+    }
+    addChapterStretch();
+}
+
+// ------------------------------------------------------------- formula solver ------
+
+void StudyHubPage::refreshFormulaChapters() {
+    const QSignalBlocker blocker(ui_->formulaChapterCombo);
+    ui_->formulaChapterCombo->clear();
+    ui_->formulaChapterCombo->addItem(QStringLiteral("All chapters"));
+    for (const std::string& chapter : formulaChapters(formulas_)) {
+        ui_->formulaChapterCombo->addItem(fmt(chapter));
+    }
+    ui_->formulaChapterCombo->setCurrentIndex(0);
     refreshFormulas();
 }
 
@@ -185,9 +283,9 @@ void StudyHubPage::refreshFormulas() {
     ui_->formulaCombo->clear();
     formulaIds_.clear();
 
-    const QString wanted = ui_->chapterCombo->currentIndex() <= 0
+    const QString wanted = ui_->formulaChapterCombo->currentIndex() <= 0
                                ? QString()
-                               : ui_->chapterCombo->currentText();
+                               : ui_->formulaChapterCombo->currentText();
     for (const Formula& formula : formulas_) {
         if (!wanted.isEmpty() && fmt(formula.chapter) != wanted) {
             continue;
@@ -211,8 +309,7 @@ const Formula* StudyHubPage::currentFormula() const {
 }
 
 std::string StudyHubPage::currentUnknown() const {
-    const QString text = ui_->unknownCombo->currentData().toString();
-    return text.toStdString();
+    return ui_->unknownCombo->currentData().toString().toStdString();
 }
 
 void StudyHubPage::refreshUnknowns() {
@@ -224,7 +321,7 @@ void StudyHubPage::refreshUnknowns() {
         return;
     }
     for (const FormulaForm& form : formula->forms) {
-        ui_->unknownCombo->addItem(prettySymbol(form.symbol), fmt(form.symbol));
+        ui_->unknownCombo->addItem(prettyExpression(form.symbol), fmt(form.symbol));
     }
     ui_->unknownCombo->setCurrentIndex(0);
     rebuildInputs();
@@ -256,13 +353,13 @@ void StudyHubPage::rebuildInputs() {
         rowLayout->setContentsMargins(0, 0, 0, 0);
         rowLayout->setSpacing(8);
 
-        auto* caption = new QLabel(QStringLiteral("%1").arg(prettySymbol(variable.symbol)), row);
+        auto* caption = new QLabel(prettyExpression(variable.symbol), row);
         caption->setMinimumWidth(46);
         caption->setObjectName(QStringLiteral("solverInputCaption"));
 
         auto* edit = new QLineEdit(row);
         edit->setObjectName(QStringLiteral("fieldInput"));
-        edit->setText(QString::fromStdString(sigmos::Calculator::formatResult(variable.value)));
+        edit->setText(QString::fromStdString(Calculator::formatResult(variable.value)));
         edit->setPlaceholderText(fmt(variable.name));
 
         auto* hint = new QLabel(fmt(variable.unit), row);
@@ -275,10 +372,6 @@ void StudyHubPage::rebuildInputs() {
         layout->addWidget(row);
         inputs_.emplace_back(variable.symbol, edit);
     }
-}
-
-void StudyHubPage::refreshInputDefaults() {
-    rebuildInputs();
 }
 
 void StudyHubPage::showFormulaText() {
@@ -308,7 +401,7 @@ void StudyHubPage::solve() {
     for (const auto& [symbol, edit] : inputs_) {
         const QString text = edit->text().trimmed();
         if (text.isEmpty()) {
-            continue;   // reported as a missing value by the solver
+            continue;   // the solver reports the missing symbol
         }
         bool ok = false;
         const double value = text.toDouble(&ok);
@@ -332,12 +425,12 @@ void StudyHubPage::solve() {
     ui_->solverSubstitution->setText(prettyExpression(result.substitution));
     setBadge(ui_->statusBadge, QStringLiteral("CALCULATED"), QStringLiteral("calculated"));
     emit statusChanged(QStringLiteral("%1 = %2 \u00b7 %3")
-                           .arg(prettySymbol(unknown), fmt(result.formatted), fmt(formula->title)),
+                           .arg(prettyExpression(unknown), fmt(result.formatted),
+                                fmt(formula->title)),
                        QStringLiteral("calculated"));
 
     if (session_ != nullptr) {
-        session_->addRun("Formula solver",
-                         formula->title + " \u00b7 solve for " + unknown,
+        session_->addRun("Formula solver", formula->title + " \u00b7 solve for " + unknown,
                          unknown + " = " + result.formatted, true);
         refresh();
         emit sessionChanged();

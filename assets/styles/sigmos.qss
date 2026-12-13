@@ -1378,3 +1378,156 @@ QLabel#noteText {
     color: #d5c4a1;
     font-size: 11px;
 }
+
+/* ---------------------------------------------------------- study hub tabs ---- */
+
+QTabWidget#hubTabs::pane {
+    border: none;
+    background: transparent;
+}
+
+QTabWidget#hubTabs > QTabBar {
+    background: transparent;
+}
+
+QTabBar::tab {
+    background: #32302f;
+    border: 1px solid #504945;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    color: #928375;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 7px 16px;
+    margin-right: 4px;
+}
+
+QTabBar::tab:hover {
+    color: #ebdbb2;
+    border-color: #665c54;
+}
+
+QTabBar::tab:selected {
+    background: #3c3836;
+    border-color: #458588;
+    color: #83a598;
+}
+
+QFrame#chaptersPanel,
+QFrame#chapterPanel {
+    background: #3c3836;
+    border: 1px solid #504945;
+    border-radius: 7px;
+}
+
+QLabel#chaptersTitle {
+    color: #ebdbb2;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#chaptersChip {
+    color: #665c54;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+QLabel#chapterCount {
+    color: #665c54;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+}
+
+QListWidget#chapterList {
+    background: #32302f;
+    border: 1px solid #45403c;
+    border-radius: 6px;
+    color: #d5c4a1;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 10px;
+    outline: 0;
+    padding: 3px;
+}
+
+QListWidget#chapterList::item {
+    padding: 6px 8px;
+    border-radius: 4px;
+}
+
+QListWidget#chapterList::item:hover {
+    background: #3a3735;
+}
+
+QListWidget#chapterList::item:selected {
+    background: #344549;
+    color: #ebdbb2;
+    border-left: 2px solid #458588;
+}
+
+QLabel#chapterTitle {
+    color: #ebdbb2;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+QLabel#chapterMeta {
+    color: #d79921;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#chapterSummary {
+    color: #d5c4a1;
+    font-size: 11px;
+}
+
+QWidget#chapterScrollContents {
+    background: transparent;
+}
+
+QLabel#chapterSectionTitle {
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding-top: 8px;
+}
+
+QLabel#chapterPoint {
+    color: #ebdbb2;
+    font-size: 11px;
+    padding-left: 4px;
+}
+
+QLabel#chapterFormula {
+    background: #28333b;
+    border: 1px solid #3f4b53;
+    border-left: 3px solid #458588;
+    border-radius: 5px;
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 11px;
+    padding: 6px 10px;
+    margin-top: 2px;
+}
+
+QLabel#chapterFormulaCondition {
+    color: #928374;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    padding-left: 10px;
+}
+
+QLabel#chapterPlaceholder {
+    color: #928374;
+    font-size: 11px;
+}

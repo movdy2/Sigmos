@@ -1,0 +1,157 @@
+// Study Hub chapters: shape of the catalogue, the book order, the search and the links to the
+// formula sheet. The checks also enforce the house style of the content (short, single statements).
+#include "FormulaSheet.h"
+#include "StudyContent.h"
+
+#include <algorithm>
+#include <iostream>
+#include <set>
+#include <string>
+
+namespace {
+
+int failures = 0;
+
+#define CHECK(condition)                                                                           \
+    do {                                                                                           \
+        if (!(condition)) {                                                                        \
+            ++failures;                                                                            \
+            std::cerr << "FAIL line " << __LINE__ << ": " #condition "\n";                         \
+        }                                                                                          \
+    } while (0)
+
+void testShape() {
+    const auto chapters = sigmos::studyChapters();
+    CHECK(chapters.size() == 11);
+
+    std::set<int> numbers;
+    for (const sigmos::StudyChapter& chapter : chapters) {
+        numbers.insert(chapter.number);
+        CHECK(!chapter.title.empty());
+        CHECK(!chapter.summary.empty());
+        CHECK(!chapter.reference.empty());
+        CHECK(!chapter.objectives.empty());
+        CHECK(!chapter.sections.empty());
+        CHECK(chapter.summary.size() < 260);
+
+        for (const std::string& objective : chapter.objectives) {
+            CHECK(!objective.empty());
+            CHECK(objective.size() < 120);
+        }
+
+        for (const sigmos::StudySection& section : chapter.sections) {
+            CHECK(!section.title.empty());
+            CHECK(!section.points.empty());
+            for (const std::string& point : section.points) {
+                CHECK(!point.empty());
+                CHECK(point.size() < 240);   // one statement per line, no padding
+                CHECK(point.find("  ") == std::string::npos);
+            }
+            for (const sigmos::StudyFormula& formula : section.formulas) {
+                CHECK(!formula.display.empty());
+                CHECK(formula.display.size() < 120);
+            }
+        }
+    }
+    CHECK(numbers.size() == 11);
+    CHECK(*numbers.begin() == 1);
+    CHECK(*numbers.rbegin() == 11);
+}
+
+void testBookOrder() {
+    const auto chapters = sigmos::studyChapters();
+    CHECK(chapters.front().number == 1);
+    CHECK(chapters.front().title.find("Introduction") != std::string::npos);
+    CHECK(chapters.back().number == 11);
+    CHECK(chapters.back().title.find("Regression") != std::string::npos);
+
+    const sigmos::StudyChapter* estimation = sigmos::findChapter(chapters, 9);
+    CHECK(estimation != nullptr);
+    if (estimation != nullptr) {
+        CHECK(estimation->title.find("Estimation") != std::string::npos);
+        CHECK(estimation->reference.find("ch. 9") != std::string::npos);
+    }
+
+    const sigmos::StudyChapter* tests = sigmos::findChapter(chapters, 10);
+    CHECK(tests != nullptr);
+    if (tests != nullptr) {
+        CHECK(!sigmos::chapterFormulas(*tests).empty());
+        CHECK(sigmos::chapterHeading(*tests).rfind("Chapter 10", 0) == 0);
+    }
+
+    CHECK(sigmos::findChapter(chapters, 42) == nullptr);
+}
+
+void testSearch() {
+    const auto chapters = sigmos::studyChapters();
+    CHECK(sigmos::searchChapters(chapters, "").size() == chapters.size());
+
+    const auto bayes = sigmos::searchChapters(chapters, "bayes");
+    CHECK(bayes.size() == 1);
+    if (!bayes.empty()) {
+        CHECK(bayes.front()->number == 2);
+    }
+
+    const auto poisson = sigmos::searchChapters(chapters, "Poisson");
+    CHECK(!poisson.empty());
+    const bool hasChapterFive = std::any_of(poisson.begin(), poisson.end(),
+                                            [](const sigmos::StudyChapter* chapter) {
+                                                return chapter->number == 5;
+                                            });
+    CHECK(hasChapterFive);
+
+    const auto nothing = sigmos::searchChapters(chapters, "zzz-not-a-topic");
+    CHECK(nothing.empty());
+
+    // Search is case-insensitive in both directions.
+    CHECK(!sigmos::searchChapters(chapters, "SAMPLING").empty());
+}
+
+void testFormulaLinks() {
+    const auto chapters = sigmos::studyChapters();
+    const auto sheet = sigmos::formulaSheet();
+
+    int linked = 0;
+    for (const sigmos::StudyChapter& chapter : chapters) {
+        for (const sigmos::StudyFormula& formula : sigmos::chapterFormulas(chapter)) {
+            if (formula.formulaId.empty()) {
+                continue;
+            }
+            ++linked;
+            CHECK(sigmos::findFormula(sheet, formula.formulaId) != nullptr);
+        }
+    }
+    CHECK(linked >= 8);
+
+    // Every formula of the sheet is reachable from at least one chapter.
+    for (const sigmos::Formula& formula : sheet) {
+        bool reachable = false;
+        for (const sigmos::StudyChapter& chapter : chapters) {
+            for (const sigmos::StudyFormula& link : sigmos::chapterFormulas(chapter)) {
+                if (link.formulaId == formula.id) {
+                    reachable = true;
+                }
+            }
+        }
+        if (!reachable) {
+            std::cerr << "formula not linked from any chapter: " << formula.id << "\n";
+            ++failures;
+        }
+    }
+}
+
+} // namespace
+
+int main() {
+    testShape();
+    testBookOrder();
+    testSearch();
+    testFormulaLinks();
+
+    if (failures == 0) {
+        std::cout << "test_study_content: all checks passed\n";
+        return 0;
+    }
+    std::cerr << "test_study_content: " << failures << " failure(s)\n";
+    return 1;
+}

@@ -14,6 +14,7 @@ sigmos_add_test(test_calculator)
 sigmos_add_test(test_latex)
 sigmos_add_test(test_session)
 sigmos_add_test(test_formulas)
+sigmos_add_test(test_study_content)
 sigmos_add_test(test_session_store sigmos_data)
 sigmos_add_test(test_layering)
 
