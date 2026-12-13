@@ -29,39 +29,6 @@ QString fmt(const std::string& text) {
     return QString::fromStdString(text);
 }
 
-/// Minimal plain-text print target: the report is drawn with QPainter, never HTML.
-void printPlainText(QWidget* parent, const QString& title, const QString& text) {
-    QPrinter printer;
-    printer.setDocName(title);
-    QPrintDialog dialog(&printer, parent);
-    dialog.setWindowTitle(QStringLiteral("Print report"));
-    if (dialog.exec() != QDialog::Accepted) {
-        return;
-    }
-    QPainter painter;
-    if (!painter.begin(&printer)) {
-        return;
-    }
-    painter.setRenderHint(QPainter::TextAntialiasing, true);
-    const QRectF page = printer.pageRect(QPrinter::DevicePixel);
-    const QFont body(QStringLiteral("DejaVu Sans Mono"), 9);
-    painter.setFont(body);
-    QFontMetricsF metrics(body);
-    const qreal lineHeight = metrics.lineSpacing();
-    const qreal margin = 36.0;
-    qreal y = margin;
-    const QStringList lines = text.split(QChar('\n'));
-    for (const QString& line : lines) {
-        if (y + lineHeight > page.height() - margin) {
-            printer.newPage();
-            y = margin;
-        }
-        painter.drawText(QPointF(margin, y + metrics.ascent()), line);
-        y += lineHeight;
-    }
-    painter.end();
-}
-
 } // namespace
 
 SessionPage::SessionPage(QWidget* parent) : QWidget(parent), ui_(new Ui::SessionPage) {

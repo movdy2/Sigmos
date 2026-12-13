@@ -3,6 +3,7 @@
 #include "Distributions.h"
 #include "Session.h"
 #include "Stats.h"
+#include "StudyContent.h"
 
 #include <string>
 
@@ -21,6 +22,13 @@ std::string probabilityMarkdown(const DistributionSpec& spec, const ProbabilityR
 /// Whole-session report: title, notes, written equations and every saved run.
 /// `generated` is supplied by the caller so the core stays free of clocks and locales.
 std::string sessionMarkdown(const Session& session, const std::string& generated);
+
+/// A study sheet for one chapter of the course: the reference, the objectives, one statement per
+/// line and every formula with its condition, as Markdown.
+std::string chapterMarkdown(const StudyChapter& chapter);
+
+/// The same sheet as plain text, for the QPainter print path (no HTML anywhere).
+std::string chapterPlainText(const StudyChapter& chapter);
 
 /// The activity log as CSV, one row per run, so the log opens in a spreadsheet. Fields that carry
 /// a comma, a quote or a line break are quoted the way RFC 4180 asks.

@@ -84,12 +84,16 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
-- [x] **Arabic interface and RTL.** `src/core/Localization` (286 strings, bidirectional) plus
+- [x] **Arabic interface and RTL.** `src/core/Localization` (289 strings, bidirectional) plus
       `src/ui/I18n`, switched from Help ▸ العربية, persisted in `QSettings`, mirrored layout with
       inputs and canvases left-to-right. `tools/check_translations.lua` keeps the table honest.
       Textbook content stays in the language of the book by design.
-- [ ] **Print or export a chapter.** Plain-text and Markdown through `Report::` and a PDF through
-      `QPrinter`/`QPdfWriter`, never HTML — a study sheet per chapter with its formulas.
+- [x] **Print or export a chapter.** `Report::chapterMarkdown` writes the reference, the
+      objectives, one statement per line and every formula with its condition (and the reason a
+      reference row cannot be solved); `Report::chapterPlainText` is the same sheet without the
+      Markdown markers, which `printPlainText` draws through `QPainter`/`QPrinter` — still no HTML.
+      The Study Hub chapter panel gained **SHEET .MD** and **PRINT / PDF**, and `sigmos_cli
+      --chapter <n>` prints the sheet. `test_study_content` checks the sheet against the chapter.
 - [ ] **Keyboard and accessibility pass.** Hub tab and search shortcuts, accessible names on
       `ProbabilityChart`, `DistributionChart` and `LatexPreview` (custom-painted widgets expose
       nothing to screen readers today), and a focus order per form.

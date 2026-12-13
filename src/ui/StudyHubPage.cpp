@@ -4,10 +4,13 @@
 
 #include "Calculator.h"
 #include "Format.h"
+#include "Report.h"
 #include "Theme.h"
 #include "UiSupport.h"
 
 #include <QComboBox>
+#include <QFile>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QLabel>
@@ -15,6 +18,7 @@
 #include <QListWidgetItem>
 #include <QSignalBlocker>
 #include <QStringList>
+#include <QTextStream>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -156,6 +160,9 @@ void StudyHubPage::connectSignals() {
     connect(ui_->btnSolve, &QPushButton::clicked, this, &StudyHubPage::solve);
     connect(ui_->btnResetSolver, &QPushButton::clicked, this, &StudyHubPage::resetSolver);
 
+    connect(ui_->btnExportChapter, &QPushButton::clicked, this, &StudyHubPage::exportChapter);
+    connect(ui_->btnPrintChapter, &QPushButton::clicked, this, &StudyHubPage::printChapter);
+
     connect(ui_->tablesAlphaCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             [this](int) { refreshTables(); });
     connect(ui_->tablesDf2Edit, &QLineEdit::returnPressed, this, &StudyHubPage::refreshTables);
@@ -274,6 +281,41 @@ void StudyHubPage::clearActivity() {
     emit statusChanged(QStringLiteral("activity log cleared"), QStringLiteral("ready"));
 }
 
+void StudyHubPage::exportChapter() {
+    if (currentChapter_ < 0 || currentChapter_ >= static_cast<int>(visibleChapters_.size())) {
+        emit noticeRequested(QStringLiteral("Pick a chapter first."));
+        return;
+    }
+    const StudyChapter& chapter = *visibleChapters_[static_cast<std::size_t>(currentChapter_)];
+    const QString suggested = QStringLiteral("sigmos-chapter-%1.md").arg(chapter.number);
+    const QString path = askSavePath(this, QStringLiteral("Export the chapter sheet"),
+                                     QStringLiteral("Markdown (*.md);;All files (*)"), suggested);
+    if (path.isEmpty()) {
+        return;
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        emit noticeRequested(QStringLiteral("Could not write %1").arg(path));
+        return;
+    }
+    QTextStream stream(&file);
+    stream << fmt(chapterMarkdown(chapter));
+    file.close();
+    emit noticeRequested(
+        QStringLiteral("Chapter %1 exported to %2").arg(chapter.number).arg(QFileInfo(path).fileName()));
+    emit statusChanged(QStringLiteral("chapter sheet exported"), QStringLiteral("calculated"));
+}
+
+void StudyHubPage::printChapter() {
+    if (currentChapter_ < 0 || currentChapter_ >= static_cast<int>(visibleChapters_.size())) {
+        emit noticeRequested(QStringLiteral("Pick a chapter first."));
+        return;
+    }
+    const StudyChapter& chapter = *visibleChapters_[static_cast<std::size_t>(currentChapter_)];
+    printPlainText(this, QStringLiteral("Sigmos chapter %1").arg(chapter.number),
+                   fmt(chapterPlainText(chapter)));
+}
+
 // ------------------------------------------------------------------ chapters -------
 
 void StudyHubPage::populateChapters() {
@@ -365,7 +407,9 @@ void StudyHubPage::addChapterStretch() {
 
 void StudyHubPage::showChapter(int row) {
     clearChapterContent();
+    currentChapter_ = row;
     if (row < 0 || row >= static_cast<int>(visibleChapters_.size())) {
+        currentChapter_ = -1;
         addChapterStretch();
         return;
     }
