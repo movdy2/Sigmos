@@ -191,6 +191,38 @@ void testValidation() {
     check(result.issues.size() >= 3, "every rejected field is reported");
 }
 
+void testFDistribution() {
+    near(sigmos::fCdf(3.3258, 5.0, 10.0), 0.9499985985, 1e-8, "F table, 5 and 10 df");
+    near(sigmos::fCdf(4.7571, 3.0, 12.0), 0.9792445837, 1e-8, "F table, 3 and 12 df");
+    near(sigmos::fQuantile(0.95, 3.0, 12.0), 3.4902948195, 1e-8, "the 95 % F quantile");
+    near(sigmos::fCdf(0.0, 3.0, 12.0), 0.0, 1e-12, "the F CDF starts at zero");
+}
+
+void testAnova() {
+    const std::vector<std::vector<double>> groups = {
+        {82, 79, 85, 90, 78}, {75, 72, 80, 71, 77}, {90, 95, 88, 92, 96}};
+    const sigmos::AnovaResult result = sigmos::anovaOneWay(groups, 0.05);
+
+    check(result.ok, "the ANOVA runs");
+    check(result.dfBetween == 2, "between df = groups - 1");
+    check(result.dfWithin == 12, "within df = n - groups");
+    near(result.ssBetween, 741.7333333333, 1e-8, "between sum of squares");
+    near(result.ssWithin, 193.6, 1e-9, "within sum of squares");
+    near(result.msBetween, 370.8666666667, 1e-8, "between mean square");
+    near(result.msWithin, 16.1333333333, 1e-9, "within mean square");
+    near(result.f, 22.9876033058, 1e-8, "the F statistic");
+    near(result.pValue, 0.0000786382, 1e-10, "the ANOVA p-value");
+    near(result.criticalValue, 3.8852938347, 1e-8, "the critical value");
+    check(result.rejectNull, "the means differ at alpha = 0.05");
+    check(result.means.size() == 3, "one mean per group");
+    near(result.means[0], 82.8, 1e-12, "the first group mean");
+    near(result.means[2], 92.2, 1e-12, "the third group mean");
+
+    check(!sigmos::anovaOneWay({{1, 2, 3}}, 0.05).ok, "one group is refused");
+    check(!sigmos::anovaOneWay({{5, 5, 5}, {5, 5, 5}}, 0.05).ok, "a flat table is refused");
+    check(!sigmos::anovaOneWay({{1, 2}, {3}}, 0.05).ok, "a group of one value is refused");
+}
+
 } // namespace
 
 int main() {
@@ -202,6 +234,8 @@ int main() {
     testGoodnessOfFit();
     testIndependence();
     testRegression();
+    testFDistribution();
+    testAnova();
     testValidation();
 
     if (failures == 0) {

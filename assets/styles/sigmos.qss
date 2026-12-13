@@ -1554,3 +1554,147 @@ QPushButton#btnChapterSolve:hover {
 QPushButton#btnChapterSolve:pressed {
     background: #3a6d70;
 }
+
+/* ------------------------------------------------------------- analysis page ----- */
+
+QLabel#analysisTitle {
+    color: #ebdbb2;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#analysisSubtitle {
+    color: #928374;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+QLabel#analysisChip {
+    background: #32302f;
+    border: 1px solid #504945;
+    border-radius: 4px;
+    color: #d79921;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+}
+
+QFrame#controlsPanel,
+QFrame#readoutPanel {
+    background: #3c3836;
+    border: 1px solid #504945;
+    border-radius: 7px;
+}
+
+QLabel#modeCaption,
+QLabel#readoutTitle,
+QLabel#interpretationCaption,
+QLabel#firstSampleCaption,
+QLabel#secondSampleCaption,
+QLabel#chiObservedCaption,
+QLabel#chiExpectedCaption,
+QLabel#xCaption,
+QLabel#yCaption,
+QLabel#alphaCaption,
+QLabel#tailCaption,
+QLabel#n1Caption,
+QLabel#n2Caption,
+QLabel#mean1Caption,
+QLabel#mean2Caption,
+QLabel#sd1Caption,
+QLabel#sd2Caption {
+    color: #928374;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#firstSampleCaption,
+QLabel#secondSampleCaption {
+    color: #83a598;
+}
+
+QLabel#readoutModel {
+    color: #d79921;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QFrame#readoutLcd {
+    background: #28333b;
+    border: 1px solid #3f4b53;
+    border-radius: 6px;
+}
+
+QLabel#readoutMainCaption {
+    color: #928374;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#readoutMain {
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+QLabel#pCaption,
+QLabel#criticalCaption,
+QLabel#dfCaption,
+QLabel#intervalCaption,
+QLabel#effectCaption {
+    color: #665c54;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#pValue,
+QLabel#criticalValue,
+QLabel#dfValue,
+QLabel#intervalValue,
+QLabel#effectValue {
+    color: #ebdbb2;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 11px;
+}
+
+QLabel#decisionBadge {
+    background: #32302f;
+    border: 1px solid #504945;
+    border-radius: 4px;
+    color: #d5c4a1;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+}
+
+QLabel#interpretationText {
+    color: #d5c4a1;
+    font-size: 11px;
+}
+
+QLabel#analysisError {
+    color: #fb4934;
+    font-size: 10px;
+}
+
+QLabel#twoSampleHint,
+QLabel#chiHint,
+QLabel#regressionHint {
+    color: #665c54;
+    font-size: 9px;
+}

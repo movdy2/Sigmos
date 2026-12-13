@@ -88,6 +88,35 @@ ChiSquareResult chiSquareIndependence(const std::vector<std::vector<double>>& ta
 double chiSquareCdf(double x, double df);
 double chiSquareQuantile(double p, double df);
 
+/// CDF of the F distribution with `df1` and `df2` degrees of freedom, and its inverse.
+double fCdf(double x, double df1, double df2);
+double fQuantile(double p, double df1, double df2);
+
+// ------------------------------------------------------------------ ANOVA ------------
+
+struct AnovaResult {
+    bool ok = false;
+    std::vector<ValidationIssue> issues;
+
+    std::size_t groups = 0;
+    std::size_t observations = 0;
+    int dfBetween = 0;
+    int dfWithin = 0;
+    double ssBetween = 0.0;
+    double ssWithin = 0.0;
+    double msBetween = 0.0;
+    double msWithin = 0.0;
+    double f = 0.0;
+    double pValue = 1.0;
+    double criticalValue = 0.0;
+    double alpha = 0.05;
+    bool rejectNull = false;
+    std::vector<double> means;   // one per group, in input order
+};
+
+/// One-way analysis of variance over two or more samples (`Walpole 9e` ch. 13).
+AnovaResult anovaOneWay(const std::vector<std::vector<double>>& groups, double alpha);
+
 // ------------------------------------------------------------------ regression -------
 
 struct RegressionResult {
