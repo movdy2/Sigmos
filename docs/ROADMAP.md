@@ -8,40 +8,50 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P0 — correctness, and the request still open
 
+- [x] **SQLite for the data and the course content.** `src/data/Database` keeps the session and the
+      catalogue in one file; the hub renders the stored catalogue and the window persists the
+      session on every change. Covered by `tests/test_database`.
 - [ ] **Reconcile the chapter text with the lecture notes.** The catalogue in
       `src/core/StudyContent.cpp` is written from the two textbooks because the notes never
       arrived. When they do, replace the summary, objectives and section statements chapter by
       chapter; keep one statement per line. Done when `test_study_content` still passes and a
       section can be traced to a slide or a page.
-- [ ] **`SOLVE →` on every chapter formula.** `StudyFormula::formulaId` is carried by the content
+- [x] **`SOLVE →` on every chapter formula.** `StudyFormula::formulaId` is carried by the content
       but `StudyHubPage::showChapter` ignores it, so a formula block is dead text. Add the button,
       a `selectFormula(id)` helper on the page and a jump to the solver tab. Done when a chapter
       formula reaches its solver in one click and `test_study_content` fails if a block carries an
-      id that the page cannot select.
-- [ ] **Plain-text About dialog.** `MainWindow::showAbout` passes `<b>`/`<br>` rich text to
+      id that the page cannot select. Implemented: the row carries the button and
+      `selectFormula()` opens the solver on that entry.
+- [x] **Plain-text About dialog.** `MainWindow::showAbout` passes `<b>`/`<br>` rich text to
       `QMessageBox::about`, which the no-HTML rule forbids. Build the panel with plain labels
       (`Qt::PlainText`), and add the two references and the `kVersion` / `kBuildCommit` line.
       Done when `grep -n "<" src/ui/MainWindow.cpp` finds no markup in the dialog and the
-      references are on screen.
+      references are on screen. Implemented: plain text, both books cited.
 - [ ] **Formula sheet completeness.** `src/core/FormulaSheet.cpp` holds 12 formulas for 11
       chapters; some chapter formulas have no solver form at all. Either give each one its forms,
       or give `StudyFormula` an explicit `displayOnly` flag so the UI can say why it cannot be
       solved. Done when every formula block is either solvable or marked display-only, and the
       test rejects an id without forms.
-- [ ] **Bibliography in `docs/FORMULAS.md`.** The sheet cites no source today. Add the two
+- [x] **Bibliography in `docs/FORMULAS.md`.** The sheet cites no source today. Add the two
       references and the chapter each formula comes from (`Walpole 9e, §9.5`), the same way
       `docs/ARCHITECTURE.md` already does for the content.
 
 ## P1 — the course topics not computed yet
 
-- [ ] **Two-sample inference** (`Walpole 9e` ch. 10, `M&R 6e` ch. 9–10): independent samples with
-      pooled and unpooled variance, paired samples, the t statistic, CI and decision.
-      Lives in `src/core/Stats.cpp`, surfaced as a mode in `HypothesisPage`.
-- [ ] **Goodness-of-fit, independence and one-way ANOVA** (ch. 10): chi-square and F statistics,
-      expected counts, degrees of freedom, p-value, rejection. Same page, new tabs.
-- [ ] **Regression and correlation** (ch. 11): least-squares line, `r`, `r²`, fitted values,
-      residual table and prediction interval. New page next to the hub; the chapter already
-      describes it.
+- [x] **Two-sample inference** (`Walpole 9e` ch. 10): pooled and Welch variances, paired samples,
+      the t statistic, CI and decision — `src/core/Inference`, `--two-sample` / `--welch` /
+      `--paired` on the CLI, `tests/test_inference`.
+- [ ] **Two-sample inference in the Hypothesis page.** The engine and the CLI are done; the form
+      still shows the one-sample test only, so the next step is a mode selector and a second
+      sample block (`src/ui/HypothesisPage.ui`).
+- [x] **Goodness-of-fit and independence** (ch. 10): chi-square with expected counts, residuals,
+      degrees of freedom, p-value and rejection — `chiSquareGoodnessOfFit`,
+      `chiSquareIndependence`, `--gof` on the CLI.
+- [ ] **One-way ANOVA** (ch. 10): the F statistic with between/within sums of squares. The
+      chi-square CDF is already in place; the F distribution is the missing piece.
+- [x] **Regression and correlation** (ch. 11): least-squares line, `r`, `r²`, slope standard
+      error, slope test and interval, prediction — `src/core/Inference`, `--regression` on the CLI.
+      A residual table and a regression page in the GUI are still open.
 - [ ] **Continuous distributions beyond the normal** (ch. 6): exponential, uniform, gamma,
       chi-square, t and F with pdf, cdf and quantile. `src/core/Distributions.cpp` plus the
       Probability Lab selector.
@@ -52,11 +62,10 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
-- [ ] **Arabic interface and RTL.** No translation exists today: `QTranslator` is never
-      constructed and no widget sets a layout direction. Add `translations/sigmos_ar.ts`, load it
-      from `src/main.cpp`, a language action in the menu persisted through `QSettings`, and mirror
-      the chrome (`Qt::RightToLeft` on the window and the sidebar) while every value, formula and
-      chart label stays `Qt::LeftToRight`.
+- [x] **Arabic interface and RTL.** `src/core/Localization` (195 strings, bidirectional) plus
+      `src/ui/I18n`, switched from Help ▸ العربية, persisted in `QSettings`, mirrored layout with
+      inputs and canvases left-to-right. `tools/check_translations.lua` keeps the table honest.
+      Textbook content stays in the language of the book by design.
 - [ ] **Print or export a chapter.** Plain-text and Markdown through `Report::` and a PDF through
       `QPrinter`/`QPdfWriter`, never HTML — a study sheet per chapter with its formulas.
 - [ ] **Keyboard and accessibility pass.** Hub tab and search shortcuts, accessible names on
