@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
 
+# One step below commits the golden baselines the first time they are rendered; every other job
+# only reads. A pull request from a fork cannot push, and the step is guarded against that.
+permissions:
+  contents: write
+
 jobs:
   build:
     name: workbench (Qt 6, GCC)
@@ -118,17 +123,26 @@ jobs:
           lua tools/reference_values.lua
           lua tools/session_fixture.lua --check
 
-      # TEMPORARY probe: the same screens rendered by two Qt lines, hashed, to learn whether a
-      # baseline written by one job can gate the other.
-      - name: Probe screenshot rendering
-        if: always()
+      # The golden baselines are PNGs a person reviews once and commits. Until they exist the pixel
+      # check cannot run, so this job renders them, proves the renderer agrees with itself, and
+      # commits them to the branch that asked for them. Afterwards the check gates every build and
+      # this step never runs again.
+      - name: Bootstrap the screenshot baselines
+        if: github.event_name == 'push' && hashFiles('tests/screenshots/baseline/*.png') == ''
         run: |
           set -euo pipefail
           export QT_QPA_PLATFORM=offscreen
           export XDG_DATA_HOME=$PWD/probe-data XDG_CONFIG_HOME=$PWD/probe-config
-          rm -rf probe-shots
-          ./build/src/ui/Sigmos --screenshots probe-shots || true
-          ( cd probe-shots && sha256sum *.png | sed 's/^/::notice::PROBE /' ) || true
+          rm -rf tests/screenshots/baseline
+          ./build/src/ui/Sigmos --screenshots tests/screenshots/baseline
+          # Twice in a row has to produce the same pixels, or the check would be noise.
+          ./build/src/ui/Sigmos --check-screenshots tests/screenshots/baseline
+          ls -l tests/screenshots/baseline | head
+          git config user.name "sigmos-bot"
+          git config user.email "sigmos@users.noreply.github.com"
+          git add tests/screenshots/baseline
+          git commit -m "Render the golden screenshot baselines" -- tests/screenshots/baseline
+          git push origin "HEAD:${GITHUB_REF_NAME}"
   compilers:
     # The core is plain C++20, so it has to build and pass on both compilers the course machines use.
     name: core (${{ matrix.compiler }})
@@ -311,17 +325,6 @@ jobs:
   # text is turned into annotations: the job log download is not reachable from the review, but
   # annotations are, and a broken Windows build has to say why.
 
-      # TEMPORARY probe: the same screens rendered by two Qt lines, hashed, to learn whether a
-      # baseline written by one job can gate the other.
-      - name: Probe screenshot rendering
-        if: always()
-        run: |
-          set -euo pipefail
-          export QT_QPA_PLATFORM=offscreen
-          export XDG_DATA_HOME=$PWD/probe-data XDG_CONFIG_HOME=$PWD/probe-config
-          rm -rf probe-shots
-          ./build/src/ui/Sigmos --screenshots probe-shots || true
-          ( cd probe-shots && sha256sum *.png | sed 's/^/::notice::PROBE /' ) || true
   windows:
     name: workbench (Windows, MSVC)
     # windows-latest has moved to an image where the Visual Studio generator is not found; the
