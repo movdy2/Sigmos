@@ -14,6 +14,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QFont>
 #include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -40,6 +41,18 @@ QWidget* buildForm() {
     auto* page = new QWidget;
     auto* ui = new Form;
     ui->setupUi(page);
+    // The export spaced 32 labels with `font.letterSpacing`, which no stylesheet can express: the
+    // value travels in the form as a dynamic property and is applied here, in pixels, as Qt Quick
+    // meant it. A stylesheet that names a family or a size overrides the rest of the font, not this.
+    for (QLabel* label : page->findChildren<QLabel*>()) {
+        const QVariant spacing = label->property("letterspacing");
+        if (!spacing.isValid()) {
+            continue;
+        }
+        QFont font = label->font();
+        font.setLetterSpacing(QFont::AbsoluteSpacing, spacing.toDouble());
+        label->setFont(font);
+    }
     // The form is thrown away with the page, so its Ui object has to be destroyed with it.
     QObject::connect(page, &QObject::destroyed, page, [ui] { delete ui; });
     return page;

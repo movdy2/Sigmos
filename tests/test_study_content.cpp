@@ -31,6 +31,13 @@ void testShape() {
         CHECK(!chapter.title.empty());
         CHECK(!chapter.summary.empty());
         CHECK(!chapter.reference.empty());
+        // A chapter may carry where the lecture notes cover it. Nothing fills them yet — the notes
+        // never arrived — so the check is that a reference, when written, names slides or a page.
+        if (!chapter.notesRef.empty()) {
+            const bool named = chapter.notesRef.rfind("Slide", 0) == 0 ||
+                               chapter.notesRef.rfind("Page", 0) == 0;
+            CHECK(named);
+        }
         CHECK(!chapter.objectives.empty());
         CHECK(!chapter.sections.empty());
         CHECK(chapter.summary.size() < 260);
