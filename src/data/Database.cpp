@@ -68,6 +68,21 @@ private:
     sqlite3_stmt* stmt_ = nullptr;
 };
 
+/// True when `table` already carries `column`, which is how a v1 file is told from a v2 one.
+bool hasColumn(sqlite3* db, const char* table, const char* column) {
+    const std::string sql = std::string("PRAGMA table_info(") + table + ");";
+    Stmt info;
+    if (!info.prepare(db, sql.c_str(), nullptr)) {
+        return false;
+    }
+    while (sqlite3_step(info.get()) == SQLITE_ROW) {
+        if (info.text(1) == column) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool exec(sqlite3* db, const char* sql, std::string* error) {
     char* message = nullptr;
     if (sqlite3_exec(db, sql, nullptr, nullptr, &message) != SQLITE_OK) {
@@ -111,7 +126,8 @@ const char* kSchema =
     "  text TEXT NOT NULL, PRIMARY KEY (section, ordinal));"
     "CREATE TABLE IF NOT EXISTS section_formulas (section INTEGER NOT NULL,"
     "  ordinal INTEGER NOT NULL, display TEXT NOT NULL, condition TEXT NOT NULL,"
-    "  formula_id TEXT NOT NULL, PRIMARY KEY (section, ordinal));"
+    "  formula_id TEXT NOT NULL, display_only TEXT NOT NULL DEFAULT '',"
+    "  PRIMARY KEY (section, ordinal));"
 
     "CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, area TEXT NOT NULL,"
     "  description TEXT NOT NULL, result TEXT NOT NULL, valid INTEGER NOT NULL);"
@@ -192,7 +208,7 @@ bool writeContent(sqlite3* db, const std::vector<Formula>& formulas,
                        error) ||
         !sectionFormula.prepare(db,
                                 "INSERT INTO section_formulas (section, ordinal, display, condition,"
-                                " formula_id) VALUES (?1, ?2, ?3, ?4, ?5);",
+                                " formula_id, display_only) VALUES (?1, ?2, ?3, ?4, ?5, ?6);",
                                 error)) {
         return false;
     }
@@ -274,6 +290,7 @@ bool writeContent(sqlite3* db, const std::vector<Formula>& formulas,
                 sectionFormula.bindText(3, block.formulas[i].display);
                 sectionFormula.bindText(4, block.formulas[i].condition);
                 sectionFormula.bindText(5, block.formulas[i].formulaId);
+                sectionFormula.bindText(6, block.formulas[i].displayOnly);
                 if (!step(db, sectionFormula, error) ||
                     sqlite3_reset(sectionFormula.get()) != SQLITE_OK) {
                     return false;
@@ -336,6 +353,7 @@ std::string contentSignature(const std::vector<Formula>& formulas,
                 hashText(hash, formula.display);
                 hashText(hash, formula.condition);
                 hashText(hash, formula.formulaId);
+                hashText(hash, formula.displayOnly);
             }
         }
     }
@@ -385,6 +403,20 @@ bool Database::open(const std::string& path, std::string* error) {
         return false;
     }
     if (schemaVersion() == 0) {
+        if (!writeMeta(impl_->db, "schema_version", std::to_string(kSchemaVersion), error)) {
+            close();
+            return false;
+        }
+    } else if (schemaVersion() < 2) {
+        // v2 added `display_only` to the section formulas: a v1 file keeps its rows.
+        if (!hasColumn(impl_->db, "section_formulas", "display_only") &&
+            !exec(impl_->db,
+                  "ALTER TABLE section_formulas ADD COLUMN display_only TEXT NOT NULL"
+                  " DEFAULT '';",
+                  error)) {
+            close();
+            return false;
+        }
         if (!writeMeta(impl_->db, "schema_version", std::to_string(kSchemaVersion), error)) {
             close();
             return false;
@@ -579,13 +611,15 @@ std::vector<StudyChapter> Database::chapters(std::string* error) const {
 
             Stmt formulas;
             if (formulas.prepare(impl_->db,
-                                 "SELECT display, condition, formula_id FROM section_formulas"
+                                 "SELECT display, condition, formula_id, display_only"
+                                 " FROM section_formulas"
                                  " WHERE section = ?1 ORDER BY ordinal;",
                                  nullptr)) {
                 formulas.bindInt(1, sectionId);
                 while (sqlite3_step(formulas.get()) == SQLITE_ROW) {
                     block.formulas.push_back(
-                        StudyFormula{formulas.text(0), formulas.text(1), formulas.text(2)});
+                        StudyFormula{formulas.text(0), formulas.text(1), formulas.text(2),
+                                     formulas.text(3)});
                 }
             }
             chapter.sections.push_back(std::move(block));

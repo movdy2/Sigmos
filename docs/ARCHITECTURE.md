@@ -54,6 +54,15 @@ Rules enforced by `tests/test_layering.cpp` and `tools/check_layering.lua`:
   and inverse transform on `distributionQuantile` for the continuous kinds; a fixed seed makes the
   UI and the tests reproducible.
 
+## Database schema
+
+`sigmos::data::Database` keeps one SQLite file with two halves: the session tables (`runs`,
+`equations`, notes and the session meta) and the catalogue (`formulas`, `formula_forms`,
+`formula_vars`, `chapters`, `objectives`, `sections`, `points`, `section_formulas`). A content
+signature in `meta` decides whether the compiled catalogue still matches the stored one; when it
+does not, the catalogue is replaced and the signature rewritten. Schema version 2 adds
+`section_formulas.display_only`, and a version 1 file is migrated in place on open.
+
 ## Session file format (`.sigmos`)
 
 ```

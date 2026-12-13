@@ -175,6 +175,23 @@ Worked values (`--proportion 45 --trials 120`): `p̂ = 0.3750`, `SE = 0.0442`, `
 combining macrons (`x̄` → `\bar{x}`) to LaTeX; `Latex::toPlainText` maps the report back to readable
 text so the printed session never depends on a TeX installation.
 
+## The solver sheet
+
+`sigmos::formulaSheet()` carries 25 entries. Each one names the symbols it holds, the form for every
+symbol it can solve for, and a one-line note; `test_formulas` substitutes the defaults into every
+form and checks the value, so a broken rearrangement fails the build rather than the student.
+
+| Chapter | Entries |
+|---|---|
+| Descriptive | sample mean, sample variance (reference), coefficient of variation, Cohen's d |
+| Probability | addition rule, conditional probability, total probability, Bayes' rule, CDF interval, variance from the second moment, the mass and density functions (reference) |
+| Inference | standard error, Z and t statistics, margin of error, confidence interval, sample size, variance of the mean |
+| Regression | least-squares line, correlation coefficient |
+
+A *reference* row has no unknown to solve for — a definition, a density, or a rule the calculator
+cannot evaluate (a factorial, a normal CDF, a symbolic derivative). The chapter row prints the
+reason beside a REFERENCE chip, and `StudyFormula::displayOnly` carries it into the database.
+
 ## Numerical accuracy
 
 | Quantity | Method | Checked against |

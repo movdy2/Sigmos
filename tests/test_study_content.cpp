@@ -1,6 +1,7 @@
 // Study Hub chapters: shape of the catalogue, the book order, the search and the links to the
 // formula sheet. The checks also enforce the house style of the content (short, single statements).
 #include "FormulaSheet.h"
+#include "Report.h"
 #include "StudyContent.h"
 
 #include <algorithm>
@@ -112,16 +113,21 @@ void testFormulaLinks() {
     const auto sheet = sigmos::formulaSheet();
 
     int linked = 0;
+    int reference = 0;
     for (const sigmos::StudyChapter& chapter : chapters) {
         for (const sigmos::StudyFormula& formula : sigmos::chapterFormulas(chapter)) {
+            // Every block is either solvable or says why it is not: no dead text either way.
+            CHECK(formula.formulaId.empty() != formula.displayOnly.empty());
             if (formula.formulaId.empty()) {
+                ++reference;
                 continue;
             }
             ++linked;
             CHECK(sigmos::findFormula(sheet, formula.formulaId) != nullptr);
         }
     }
-    CHECK(linked >= 8);
+    CHECK(linked >= 20);
+    CHECK(reference >= 8);
 
     // Every formula of the sheet is reachable from at least one chapter.
     for (const sigmos::Formula& formula : sheet) {
@@ -142,11 +148,38 @@ void testFormulaLinks() {
 
 } // namespace
 
+void testChapterSheet() {
+    const auto chapters = sigmos::studyChapters();
+    const sigmos::StudyChapter& chapter = chapters.front();
+
+    const std::string markdown = sigmos::chapterMarkdown(chapter);
+    CHECK(markdown.rfind("# Chapter 1", 0) == 0);
+    CHECK(markdown.find(chapter.reference) != std::string::npos);
+    CHECK(markdown.find("## Objectives") != std::string::npos);
+    for (const std::string& objective : chapter.objectives) {
+        CHECK(markdown.find(objective) != std::string::npos);
+    }
+    for (const sigmos::StudyFormula& formula : sigmos::chapterFormulas(chapter)) {
+        CHECK(markdown.find(formula.display) != std::string::npos);
+        if (!formula.condition.empty()) {
+            CHECK(markdown.find(formula.condition) != std::string::npos);
+        }
+    }
+    // A reference row carries its reason into the sheet.
+    CHECK(markdown.find("_Reference: ") != std::string::npos);
+
+    // The print mirror keeps the text but drops the Markdown markers.
+    const std::string plain = sigmos::chapterPlainText(chapter);
+    CHECK(plain.find('#') == std::string::npos && plain.find('*') == std::string::npos);
+    CHECK(plain.find(chapter.reference) != std::string::npos);
+}
+
 int main() {
     testShape();
     testBookOrder();
     testSearch();
     testFormulaLinks();
+    testChapterSheet();
 
     if (failures == 0) {
         std::cout << "test_study_content: all checks passed\n";

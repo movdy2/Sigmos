@@ -1527,6 +1527,16 @@ QLabel#chapterPoint {
     padding-left: 4px;
 }
 
+QLabel#chapterReference {
+    color: #d79921;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 1px 6px;
+    border: 1px solid #504945;
+    border-radius: 3px;
+}
+
 QLabel#chapterFormula {
     background: #28333b;
     border: 1px solid #3f4b53;

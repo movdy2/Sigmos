@@ -4,10 +4,13 @@
 
 #include "Calculator.h"
 #include "Format.h"
+#include "Report.h"
 #include "Theme.h"
 #include "UiSupport.h"
 
 #include <QComboBox>
+#include <QFile>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QLabel>
@@ -15,6 +18,7 @@
 #include <QListWidgetItem>
 #include <QSignalBlocker>
 #include <QStringList>
+#include <QTextStream>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -156,6 +160,9 @@ void StudyHubPage::connectSignals() {
     connect(ui_->btnSolve, &QPushButton::clicked, this, &StudyHubPage::solve);
     connect(ui_->btnResetSolver, &QPushButton::clicked, this, &StudyHubPage::resetSolver);
 
+    connect(ui_->btnExportChapter, &QPushButton::clicked, this, &StudyHubPage::exportChapter);
+    connect(ui_->btnPrintChapter, &QPushButton::clicked, this, &StudyHubPage::printChapter);
+
     connect(ui_->tablesAlphaCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             [this](int) { refreshTables(); });
     connect(ui_->tablesDf2Edit, &QLineEdit::returnPressed, this, &StudyHubPage::refreshTables);
@@ -208,7 +215,8 @@ void StudyHubPage::refreshTables() {
     // The alpha combo carries the literal levels, so the table and the readout cannot disagree.
     const QStringList levels = {QStringLiteral("0.10"), QStringLiteral("0.05"),
                                 QStringLiteral("0.01")};
-    const int index = std::clamp(ui_->tablesAlphaCombo->currentIndex(), 0, levels.size() - 1);
+    const int lastLevel = static_cast<int>(levels.size()) - 1;
+    const int index = std::clamp(ui_->tablesAlphaCombo->currentIndex(), 0, lastLevel);
     bool df2Ok = false;
     bool rowsOk = false;
     const double df2 = ui_->tablesDf2Edit->text().trimmed().toDouble(&df2Ok);
@@ -271,6 +279,47 @@ void StudyHubPage::clearActivity() {
     refresh();
     emit sessionChanged();
     emit statusChanged(QStringLiteral("activity log cleared"), QStringLiteral("ready"));
+}
+
+void StudyHubPage::focusSearch() {
+    ui_->hubTabs->setCurrentIndex(0);
+    ui_->searchEdit->setFocus(Qt::ShortcutFocusReason);
+    ui_->searchEdit->selectAll();
+}
+
+void StudyHubPage::exportChapter() {
+    if (currentChapter_ < 0 || currentChapter_ >= static_cast<int>(visibleChapters_.size())) {
+        emit noticeRequested(QStringLiteral("Pick a chapter first."));
+        return;
+    }
+    const StudyChapter& chapter = *visibleChapters_[static_cast<std::size_t>(currentChapter_)];
+    const QString suggested = QStringLiteral("sigmos-chapter-%1.md").arg(chapter.number);
+    const QString path = askSavePath(this, QStringLiteral("Export the chapter sheet"),
+                                     QStringLiteral("Markdown (*.md);;All files (*)"), suggested);
+    if (path.isEmpty()) {
+        return;
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        emit noticeRequested(QStringLiteral("Could not write %1").arg(path));
+        return;
+    }
+    QTextStream stream(&file);
+    stream << fmt(chapterMarkdown(chapter));
+    file.close();
+    emit noticeRequested(
+        QStringLiteral("Chapter %1 exported to %2").arg(chapter.number).arg(QFileInfo(path).fileName()));
+    emit statusChanged(QStringLiteral("chapter sheet exported"), QStringLiteral("calculated"));
+}
+
+void StudyHubPage::printChapter() {
+    if (currentChapter_ < 0 || currentChapter_ >= static_cast<int>(visibleChapters_.size())) {
+        emit noticeRequested(QStringLiteral("Pick a chapter first."));
+        return;
+    }
+    const StudyChapter& chapter = *visibleChapters_[static_cast<std::size_t>(currentChapter_)];
+    printPlainText(this, QStringLiteral("Sigmos chapter %1").arg(chapter.number),
+                   fmt(chapterPlainText(chapter)));
 }
 
 // ------------------------------------------------------------------ chapters -------
@@ -341,6 +390,19 @@ void StudyHubPage::addChapterFormula(const StudyFormula& formula) {
         solve->setToolTip(QStringLiteral("Open this formula in the solver"));
         connect(solve, &QPushButton::clicked, this, [this, id] { selectFormula(id); });
         layout->addWidget(solve, 0, Qt::AlignTop);
+    } else if (!formula.displayOnly.empty()) {
+        // A reference row says why it cannot be solved instead of offering a dead button.
+        auto* chip = new QLabel(QStringLiteral("REFERENCE"), row);
+        chip->setObjectName(QStringLiteral("chapterReference"));
+        chip->setToolTip(fmt(formula.displayOnly));
+        layout->addWidget(chip, 0, Qt::AlignTop);
+
+        auto* reason = new QLabel(fmt(formula.displayOnly), row);
+        reason->setObjectName(QStringLiteral("chapterFormulaCondition"));
+        reason->setWordWrap(true);
+        ui_->chapterContentLayout->addWidget(row);
+        ui_->chapterContentLayout->addWidget(reason);
+        return;
     }
     ui_->chapterContentLayout->addWidget(row);
 }
@@ -351,7 +413,9 @@ void StudyHubPage::addChapterStretch() {
 
 void StudyHubPage::showChapter(int row) {
     clearChapterContent();
+    currentChapter_ = row;
     if (row < 0 || row >= static_cast<int>(visibleChapters_.size())) {
+        currentChapter_ = -1;
         addChapterStretch();
         return;
     }
