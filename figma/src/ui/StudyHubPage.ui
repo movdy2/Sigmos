@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>StudyHubPage</class>
+ <widget class="QWidget" name="StudyHubPage">
+  <layout class="QVBoxLayout" name="hubRootLayout">
+   <property name="spacing"><number>0</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QFrame" name="hubToolbar">
+     <property name="minimumSize"><size><width>0</width><height>64</height></size></property>
+     <layout class="QHBoxLayout" name="hubToolbarLayout">
+      <property name="spacing"><number>12</number></property>
+      <property name="leftMargin"><number>18</number></property>
+      <property name="topMargin"><number>10</number></property>
+      <property name="rightMargin"><number>18</number></property>
+      <property name="bottomMargin"><number>10</number></property>
+      <item>
+       <layout class="QVBoxLayout" name="hubTitleLayout">
+        <property name="spacing"><number>2</number></property>
+        <item><widget class="QLabel" name="hubTitle"><property name="text"><string>STUDY HUB</string></property></widget></item>
+        <item><widget class="QLabel" name="hubSubtitle"><property name="text"><string>Walpole, Myers, Myers &amp; Ye — Probability &amp; Statistics for Engineers &amp; Scientists, 9th ed.</string></property></widget></item>
+       </layout>
+      </item>
+      <item><spacer name="hubToolbarSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+      <item><widget class="QLabel" name="hubChip"><property name="text"><string>MATH 105</string></property></widget></item>
+      <item><widget class="QLabel" name="statusBadge"><property name="text"><string>READY</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QVBoxLayout" name="hubBodyLayout">
+     <property name="spacing"><number>12</number></property>
+     <property name="leftMargin"><number>16</number></property>
+     <property name="topMargin"><number>12</number></property>
+     <property name="rightMargin"><number>16</number></property>
+     <property name="bottomMargin"><number>14</number></property>
+     <item>
+      <layout class="QHBoxLayout" name="tilesLayout">
+       <property name="spacing"><number>10</number></property>
+       <item>
+        <widget class="QFrame" name="tileRuns">
+         <layout class="QVBoxLayout" name="tileRunsLayout">
+          <property name="spacing"><number>2</number></property>
+          <property name="leftMargin"><number>12</number></property>
+          <property name="topMargin"><number>8</number></property>
+          <property name="rightMargin"><number>12</number></property>
+          <property name="bottomMargin"><number>8</number></property>
+          <item><widget class="QLabel" name="tileRunsValue"><property name="text"><string>0</string></property></widget></item>
+          <item><widget class="QLabel" name="tileRunsCaption"><property name="text"><string>SAVED RUNS</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="tileEquations">
+         <layout class="QVBoxLayout" name="tileEquationsLayout">
+          <property name="spacing"><number>2</number></property>
+          <property name="leftMargin"><number>12</number></property>
+          <property name="topMargin"><number>8</number></property>
+          <property name="rightMargin"><number>12</number></property>
+          <property name="bottomMargin"><number>8</number></property>
+          <item><widget class="QLabel" name="tileEquationsValue"><property name="text"><string>0</string></property></widget></item>
+          <item><widget class="QLabel" name="tileEquationsCaption"><property name="text"><string>WRITTEN EQUATIONS</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="tileFormulas">
+         <layout class="QVBoxLayout" name="tileFormulasLayout">
+          <property name="spacing"><number>2</number></property>
+          <property name="leftMargin"><number>12</number></property>
+          <property name="topMargin"><number>8</number></property>
+          <property name="rightMargin"><number>12</number></property>
+          <property name="bottomMargin"><number>8</number></property>
+          <item><widget class="QLabel" name="tileFormulasValue"><property name="text"><string>0</string></property></widget></item>
+          <item><widget class="QLabel" name="tileFormulasCaption"><property name="text"><string>SOLVABLE FORMULAS</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="tileAreas">
+         <layout class="QVBoxLayout" name="tileAreasLayout">
+          <property name="spacing"><number>2</number></property>
+          <property name="leftMargin"><number>12</number></property>
+          <property name="topMargin"><number>8</number></property>
+          <property name="rightMargin"><number>12</number></property>
+          <property name="bottomMargin"><number>8</number></property>
+          <item><widget class="QLabel" name="tileAreasValue"><property name="text"><string>11</string></property></widget></item>
+          <item><widget class="QLabel" name="tileAreasCaption"><property name="text"><string>BOOK CHAPTERS</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QTabWidget" name="hubTabs">
+       <property name="documentMode"><bool>true</bool></property>
+       <widget class="QWidget" name="tabChapters">
+        <attribute name="title"><string>CHAPTERS</string></attribute>
+        <layout class="QHBoxLayout" name="chaptersTabLayout">
+         <property name="spacing"><number>12</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QFrame" name="chaptersPanel">
+           <property name="minimumSize"><size><width>280</width><height>0</height></size></property>
+           <property name="maximumSize"><size><width>320</width><height>16777215</height></size></property>
+           <layout class="QVBoxLayout" name="chaptersPanelLayout">
+            <property name="spacing"><number>8</number></property>
+            <property name="leftMargin"><number>12</number></property>
+            <property name="topMargin"><number>12</number></property>
+            <property name="rightMargin"><number>12</number></property>
+            <property name="bottomMargin"><number>12</number></property>
+            <item>
+             <layout class="QHBoxLayout" name="chaptersHeaderLayout">
+              <item><widget class="QLabel" name="chaptersTitle"><property name="text"><string>COURSE CHAPTERS</string></property></widget></item>
+              <item><spacer name="chaptersSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+              <item><widget class="QLabel" name="chaptersChip"><property name="text"><string>BOOK ORDER</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QLineEdit" name="searchEdit"><property name="placeholderText"><string>Search a topic, formula or chapter</string></property></widget></item>
+            <item><widget class="QListWidget" name="chapterList"/></item>
+            <item><widget class="QLabel" name="chapterCount"><property name="text"><string></string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="chapterPanel">
+           <layout class="QVBoxLayout" name="chapterPanelLayout">
+            <property name="spacing"><number>6</number></property>
+            <property name="leftMargin"><number>16</number></property>
+            <property name="topMargin"><number>12</number></property>
+            <property name="rightMargin"><number>16</number></property>
+            <property name="bottomMargin"><number>12</number></property>
+            <item><widget class="QLabel" name="chapterTitle"><property name="text"><string>Chapter</string></property></widget></item>
+            <item>
+             <layout class="QHBoxLayout" name="chapterButtonsLayout">
+              <property name="spacing"><number>8</number></property>
+              <item><widget class="QPushButton" name="btnExportChapter"><property name="minimumSize"><size><width>0</width><height>28</height></size></property><property name="text"><string>SHEET .MD</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Export this chapter as a Markdown study sheet</string></property></widget></item>
+              <item><widget class="QPushButton" name="btnPrintChapter"><property name="minimumSize"><size><width>0</width><height>28</height></size></property><property name="text"><string>PRINT / PDF</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property><property name="toolTip"><string>Print this chapter as plain text</string></property></widget></item>
+              <item><spacer name="chapterButtonsSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+             </layout>
+            </item>
+            <item><widget class="QLabel" name="chapterMeta"><property name="text"><string></string></property></widget></item>
+            <item><widget class="QLabel" name="chapterSummary"><property name="text"><string></string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            <item>
+             <widget class="QScrollArea" name="chapterScroll">
+              <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+              <property name="widgetResizable"><bool>true</bool></property>
+              <widget class="QWidget" name="chapterScrollContents">
+               <property name="geometry"><rect><x>0</x><y>0</y><width>720</width><height>520</height></rect></property>
+               <layout class="QVBoxLayout" name="chapterContentLayout">
+                <property name="spacing"><number>8</number></property>
+                <property name="leftMargin"><number>0</number></property>
+                <property name="topMargin"><number>0</number></property>
+                <property name="rightMargin"><number>0</number></property>
+                <property name="bottomMargin"><number>0</number></property>
+                <item><widget class="QLabel" name="chapterPlaceholder"><property name="text"><string>Select a chapter to read its sections, formulas and objectives.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+               </layout>
+              </widget>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="tabOverview">
+        <attribute name="title"><string>OVERVIEW</string></attribute>
+        <layout class="QHBoxLayout" name="overviewTabLayout">
+         <property name="spacing"><number>12</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QFrame" name="areasPanel">
+           <layout class="QVBoxLayout" name="areasLayout">
+            <property name="spacing"><number>10</number></property>
+            <property name="leftMargin"><number>14</number></property>
+            <property name="topMargin"><number>12</number></property>
+            <property name="rightMargin"><number>14</number></property>
+            <property name="bottomMargin"><number>14</number></property>
+            <item>
+             <layout class="QHBoxLayout" name="areasHeaderLayout">
+              <item><widget class="QLabel" name="areasTitle"><property name="text"><string>WORKBENCH AREAS</string></property></widget></item>
+              <item><spacer name="areasHeaderSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+              <item><widget class="QLabel" name="areasChip"><property name="text"><string>ONE SCREEN, ONE JOB</string></property></widget></item>
+             </layout>
+            </item>
+            <item>
+             <layout class="QGridLayout" name="cardsLayout">
+              <property name="horizontalSpacing"><number>10</number></property>
+              <property name="verticalSpacing"><number>10</number></property>
+              <item row="0" column="0">
+               <widget class="QFrame" name="cardHypothesis">
+                <layout class="QVBoxLayout" name="cardHypothesisLayout">
+                 <property name="spacing"><number>4</number></property>
+                 <property name="leftMargin"><number>12</number></property>
+                 <property name="topMargin"><number>10</number></property>
+                 <property name="rightMargin"><number>12</number></property>
+                 <property name="bottomMargin"><number>10</number></property>
+                 <item><widget class="QLabel" name="cardHypothesisTag"><property name="text"><string>INFERENCE</string></property></widget></item>
+                 <item><widget class="QLabel" name="cardHypothesisTitle"><property name="text"><string>Hypothesis test</string></property></widget></item>
+                 <item><widget class="QLabel" name="cardHypothesisText"><property name="text"><string>One-sample Z or t test from a CSV column or a summary, with CI and decision.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+                 <item><widget class="QPushButton" name="btnOpenHypothesis"><property name="text"><string>OPEN →</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+                </layout>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QFrame" name="cardProbability">
+                <layout class="QVBoxLayout" name="cardProbabilityLayout">
+                 <property name="spacing"><number>4</number></property>
+                 <property name="leftMargin"><number>12</number></property>
+                 <property name="topMargin"><number>10</number></property>
+                 <property name="rightMargin"><number>12</number></property>
+                 <property name="bottomMargin"><number>10</number></property>
+                 <item><widget class="QLabel" name="cardProbabilityTag"><property name="text"><string>DISTRIBUTIONS</string></property></widget></item>
+                 <item><widget class="QLabel" name="cardProbabilityTitle"><property name="text"><string>Probability Lab</string></property></widget></item>
+                 <item><widget class="QLabel" name="cardProbabilityText"><property name="text"><string>Normal, binomial and Poisson densities, tails and the CLT simulation.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+                 <item><widget class="QPushButton" name="btnOpenProbability"><property name="text"><string>OPEN →</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+                </layout>
+               </widget>
+              </item>
+              <item row="1" column="0">
+               <widget class="QFrame" name="cardNotes">
+                <layout class="QVBoxLayout" name="cardNotesLayout">
+                 <property name="spacing"><number>4</number></property>
+                 <property name="leftMargin"><number>12</number></property>
+                 <property name="topMargin"><number>10</number></property>
+                 <property name="rightMargin"><number>12</number></property>
+                 <property name="bottomMargin"><number>10</number></property>
+                 <item><widget class="QLabel" name="cardNotesTag"><property name="text"><string>WRITING</string></property></widget></item>
+                 <item><widget class="QLabel" name="cardNotesTitle"><property name="text"><string>Notes &amp; calculator</string></property></widget></item>
+                 <item><widget class="QLabel" name="cardNotesText"><property name="text"><string>Lab notes, a LaTeX writer with preview, and the scientific keypad.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+                 <item><widget class="QPushButton" name="btnOpenNotes"><property name="text"><string>OPEN →</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+                </layout>
+               </widget>
+              </item>
+              <item row="1" column="1">
+               <widget class="QFrame" name="cardSession">
+                <layout class="QVBoxLayout" name="cardSessionLayout">
+                 <property name="spacing"><number>4</number></property>
+                 <property name="leftMargin"><number>12</number></property>
+                 <property name="topMargin"><number>10</number></property>
+                 <property name="rightMargin"><number>12</number></property>
+                 <property name="bottomMargin"><number>10</number></property>
+                 <item><widget class="QLabel" name="cardSessionTag"><property name="text"><string>ARCHIVE</string></property></widget></item>
+                 <item><widget class="QLabel" name="cardSessionTitle"><property name="text"><string>Session &amp; export</string></property></widget></item>
+                 <item><widget class="QLabel" name="cardSessionText"><property name="text"><string>Saved runs, .sigmos files, Markdown export and the printed report.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+                 <item><widget class="QPushButton" name="btnOpenSession"><property name="text"><string>OPEN →</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="activityPanel">
+           <property name="minimumSize"><size><width>340</width><height>0</height></size></property>
+           <layout class="QVBoxLayout" name="activityLayout">
+            <property name="spacing"><number>8</number></property>
+            <property name="leftMargin"><number>14</number></property>
+            <property name="topMargin"><number>12</number></property>
+            <property name="rightMargin"><number>14</number></property>
+            <property name="bottomMargin"><number>12</number></property>
+            <item>
+             <layout class="QHBoxLayout" name="activityHeaderLayout">
+              <item><widget class="QLabel" name="activityTitle"><property name="text"><string>ACTIVITY LOG</string></property></widget></item>
+              <item><spacer name="activitySpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+              <item><widget class="QLabel" name="activityChip"><property name="text"><string>NEWEST FIRST</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QListWidget" name="activityList"><property name="alternatingRowColors"><bool>true</bool></property></widget></item>
+            <item>
+             <layout class="QHBoxLayout" name="activityButtonsLayout">
+              <property name="spacing"><number>8</number></property>
+              <item><widget class="QPushButton" name="btnClearActivity"><property name="text"><string>CLEAR ALL</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+              <item><spacer name="activityButtonsSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+              <item><widget class="QPushButton" name="btnOpenArchive"><property name="text"><string>SESSION PAGE →</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="tabSolver">
+        <attribute name="title"><string>FORMULA SOLVER</string></attribute>
+        <layout class="QHBoxLayout" name="solverTabLayout">
+         <property name="spacing"><number>12</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QFrame" name="solverPanel">
+           <layout class="QVBoxLayout" name="solverLayout">
+            <property name="spacing"><number>8</number></property>
+            <property name="leftMargin"><number>14</number></property>
+            <property name="topMargin"><number>12</number></property>
+            <property name="rightMargin"><number>14</number></property>
+            <property name="bottomMargin"><number>12</number></property>
+            <item>
+             <layout class="QHBoxLayout" name="solverHeaderLayout">
+              <item><widget class="QLabel" name="solverTitle"><property name="text"><string>FORMULA SOLVER</string></property></widget></item>
+              <item><spacer name="solverSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+              <item><widget class="QLabel" name="solverChip"><property name="text"><string>SUBSTITUTION</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QLabel" name="solverHint"><property name="text"><string>Pick a formula, choose the unknown, fill the rest.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            <item><widget class="QComboBox" name="formulaChapterCombo"/></item>
+            <item><widget class="QComboBox" name="formulaCombo"/></item>
+            <item><widget class="QLabel" name="formulaText"><property name="text"><string></string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            <item><widget class="QLabel" name="unknownCaption"><property name="text"><string>SOLVE FOR</string></property></widget></item>
+            <item><widget class="QComboBox" name="unknownCombo"/></item>
+            <item>
+             <widget class="QWidget" name="knownHost">
+              <layout class="QVBoxLayout" name="knownHostLayout">
+               <property name="spacing"><number>6</number></property>
+               <property name="leftMargin"><number>0</number></property>
+               <property name="topMargin"><number>0</number></property>
+               <property name="rightMargin"><number>0</number></property>
+               <property name="bottomMargin"><number>0</number></property>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="solverButtonsLayout">
+              <property name="spacing"><number>8</number></property>
+              <item><widget class="QPushButton" name="btnSolve"><property name="text"><string>SOLVE</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+              <item><widget class="QPushButton" name="btnResetSolver"><property name="text"><string>RESET</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+             </layout>
+            </item>
+            <item>
+             <widget class="QFrame" name="solverLcd">
+              <layout class="QVBoxLayout" name="solverLcdLayout">
+               <property name="spacing"><number>2</number></property>
+               <property name="leftMargin"><number>12</number></property>
+               <property name="topMargin"><number>10</number></property>
+               <property name="rightMargin"><number>12</number></property>
+               <property name="bottomMargin"><number>10</number></property>
+               <item><widget class="QLabel" name="solverResultCaption"><property name="text"><string>RESULT</string></property></widget></item>
+               <item><widget class="QLabel" name="solverResult"><property name="text"><string>—</string></property></widget></item>
+               <item><widget class="QLabel" name="solverSubstitution"><property name="text"><string></string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="notePanel">
+           <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
+           <property name="maximumSize"><size><width>380</width><height>16777215</height></size></property>
+           <layout class="QVBoxLayout" name="noteLayout">
+            <property name="spacing"><number>8</number></property>
+            <property name="leftMargin"><number>14</number></property>
+            <property name="topMargin"><number>12</number></property>
+            <property name="rightMargin"><number>14</number></property>
+            <property name="bottomMargin"><number>12</number></property>
+            <item><widget class="QLabel" name="noteTitle"><property name="text"><string>WHEN IT HOLDS</string></property></widget></item>
+            <item><widget class="QLabel" name="noteText"><property name="text"><string></string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            <item><spacer name="noteSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property></spacer></item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="tabTables">
+        <attribute name="title"><string>TABLES</string></attribute>
+        <layout class="QHBoxLayout" name="tablesTabLayout">
+         <property name="spacing"><number>12</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QFrame" name="tablesPanel">
+           <layout class="QVBoxLayout" name="tablesPanelLayout">
+            <property name="spacing"><number>8</number></property>
+            <property name="leftMargin"><number>14</number></property>
+            <property name="topMargin"><number>12</number></property>
+            <property name="rightMargin"><number>14</number></property>
+            <property name="bottomMargin"><number>12</number></property>
+            <item><widget class="QLabel" name="tablesTitle"><property name="text"><string>SAMPLING DISTRIBUTIONS</string></property></widget></item>
+            <item><widget class="QLabel" name="tablesHint"><property name="text"><string>Critical values computed from the engine, so the t, chi-square and F columns always agree with the tests.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            <item>
+             <layout class="QHBoxLayout" name="tablesHeaderLayout">
+              <property name="spacing"><number>8</number></property>
+              <item><widget class="QLabel" name="tablesAlphaCaption"><property name="text"><string>ALPHA</string></property></widget></item>
+              <item>
+               <widget class="QComboBox" name="tablesAlphaCombo">
+                <item><property name="text"><string>0.10</string></property></item>
+                <item><property name="text"><string>0.05</string></property></item>
+                <item><property name="text"><string>0.01</string></property></item>
+               </widget>
+              </item>
+              <item><widget class="QLabel" name="tablesDf2Caption"><property name="text"><string>F df2</string></property></widget></item>
+              <item><widget class="QLineEdit" name="tablesDf2Edit"><property name="text"><string>6</string></property><property name="alignment"><set>Qt::AlignRight</set></property></widget></item>
+              <item><widget class="QLabel" name="tablesRowsCaption"><property name="text"><string>ROWS</string></property></widget></item>
+              <item><widget class="QLineEdit" name="tablesRowsEdit"><property name="text"><string>15</string></property><property name="alignment"><set>Qt::AlignRight</set></property></widget></item>
+              <item><spacer name="tablesHeaderSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+             </layout>
+            </item>
+            <item><widget class="QPlainTextEdit" name="tablesText"><property name="readOnly"><bool>true</bool></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

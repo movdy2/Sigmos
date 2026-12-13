@@ -1,0 +1,62 @@
+#pragma once
+// Session page: the saved runs, the notes, the `.sigmos` files on disk and the plain-text
+// report preview that the print dialog renders.
+#include "Session.h"
+#include "SessionStore.h"
+
+#include <QString>
+#include <QWidget>
+
+#include <vector>
+
+QT_BEGIN_NAMESPACE
+namespace Ui {
+class SessionPage;
+}
+QT_END_NAMESPACE
+
+namespace sigmos::ui {
+
+class SessionPage : public QWidget {
+    Q_OBJECT
+
+public:
+    explicit SessionPage(QWidget* parent = nullptr);
+    ~SessionPage() override;
+
+    void attachSession(sigmos::Session* session);
+
+    void refreshRuns();
+    void refreshFileList();
+    void refreshReport();
+
+    void removeSelectedRun();
+    void clearRuns();
+    void saveSessionFile();
+    void openSelectedSession();
+    void deleteSelectedSession();
+    void exportCurrentSession();
+    void exportRunsCsv();
+    /// The activity log, a summary and the report as one `.xlsx` workbook.
+    void exportWorkbook();
+    void printReport();
+
+signals:
+    void statusChanged(const QString& text, const QString& state);
+    void noticeRequested(const QString& text);
+    void sessionLoaded();
+    void sessionChanged();
+
+private:
+    void connectSignals();
+    QString timestamp() const;
+    QString selectedSessionPath() const;
+    void setStatusLine(const QString& text);
+
+    Ui::SessionPage* ui_ = nullptr;
+    sigmos::Session* session_ = nullptr;
+    // Kept by value: sigmos::data returns it, and refreshFileList() rewrites the widget list.
+    std::vector<data::SessionFile> files_;
+};
+
+} // namespace sigmos::ui

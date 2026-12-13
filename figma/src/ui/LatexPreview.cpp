@@ -1,0 +1,438 @@
+#include "LatexPreview.h"
+
+#include "Latex.h"
+#include "Theme.h"
+
+#include <QFontMetricsF>
+#include <QPainter>
+#include <QPaintEvent>
+
+#include <algorithm>
+#include <QtGlobal>
+
+#include <vector>
+
+namespace sigmos::ui {
+namespace {
+
+struct Item;
+
+using Row = std::vector<Item>;
+
+/// One laid-out piece of a formula. Rows live in the child members, so a formula is a tree.
+struct Item {
+    enum class Kind { Text, Fraction, Radical, Superscript, Subscript, Accent, Space };
+
+    Kind kind = Kind::Text;
+    QString text;    // Text
+    QChar accent;    // Accent: 'm' macron, 'h' hat, 'v' arrow
+    Row above;       // Fraction numerator / Radical body / script body
+    Row below;       // Fraction denominator
+};
+
+struct Metrics {
+    qreal width = 0.0;
+    qreal ascent = 0.0;
+    qreal descent = 0.0;
+};
+
+struct Parser {
+    const QString& source;
+    qsizetype pos = 0;
+
+    explicit Parser(const QString& text) : source(text) {}
+
+    static bool isCommandLetter(QChar character) {
+        return character.isLetter() && character.unicode() < 128;
+    }
+
+    Row parseRowUntil(QChar terminator) {
+        Row row;
+        QString pending;
+        const auto flush = [&row, &pending] {
+            if (!pending.isEmpty()) {
+                Item item;
+                item.kind = Item::Kind::Text;
+                item.text = pending;
+                row.push_back(item);
+                pending.clear();
+            }
+        };
+
+        while (pos < source.size()) {
+            const QChar current = source.at(pos);
+            if (current == terminator) {
+                break;
+            }
+            if (current == '\\') {
+                flush();
+                row.push_back(parseCommand());
+                continue;
+            }
+            if (current == '{') {
+                flush();
+                ++pos;
+                Row group = parseRowUntil('}');
+                if (pos < source.size()) {
+                    ++pos;   // closing brace
+                }
+                for (Item& item : group) {
+                    row.push_back(item);
+                }
+                continue;
+            }
+            if (current == '^' || current == '_') {
+                flush();
+                ++pos;
+                Item item;
+                item.kind = current == '^' ? Item::Kind::Superscript : Item::Kind::Subscript;
+                item.above = parseArgument();
+                row.push_back(item);
+                continue;
+            }
+            pending.append(current);
+            ++pos;
+        }
+        flush();
+        return row;
+    }
+
+    Row parseArgument() {
+        while (pos < source.size() && source.at(pos) == ' ') {
+            ++pos;
+        }
+        if (pos >= source.size()) {
+            return {};
+        }
+        if (source.at(pos) == '{') {
+            ++pos;
+            Row row = parseRowUntil('}');
+            if (pos < source.size()) {
+                ++pos;
+            }
+            return row;
+        }
+        Row row;
+        Item item;
+        item.kind = Item::Kind::Text;
+        item.text = QString(source.at(pos));
+        ++pos;
+        row.push_back(item);
+        return row;
+    }
+
+    Item parseCommand() {
+        ++pos;   // backslash
+        QString name;
+        while (pos < source.size() && isCommandLetter(source.at(pos))) {
+            name.append(source.at(pos));
+            ++pos;
+        }
+        if (name.isEmpty() && pos < source.size()) {   // \{ \} \% etc.
+            Item item;
+            item.kind = Item::Kind::Text;
+            item.text = QString(source.at(pos));
+            ++pos;
+            return item;
+        }
+
+        Item item;
+        if (name == "frac" || name == "dfrac") {
+            item.kind = Item::Kind::Fraction;
+            item.above = parseArgument();
+            item.below = parseArgument();
+            return item;
+        }
+        if (name == "sqrt") {
+            item.kind = Item::Kind::Radical;
+            item.above = parseArgument();
+            return item;
+        }
+        if (name == "bar" || name == "hat" || name == "vec") {
+            item.kind = Item::Kind::Accent;
+            item.accent = name == "bar" ? QChar('m') : (name == "hat" ? QChar('h') : QChar('v'));
+            item.above = parseArgument();
+            return item;
+        }
+        if (name == "text" || name == "mathrm") {
+            Row row = parseArgument();
+            if (row.empty()) {
+                item.kind = Item::Kind::Space;
+                return item;
+            }
+            item.kind = Item::Kind::Text;
+            for (const Item& part : row) {
+                item.text += part.text;
+            }
+            return item;
+        }
+        if (name == "left" || name == "right") {
+            // Brackets are ordinary text here; skip the sizing keyword.
+            item.kind = Item::Kind::Text;
+            return item;
+        }
+
+        const QString command = QStringLiteral("\\") + name;
+        const QString plain = QString::fromStdString(Latex::toPlainText(command.toStdString()));
+        item.kind = Item::Kind::Text;
+        item.text = plain.isEmpty() ? QStringLiteral("\\") + name : plain;
+        return item;
+    }
+};
+
+QFont mathFont(const QFont& base, qreal scale, bool italic) {
+    QFont font = base;
+    font.setPointSizeF(std::max<qreal>(5.0, base.pointSizeF() * scale));
+    font.setItalic(italic);
+    return font;
+}
+
+Metrics measureRow(const QFont& base, const Row& row, qreal scale);
+
+Metrics measureItem(const QFont& base, const Item& item, qreal scale) {
+    const QFontMetricsF metrics(mathFont(base, scale, false));
+    Metrics result;
+    switch (item.kind) {
+    case Item::Kind::Text: {
+        const QFontMetricsF textMetrics(mathFont(base, scale, true));
+        result.width = item.text.isEmpty() ? 0.0 : textMetrics.horizontalAdvance(item.text);
+        result.ascent = textMetrics.ascent();
+        result.descent = textMetrics.descent();
+        return result;
+    }
+    case Item::Kind::Space:
+        result.width = metrics.horizontalAdvance(QChar(' '));
+        result.ascent = metrics.ascent();
+        result.descent = metrics.descent();
+        return result;
+    case Item::Kind::Fraction: {
+        const Metrics above = measureRow(base, item.above, scale * 0.92);
+        const Metrics below = measureRow(base, item.below, scale * 0.92);
+        result.width = std::max(above.width, below.width) + 10.0 * scale;
+        result.ascent = above.ascent + above.descent + 4.0 * scale;
+        result.descent = below.ascent + below.descent + 4.0 * scale;
+        return result;
+    }
+    case Item::Kind::Radical: {
+        const Metrics body = measureRow(base, item.above, scale);
+        result.width = body.width + 12.0 * scale;
+        result.ascent = body.ascent + 4.0 * scale;
+        result.descent = body.descent;
+        return result;
+    }
+    case Item::Kind::Superscript:
+    case Item::Kind::Subscript: {
+        const Metrics script = measureRow(base, item.above, scale * 0.7);
+        result.width = script.width + 2.0 * scale;
+        if (item.kind == Item::Kind::Superscript) {
+            result.ascent = metrics.ascent() + script.ascent * 0.6;
+            result.descent = metrics.descent();
+        } else {
+            result.ascent = metrics.ascent();
+            result.descent = metrics.descent() + script.ascent * 0.6;
+        }
+        return result;
+    }
+    case Item::Kind::Accent: {
+        const Metrics body = measureRow(base, item.above, scale);
+        result.width = body.width;
+        result.ascent = body.ascent + 4.0 * scale;
+        result.descent = body.descent;
+        return result;
+    }
+    }
+    return result;
+}
+
+Metrics measureRow(const QFont& base, const Row& row, qreal scale) {
+    Metrics result;
+    for (const Item& item : row) {
+        const Metrics metrics = measureItem(base, item, scale);
+        result.width += metrics.width;
+        result.ascent = std::max(result.ascent, metrics.ascent);
+        result.descent = std::max(result.descent, metrics.descent);
+    }
+    return result;
+}
+
+qreal drawRow(QPainter& painter, const QFont& base, const Row& row, qreal x, qreal baseline,
+              qreal scale);
+
+qreal drawItem(QPainter& painter, const QFont& base, const Item& item, qreal x, qreal baseline,
+               qreal scale) {
+    switch (item.kind) {
+    case Item::Kind::Text: {
+        painter.setFont(mathFont(base, scale, true));
+        painter.drawText(QPointF(x, baseline), item.text);
+        return measureItem(base, item, scale).width;
+    }
+    case Item::Kind::Space: {
+        return measureItem(base, item, scale).width;
+    }
+    case Item::Kind::Fraction: {
+        const Metrics above = measureRow(base, item.above, scale * 0.92);
+        const Metrics below = measureRow(base, item.below, scale * 0.92);
+        const Metrics whole = measureItem(base, item, scale);
+        const qreal barY = baseline - above.descent - 2.0 * scale;
+        const qreal aboveCentre = x + whole.width / 2.0 - above.width / 2.0;
+        const qreal belowCentre = x + whole.width / 2.0 - below.width / 2.0;
+        drawRow(painter, base, item.above, aboveCentre, barY - 2.0 * scale, scale * 0.92);
+        drawRow(painter, base, item.below, belowCentre, barY + below.ascent + 2.0 * scale,
+                scale * 0.92);
+        painter.setPen(QPen(painter.pen().color(), std::max(1.0, scale * 1.4)));
+        painter.drawLine(QPointF(x + 3.0 * scale, barY), QPointF(x + whole.width - 3.0 * scale, barY));
+        return whole.width;
+    }
+    case Item::Kind::Radical: {
+        const Metrics whole = measureItem(base, item, scale);
+        const Metrics body = measureRow(base, item.above, scale);
+        painter.setFont(mathFont(base, scale, false));
+        const qreal hookWidth = 10.0 * scale;
+        painter.drawText(QPointF(x, baseline), QStringLiteral("√"));
+        drawRow(painter, base, item.above, x + hookWidth, baseline, scale);
+        painter.setPen(QPen(painter.pen().color(), std::max(1.0, scale * 1.2)));
+        const qreal lineY = baseline - body.ascent - 1.5 * scale;
+        painter.drawLine(QPointF(x + hookWidth * 0.75, lineY),
+                         QPointF(x + whole.width, lineY));
+        return whole.width;
+    }
+    case Item::Kind::Superscript:
+    case Item::Kind::Subscript: {
+        const Metrics whole = measureItem(base, item, scale);
+        const QFontMetricsF metrics(mathFont(base, scale, false));
+        const qreal scriptBaseline = item.kind == Item::Kind::Superscript
+                                         ? baseline - metrics.ascent() * 0.55
+                                         : baseline + metrics.descent() + 2.0 * scale;
+        drawRow(painter, base, item.above, x + 1.0 * scale, scriptBaseline, scale * 0.7);
+        return whole.width;
+    }
+    case Item::Kind::Accent: {
+        const Metrics whole = measureItem(base, item, scale);
+        const Metrics body = measureRow(base, item.above, scale);
+        drawRow(painter, base, item.above, x, baseline, scale);
+        painter.setPen(QPen(painter.pen().color(), std::max(1.0, scale * 1.2)));
+        const qreal y = baseline - body.ascent - 2.0 * scale;
+        if (item.accent == QChar('m')) {
+            painter.drawLine(QPointF(x, y), QPointF(x + whole.width, y));
+        } else if (item.accent == QChar('h')) {
+            painter.drawLine(QPointF(x + whole.width * 0.25, y + scale),
+                             QPointF(x + whole.width * 0.5, y - scale));
+            painter.drawLine(QPointF(x + whole.width * 0.5, y - scale),
+                             QPointF(x + whole.width * 0.75, y + scale));
+        } else {
+            painter.drawLine(QPointF(x, y + scale), QPointF(x + whole.width, y + scale));
+            painter.drawLine(QPointF(x + whole.width, y + scale),
+                             QPointF(x + whole.width - 3.0 * scale, y));
+            painter.drawLine(QPointF(x + whole.width, y + scale),
+                             QPointF(x + whole.width - 3.0 * scale, y + 2.0 * scale));
+        }
+        return whole.width;
+    }
+    }
+    return 0.0;
+}
+
+qreal drawRow(QPainter& painter, const QFont& base, const Row& row, qreal x, qreal baseline,
+              qreal scale) {
+    qreal cursor = x;
+    for (const Item& item : row) {
+        cursor += drawItem(painter, base, item, cursor, baseline, scale);
+    }
+    return cursor - x;
+}
+
+} // namespace
+
+LatexPreview::LatexPreview(QWidget* parent) : QWidget(parent) {
+    setObjectName(QStringLiteral("latexPreview"));
+    setMinimumHeight(120);
+    setAccessibleName(QStringLiteral("LaTeX preview"));
+    setAccessibleDescription(QStringLiteral("No formula yet."));
+}
+
+void LatexPreview::setLatex(const QString& latex) {
+    latex_ = latex;
+    setAccessibleDescription(latex.isEmpty() ? QStringLiteral("No formula yet.") : latex);
+    update();
+}
+
+void LatexPreview::setPointSize(qreal points) {
+    points_ = points < 6.0 ? 6.0 : points;
+    updateGeometry();
+    update();
+}
+
+void LatexPreview::setAlignment(Qt::Alignment alignment) {
+    alignment_ = alignment;
+    update();
+}
+
+void LatexPreview::setErrorText(const QString& text) {
+    errorText_ = text;
+    update();
+}
+
+QSize LatexPreview::sizeHint() const {
+    return QSize(420, 170);
+}
+
+QSize LatexPreview::minimumSizeHint() const {
+    return QSize(180, 110);
+}
+
+void LatexPreview::paintEvent(QPaintEvent*) {
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+    painter.fillRect(rect(), Palette::panelDeep());
+
+    const QRectF canvas = QRectF(rect()).adjusted(14, 12, -14, -12);
+    painter.setPen(Palette::border());
+    painter.drawRoundedRect(canvas, 6, 6);
+
+    if (!errorText_.isEmpty()) {
+        painter.setPen(Palette::red());
+        QFont errorFont = font();
+        errorFont.setPointSizeF(10.0);
+        painter.setFont(errorFont);
+        painter.drawText(canvas.adjusted(10, 8, -10, -8), Qt::AlignCenter | Qt::TextWordWrap,
+                         errorText_);
+        return;
+    }
+
+    QString latex = latex_;
+    if (latex.isEmpty()) {
+        painter.setPen(Palette::muted());
+        painter.setFont(font());
+        painter.drawText(canvas, Qt::AlignCenter, QStringLiteral("Write an equation to preview it"));
+        return;
+    }
+
+    // The preview accepts both bare LaTeX and the delimiters the notes use.
+    latex.replace(QStringLiteral("$$"), QString());
+    latex.replace(QStringLiteral("\\["), QString());
+    latex.replace(QStringLiteral("\\]"), QString());
+    latex.replace(QStringLiteral("\\("), QString());
+    latex.replace(QStringLiteral("\\)"), QString());
+    latex.replace(QStringLiteral("$"), QString());
+
+    Parser parser(latex);
+    const Row row = parser.parseRowUntil(QChar());
+
+    QFont base = font();
+    base.setPointSizeF(points_);
+    const Metrics metrics = measureRow(base, row, 1.0);
+
+    qreal x = canvas.left() + 14;
+    if (alignment_ & Qt::AlignHCenter) {
+        x = canvas.center().x() - metrics.width / 2.0;
+    } else if (alignment_ & Qt::AlignRight) {
+        x = canvas.right() - 14 - metrics.width;
+    }
+    const qreal baseline = canvas.center().y() + (metrics.ascent - metrics.descent) / 2.0;
+
+    painter.setPen(Palette::text());
+    drawRow(painter, base, row, x, baseline, 1.0);
+}
+
+} // namespace sigmos::ui
