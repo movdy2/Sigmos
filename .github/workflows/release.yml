@@ -167,6 +167,13 @@ jobs:
       - name: Deploy the Qt libraries
         run: windeployqt --release --compiler-runtime --no-translations --dir dist/bin dist/bin/Sigmos.exe
 
+      - name: Check the SVG image plugin shipped
+        shell: pwsh
+        run: |
+          $svg = Get-ChildItem -Recurse -Filter qsvg.dll | Select-Object -First 1
+          if (-not $svg) { throw "qsvg.dll is missing: the sidebar icons would load as nothing" }
+          Write-Output "qsvg: $($svg.FullName)"
+
       - name: Smoke-test the executable
         shell: pwsh
         run: |
