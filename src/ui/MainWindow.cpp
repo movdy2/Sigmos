@@ -22,6 +22,7 @@
 #include "version.h"
 
 #include <QAbstractButton>
+#include <QCloseEvent>
 #include <QButtonGroup>
 #include <QMessageBox>
 #include <QPushButton>
@@ -53,8 +54,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainW
     connectActions();
     refreshSidebar();
 
-    showPage(0);
-    ui_->btnNavStudyHub->setChecked(true);
+    restoreUiState();
     showStatus(engineCaption_, QStringLiteral("ready"));
     ui_->appDocument->setText(QStringLiteral("\u2014 %1").arg(QString::fromStdString(session_.title())));
     ui_->statusRight->setText(QStringLiteral("%1 %2")
@@ -87,6 +87,14 @@ int channelDistance(QRgb left, QRgb right) {
 } // namespace
 
 bool MainWindow::smokeVisitPages() {
+    // The packaged build has to find its own data folder: this is the check that would have caught
+    // the sample CSV being looked up in the compiler's directory.
+    const QString data = dataDirectory();
+    if (!QFileInfo::exists(data + QStringLiteral("/lab04_scores.csv"))) {
+        std::cerr << "sigmos smoke: no data directory (looked in " << data.toStdString() << ")\n";
+        return false;
+    }
+
     const sigmos::Language saved = language_;
     const int pages = static_cast<int>(navGroup_->buttons().size());
     for (int index = 0; index < pages; ++index) {
@@ -112,7 +120,8 @@ bool MainWindow::smokeVisitPages() {
         QStringLiteral("expRateEdit"),   QStringLiteral("fDf2Edit"),
         QStringLiteral("estKindCombo"),  QStringLiteral("estMarginEdit"),
         QStringLiteral("residualTable"), QStringLiteral("tablesText"),
-        QStringLiteral("btnExportChapter"), QStringLiteral("btnExportRunsCsv")};
+        QStringLiteral("btnExportChapter"), QStringLiteral("btnExportRunsCsv"),
+        QStringLiteral("btnExportWorkbook")};
     for (const QString& name : widgets) {
         if (findChild<QWidget*>(name) == nullptr) {
             std::cerr << "sigmos smoke: missing widget " << name.toStdString() << '\n';
@@ -289,6 +298,38 @@ void MainWindow::openDatabase() {
     if (!database_->prepare(sigmos::formulaSheet(), sigmos::studyChapters(), &error)) {
         database_.reset();
     }
+}
+
+void MainWindow::restoreUiState() {
+    int page = 0;
+    std::string value;
+    if (database_ != nullptr && database_->isOpen() && database_->setting("ui.lastPage", value)) {
+        bool ok = false;
+        const int stored = QString::fromStdString(value).toInt(&ok);
+        const int pages = static_cast<int>(navGroup_->buttons().size());
+        if (ok && stored >= 0 && stored < pages) {
+            page = stored;
+        }
+    }
+    showPage(page);
+
+    if (database_ != nullptr && database_->isOpen() && database_->setting("ui.geometry", value) &&
+        !value.empty()) {
+        restoreGeometry(QByteArray::fromBase64(QByteArray::fromStdString(value)));
+    }
+}
+
+void MainWindow::saveUiState() {
+    if (database_ == nullptr || !database_->isOpen()) {
+        return;
+    }
+    database_->setSetting("ui.lastPage", std::to_string(ui_->pages->currentIndex()));
+    database_->setSetting("ui.geometry", saveGeometry().toBase64().toStdString());
+}
+
+void MainWindow::closeEvent(QCloseEvent* event) {
+    saveUiState();
+    QMainWindow::closeEvent(event);
 }
 
 void MainWindow::persistSession() {

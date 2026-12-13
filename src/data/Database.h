@@ -17,7 +17,7 @@
 namespace sigmos::data {
 
 /// The database schema version this build writes.
-inline constexpr int kSchemaVersion = 3;
+inline constexpr int kSchemaVersion = 4;
 
 /// One SQLite file holding the session and the course content.
 ///
@@ -48,6 +48,15 @@ public:
     /// The catalogue as stored, in catalogue order. Empty when `prepare()` has not run.
     std::vector<Formula> formulas(std::string* error = nullptr) const;
     std::vector<StudyChapter> chapters(std::string* error = nullptr) const;
+
+    /// A preference the application keeps for the user (last page, window geometry, ...).
+    /// False when the key was never written.
+    bool setting(const std::string& key, std::string& value) const;
+    bool setSetting(const std::string& key, const std::string& value, std::string* error = nullptr);
+
+    /// The copy this build made before migrating an older file, or an empty string when the file
+    /// was already current. Exposed so the interface can say where the old data went.
+    std::string migrationBackup() const;
 
     /// Replaces the stored session (runs, equations, notes, title, last export) in one transaction.
     bool saveSession(const Session& session, std::string* error = nullptr);

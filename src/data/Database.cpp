@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <filesystem>
 
 namespace sigmos::data {
 namespace {
@@ -135,7 +136,8 @@ const char* kSchema =
     "CREATE TABLE IF NOT EXISTS equations (id INTEGER PRIMARY KEY AUTOINCREMENT,"
     "  title TEXT NOT NULL, latex TEXT NOT NULL);"
     "CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY CHECK (id = 1), body TEXT NOT NULL);"
-    "CREATE TABLE IF NOT EXISTS session_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);";
+    "CREATE TABLE IF NOT EXISTS session_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);"
+    "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);";
 
 const char* kContentTables =
     "DELETE FROM section_formulas; DELETE FROM points; DELETE FROM sections;"
@@ -371,6 +373,7 @@ std::string contentSignature(const std::vector<Formula>& formulas,
 struct Database::Impl {
     sqlite3* db = nullptr;
     std::string path;
+    std::string backup;   ///< the pre-migration copy, empty when the file was current
 };
 
 Database::Database() : impl_(std::make_unique<Impl>()) {}
@@ -403,6 +406,21 @@ bool Database::open(const std::string& path, std::string* error) {
         close();
         return false;
     }
+    // Before an older file is changed, keep a copy of it: a migration that goes wrong must cost
+    // nothing. The copy is named after the version it holds, so two migrations do not overwrite
+    // each other's evidence.
+    impl_->backup.clear();
+    const int versionBefore = schemaVersion();
+    if (path != ":memory:" && versionBefore > 0 && versionBefore < kSchemaVersion) {
+        const std::string backup = path + ".v" + std::to_string(versionBefore) + ".bak";
+        std::error_code ignored;
+        std::filesystem::copy_file(path, backup, std::filesystem::copy_options::overwrite_existing,
+                                   ignored);
+        if (!ignored) {
+            impl_->backup = backup;
+        }
+    }
+
     if (schemaVersion() == 0) {
         if (!writeMeta(impl_->db, "schema_version", std::to_string(kSchemaVersion), error)) {
             close();
@@ -418,6 +436,14 @@ bool Database::open(const std::string& path, std::string* error) {
             close();
             return false;
         }
+        if (!writeMeta(impl_->db, "schema_version", std::to_string(kSchemaVersion), error)) {
+            close();
+            return false;
+        }
+    }
+    if (schemaVersion() < 4) {
+        // v4 added the `settings` table (kSchema creates it); the version is what records that the
+        // file may hold preferences now.
         if (!writeMeta(impl_->db, "schema_version", std::to_string(kSchemaVersion), error)) {
             close();
             return false;
@@ -494,6 +520,45 @@ int Database::schemaVersion() const {
         return 0;
     }
     return std::stoi(value);
+}
+
+bool Database::setting(const std::string& key, std::string& value) const {
+    if (!isOpen()) {
+        return false;
+    }
+    Stmt statement;
+    if (!statement.prepare(impl_->db, "SELECT value FROM settings WHERE key = ?1;", nullptr)) {
+        return false;
+    }
+    statement.bindText(1, key);
+    if (sqlite3_step(statement.get()) != SQLITE_ROW) {
+        return false;
+    }
+    value = statement.text(0);
+    return true;
+}
+
+bool Database::setSetting(const std::string& key, const std::string& value, std::string* error) {
+    if (!isOpen()) {
+        if (error != nullptr) {
+            *error = "the database is not open";
+        }
+        return false;
+    }
+    Stmt statement;
+    if (!statement.prepare(impl_->db,
+                           "INSERT INTO settings (key, value) VALUES (?1, ?2)"
+                           " ON CONFLICT (key) DO UPDATE SET value = excluded.value;",
+                           error)) {
+        return false;
+    }
+    statement.bindText(1, key);
+    statement.bindText(2, value);
+    return step(impl_->db, statement, error);
+}
+
+std::string Database::migrationBackup() const {
+    return impl_->backup;
 }
 
 bool Database::prepare(const std::vector<Formula>& formulas,
