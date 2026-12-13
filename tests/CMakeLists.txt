@@ -44,7 +44,11 @@ if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
                 "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
             TIMEOUT 180)
     endif()
-    set_tests_properties(gui_smoke PROPERTIES
+    # The forms converted from the Figma exports are compiled in, so they are built here as well:
+    # each one has to come up with the name and the size the design states.
+    add_test(NAME gui_design_forms COMMAND Sigmos --check-design-forms)
+
+    set_tests_properties(gui_smoke gui_design_forms PROPERTIES
         ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
         TIMEOUT 120)
@@ -76,6 +80,9 @@ if(SIGMOS_LUA_EXECUTABLE)
          ${CMAKE_SOURCE_DIR}/src/*.cpp
          ${CMAKE_SOURCE_DIR}/src/*.h
          ${CMAKE_SOURCE_DIR}/src/*.ui)
+    # The forms converted from the Figma exports are reference screens: the text in them is the
+    # design's own, not interface copy the catalogue has to cover.
+    list(FILTER SIGMOS_TRANSLATION_FILES EXCLUDE REGEX "/design/")
     add_test(NAME lua_translation_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_translations.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_TRANSLATION_FILES})
@@ -85,6 +92,12 @@ if(SIGMOS_LUA_EXECUTABLE)
     add_test(NAME lua_citation_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_citations.lua
                      --root ${CMAKE_SOURCE_DIR})
+
+    # The converted forms, their icons and the design's .qrc are generated: this fails when a source
+    # changes and the generated files were not rebuilt.
+    add_test(NAME lua_design_forms
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/qml_to_ui.lua --check
+             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
     add_test(NAME lua_layering_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_layering.lua
