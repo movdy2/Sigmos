@@ -60,8 +60,13 @@ public:
     /// Prints the selected chapter through QPainter (plain text, no HTML).
     void printChapter();
 
+    /// Reopens a logged formula-solver run: the formula, the unknown and every value entered.
+    bool loadPayload(const std::string& payload);
+
 signals:
     void navigateRequested(int pageIndex);
+    /// A logged run was opened and carries its inputs: the window fills that page and reruns it.
+    void runRecallRequested(const QString& area, const QString& payload);
     void statusChanged(const QString& text, const QString& state);
     void noticeRequested(const QString& text);
     void sessionChanged();
@@ -85,6 +90,8 @@ private:
 
     const Formula* currentFormula() const;
     std::string currentUnknown() const;
+    /// `formula=<id>;unknown=<symbol>;v.<symbol>=<value>` for the solver, empty without a formula.
+    std::string solverPayload() const;
 
     Ui::StudyHubPage* ui_ = nullptr;
     sigmos::Session* session_ = nullptr;
@@ -96,6 +103,8 @@ private:
     std::vector<std::pair<std::string, QLineEdit*>> inputs_;
     std::vector<std::string> formulaIds_;   // parallel to formulaCombo rows
     int currentChapter_ = -1;               // row in `visibleChapters_`, -1 when the list is empty
+    /// Set while loadPayload() replays a solved formula, so the replay is not logged again.
+    bool replaying_ = false;
 };
 
 } // namespace sigmos::ui

@@ -1,5 +1,7 @@
 #include "HypothesisPage.h"
 
+#include <map>
+
 #include "ui_HypothesisPage.h"
 
 #include "DistributionChart.h"
@@ -499,15 +501,36 @@ void HypothesisPage::publish(const TestResult& result) {
                                                               : QStringLiteral("MANUAL INPUT"));
 }
 
+namespace {
+
+/// The one-sample inputs, in the order the form reads them.
+std::string encodeHypothesisPayload(const TestResult& result) {
+    return sigmos::encodePayload({
+        {"kind", result.kind == TestKind::ZTest ? "z" : "t"},
+        {"tail", result.tail == Tail::LeftTailed   ? "left"
+                 : result.tail == Tail::RightTailed ? "right"
+                                                    : "two"},
+        {"n", Format::integer(result.n)},
+        {"mean", number(result.mean).toStdString()},
+        {"spread", number(result.spread).toStdString()},
+        {"mu0", number(result.nullMean).toStdString()},
+        {"conf", number(result.confidence * 100.0, 2).toStdString()},
+        {"alpha", number(result.alpha, 3).toStdString()},
+    });
+}
+
+} // namespace
+
 void HypothesisPage::recordRun(const TestResult& result, const QString& description) {
-    if (session_ == nullptr) {
+    if (session_ == nullptr || replaying_) {
         return;
     }
     const QString resultText =
         QStringLiteral("p = %1 \u00b7 %2")
             .arg(QString::fromStdString(Format::pValue(result.pValue)),
                  QString::fromStdString(verdictLabel(result)));
-    session_->addRun("Hypothesis test", sstr(description), sstr(resultText), true);
+    session_->addRun("Hypothesis test", sstr(description), sstr(resultText), true,
+                     encodeHypothesisPayload(result));
     emit runRecorded();
 }
 
@@ -539,6 +562,39 @@ void HypothesisPage::runCalculation() {
                  statisticSymbol(result.kind),
                  QString::fromLatin1(tailName(result.tail)));
     recordRun(result, description);
+}
+
+bool HypothesisPage::loadPayload(const std::string& payload) {
+    std::map<std::string, std::string> fields;
+    if (!sigmos::decodePayload(payload, fields)) {
+        return false;
+    }
+    const std::string kind = sigmos::payloadValue(fields, "kind");
+    if (kind != "t" && kind != "z") {
+        return false;
+    }
+
+    // The manual form is the only one that can be refilled: a CSV run depends on a file.
+    ui_->btnManual->setChecked(true);
+    ui_->sourceStack->setCurrentIndex(0);
+    ui_->kindCombo->setCurrentIndex(kind == "z" ? 1 : 0);
+
+    const std::string tail = sigmos::payloadValue(fields, "tail", "two");
+    ui_->btnLeft->setChecked(tail == "left");
+    ui_->btnRight->setChecked(tail == "right");
+    ui_->btnTwo->setChecked(tail == "two");
+
+    ui_->nEdit->setText(QString::fromStdString(sigmos::payloadValue(fields, "n")));
+    ui_->meanEdit->setText(QString::fromStdString(sigmos::payloadValue(fields, "mean")));
+    ui_->spreadEdit->setText(QString::fromStdString(sigmos::payloadValue(fields, "spread")));
+    ui_->nullEdit->setText(QString::fromStdString(sigmos::payloadValue(fields, "mu0")));
+    ui_->confidenceEdit->setText(QString::fromStdString(sigmos::payloadValue(fields, "conf", "95")));
+    ui_->alphaEdit->setText(QString::fromStdString(sigmos::payloadValue(fields, "alpha", "0.05")));
+
+    replaying_ = true;
+    runCalculation();
+    replaying_ = false;
+    return true;
 }
 
 // ------------------------------------------------------------------------- export --------

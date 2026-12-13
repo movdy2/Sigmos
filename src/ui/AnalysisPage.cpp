@@ -6,6 +6,8 @@
 #include "Theme.h"
 #include "UiSupport.h"
 
+#include <map>
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFile>
@@ -242,15 +244,43 @@ void AnalysisPage::showResult(const QString& model, const QString& statisticCapt
                            .arg(model, statisticCaption, statistic, pValue, decisionText_),
                        QStringLiteral("calculated"));
 
-    if (session_ != nullptr) {
+    if (session_ != nullptr && !replaying_) {
         session_->addRun(model.toStdString(),
                          std::string(statisticCaption.toStdString()) + " = " +
                              statistic.toStdString(),
                          "p = " + pValue.toStdString() + " \u00b7 " +
                              decisionText_.toStdString(),
-                         true);
+                         true, formPayload());
         emit runRecorded();
     }
+}
+
+std::string AnalysisPage::formPayload() const {
+    std::vector<std::pair<std::string, std::string>> fields = captureForm(this);
+    fields.insert(fields.begin(), {"mode", std::to_string(ui_->modeCombo->currentIndex())});
+    return sigmos::encodePayload(fields);
+}
+
+bool AnalysisPage::loadPayload(const std::string& payload) {
+    std::map<std::string, std::string> fields;
+    if (!sigmos::decodePayload(payload, fields)) {
+        return false;
+    }
+    const std::string mode = sigmos::payloadValue(fields, "mode");
+    if (mode.size() != 1 || mode[0] < '0' || mode[0] > '3') {
+        return false;
+    }
+    const int index = mode[0] - '0';
+
+    replaying_ = true;
+    showModel(index);
+    if (!restoreForm(this, fields)) {
+        replaying_ = false;
+        return false;
+    }
+    run();
+    replaying_ = false;
+    return true;
 }
 
 bool AnalysisPage::readNumber(QLineEdit* edit, double& value) {
@@ -626,9 +656,9 @@ void AnalysisPage::runEstimation() {
                 << QStringLiteral("- n = %1 (raw %2)").arg(number(result.n), number(result.raw))
                 << QStringLiteral("- z = %1, planning value %2, margin %3")
                        .arg(number(result.criticalValue), number(result.guess), number(margin));
-        if (session_ != nullptr) {
+        if (session_ != nullptr && !replaying_) {
             session_->addRun(model.toStdString(), "n = " + number(result.n).toStdString(),
-                             "margin = " + number(margin).toStdString(), true);
+                             "margin = " + number(margin).toStdString(), true, formPayload());
             emit runRecorded();
         }
         emit statusChanged(QStringLiteral("%1 \u00b7 n = %2 \u00b7 margin %3")
@@ -712,9 +742,9 @@ void AnalysisPage::runEstimation() {
                    .arg(number(result.standardError), number(result.criticalValue),
                         number(result.marginOfError))
             << QStringLiteral("- interval %1 (%2)").arg(bounds, decisionText_);
-    if (session_ != nullptr) {
+    if (session_ != nullptr && !replaying_) {
         session_->addRun(model.toStdString(), bounds.toStdString(),
-                         decisionText_.toStdString(), true);
+                         decisionText_.toStdString(), true, formPayload());
         emit runRecorded();
     }
     emit statusChanged(QStringLiteral("%1 \u00b7 %2 \u00b7 %3").arg(model, bounds, decisionText_),
