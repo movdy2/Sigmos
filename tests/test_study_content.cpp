@@ -136,8 +136,12 @@ void testFormulaLinks() {
     CHECK(linked >= 20);
     CHECK(reference >= 8);
 
-    // Every formula of the sheet is reachable from at least one chapter.
+    // Every formula of the book is reachable from at least one chapter. The reference sheet is
+    // exempt by construction: it is the revision sheet, not the textbook.
     for (const sigmos::Formula& formula : sheet) {
+        if (!formula.fromBook) {
+            continue;
+        }
         bool reachable = false;
         for (const sigmos::StudyChapter& chapter : chapters) {
             for (const sigmos::StudyFormula& link : sigmos::chapterFormulas(chapter)) {
