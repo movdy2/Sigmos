@@ -608,9 +608,12 @@ RegressionResult linearRegression(const std::vector<double>& xs, const std::vect
     result.df = n - 2.0;
 
     double sse = 0.0;
+    result.residuals.reserve(xs.size());
     for (std::size_t i = 0; i < xs.size(); ++i) {
         const double fitted = result.intercept + result.slope * xs[i];
-        sse += (ys[i] - fitted) * (ys[i] - fitted);
+        const double deviation = ys[i] - fitted;
+        sse += deviation * deviation;
+        result.residuals.push_back(ResidualRow{xs[i], ys[i], fitted, deviation});
     }
     result.standardError = std::sqrt(sse / result.df);
     result.slopeStandardError =

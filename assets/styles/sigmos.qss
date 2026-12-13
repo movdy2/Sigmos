@@ -1698,3 +1698,23 @@ QLabel#regressionHint {
     color: #665c54;
     font-size: 9px;
 }
+
+QLabel#residualCaption {
+    color: #928374;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+QPlainTextEdit#residualTable {
+    background: #32302f;
+    alternate-background-color: #32302f;
+    border: 1px solid #504945;
+    border-radius: 2px;
+    color: #a89984;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 11px;
+    padding: 4px 6px;
+    selection-background-color: #458588;
+    selection-color: #282828;
+}

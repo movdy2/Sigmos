@@ -38,6 +38,8 @@ Student t, Chi-square and F:
 **Hypothesis testing & CSV analysis** — one-sample Z-test (known `σ`) or t-test (sample `s`) from
 a CSV or from a manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one/two-tailed):
 `SE`, statistic, `p`-value, critical value, CI, margin of error, difference, Cohen's `d`, decision.
+The Analysis page adds two-sample t (pooled and Welch), chi-square (fit, independence, ANOVA) and a
+least-squares fit with its residuals table.
 
 **Notes, LaTeX writer and calculator** — notes with `$…$` maths, the LaTeX writer
 (`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\sigma / \sqrt{n}`), a `QPainter`-based

@@ -175,6 +175,23 @@ void testRegression() {
          "the prediction follows the fitted line");
     near(sigmos::predict(result, 0.0), result.intercept, 1e-12, "the intercept is y at x = 0");
 
+    // The residuals table: one row per input pair, fitted on the line, e = y - yhat.
+    check(result.residuals.size() == xs.size(), "one residual row per point");
+    near(result.residuals.front().fitted, 2.0238095238, 1e-9, "first fitted value");
+    near(result.residuals.front().residual, 0.0761904762, 1e-9, "first residual");
+    near(result.residuals.back().fitted, 12.1095238095, 1e-9, "last fitted value");
+    near(result.residuals.back().residual, 0.1904761905, 1e-9, "last residual");
+    double sumResiduals = 0.0;
+    double sumSquares = 0.0;
+    for (const sigmos::ResidualRow& row : result.residuals) {
+        near(row.residual, row.y - row.fitted, 1e-12, "e = y - yhat on every row");
+        sumResiduals += row.residual;
+        sumSquares += row.residual * row.residual;
+    }
+    near(sumResiduals, 0.0, 1e-12, "the residuals sum to zero when the line has an intercept");
+    near(std::sqrt(sumSquares / result.df), result.standardError, 1e-12,
+         "s is the root mean square of the residuals");
+
     check(!sigmos::linearRegression({1, 2}, {3, 4}, 0.05).ok, "two points are refused");
     check(!sigmos::linearRegression({2, 2, 2}, {1, 2, 3}, 0.05).ok, "constant x is refused");
     check(!sigmos::linearRegression({1, 2, 3}, {1, 2}, 0.05).ok, "unequal lengths are refused");
