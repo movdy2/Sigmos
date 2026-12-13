@@ -139,14 +139,26 @@ void testReports() {
     CHECK(contains(sigmos::sessionPlainText(empty, ""), "No run saved yet"));
 }
 
+void setEnvironment(const char* name, const char* value) {
+#if defined(_WIN32)
+    _putenv_s(name, value);
+#else
+    if (value != nullptr) {
+        setenv(name, value, 1);
+    } else {
+        unsetenv(name);
+    }
+#endif
+}
+
 void testBuildLabelPin() {
     // The screenshot modes pin the build label; the report has to honour it, or every commit would
     // render a different metadata line and no baseline could match.
-    setenv("SIGMOS_BUILD_COMMIT", "pinned-commit", 1);
+    setEnvironment("SIGMOS_BUILD_COMMIT", "pinned-commit");
     sigmos::Session session;
     const std::string text = sigmos::sessionPlainText(session, "2026-06-13 12:00");
     CHECK(text.find("pinned-commit") != std::string::npos);
-    unsetenv("SIGMOS_BUILD_COMMIT");
+    setEnvironment("SIGMOS_BUILD_COMMIT", nullptr);
     const std::string live = sigmos::sessionPlainText(session, "2026-06-13 12:00");
     CHECK(live.find("pinned-commit") == std::string::npos);
 }
