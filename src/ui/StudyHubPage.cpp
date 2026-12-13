@@ -667,7 +667,17 @@ void StudyHubPage::solve() {
     }
 
     ui_->solverResult->setText(fmt(result.formatted));
-    ui_->solverSubstitution->setText(prettyExpression(result.substitution));
+    // The working, not just the substitution: the formula, the same formula with the numbers in,
+    // the answer, and the answer put back through another form of it (`✓ s = 9.65216`).
+    QStringList working;
+    for (const std::string& step : result.steps) {
+        working << prettyExpression(step);
+    }
+    if (!result.check.empty()) {
+        working << prettyExpression(result.check);
+    }
+    ui_->solverSubstitution->setText(working.isEmpty() ? prettyExpression(result.substitution)
+                                                       : working.join(QStringLiteral("\n")));
     setBadge(ui_->statusBadge, QStringLiteral("CALCULATED"), QStringLiteral("calculated"));
     emit statusChanged(QStringLiteral("%1 = %2 \u00b7 %3")
                            .arg(prettyExpression(unknown), fmt(result.formatted),

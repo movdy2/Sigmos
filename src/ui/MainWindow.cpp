@@ -25,12 +25,16 @@
 #include <QButtonGroup>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QPushButton>
 #include <QCoreApplication>
+#include <QDir>
+#include <QImage>
+#include <QPixmap>
 #include <QKeySequence>
 #include <QShortcut>
 #include <QStringList>
 
+#include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <QTimer>
 #include <QtGlobal>
@@ -58,6 +62,29 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainW
                                        QString::fromLatin1(kVersion)));
     setLanguage(language_);
 }
+
+namespace {
+
+/// One fixed size for every screen: a grab of a resized window is what the baselines hold.
+constexpr int kScreenWidth = 1360;
+constexpr int kScreenHeight = 860;
+/// A channel may move by this much before the pixel counts as changed (anti-aliasing, hinting).
+constexpr int kChannelTolerance = 12;
+/// Screens are allowed to differ only by paint noise: a real move touches far more than this.
+constexpr double kMaxMovedPercent = 0.05;
+
+QString screenFileName(int page, sigmos::Language language) {
+    return QStringLiteral("%1_%2.png")
+        .arg(page, 2, 10, QLatin1Char('0'))
+        .arg(language == sigmos::Language::Arabic ? QStringLiteral("ar") : QStringLiteral("en"));
+}
+
+int channelDistance(QRgb left, QRgb right) {
+    return std::max({std::abs(qRed(left) - qRed(right)), std::abs(qGreen(left) - qGreen(right)),
+                     std::abs(qBlue(left) - qBlue(right))});
+}
+
+} // namespace
 
 bool MainWindow::smokeVisitPages() {
     const sigmos::Language saved = language_;
@@ -135,6 +162,13 @@ bool MainWindow::smokeVisitPages() {
         std::cerr << "sigmos smoke: the formula-solver run did not replay\n";
         return false;
     }
+    // The solver panel shows the working: formula, substitution, answer and the round-trip check.
+    const auto* working = findChild<QLabel*>(QStringLiteral("solverSubstitution"));
+    if (working == nullptr || working->text().count(QChar('\n')) != 3 ||
+        !working->text().contains(QStringLiteral("\u2713"))) {
+        std::cerr << "sigmos smoke: the formula solver shows no working\n";
+        return false;
+    }
     QCoreApplication::processEvents();
     if (session_.runs().size() != runsBefore) {
         std::cerr << "sigmos smoke: replaying a run logged a duplicate\n";
@@ -153,6 +187,96 @@ bool MainWindow::smokeVisitPages() {
         return false;
     }
     return true;
+}
+
+bool MainWindow::captureScreens(const QString& directory) {
+    QDir folder;
+    if (!folder.mkpath(directory)) {
+        std::cerr << "sigmos screenshots: cannot create " << directory.toStdString() << '\n';
+        return false;
+    }
+    folder = QDir(directory);
+
+    const sigmos::Language saved = language_;
+    resize(kScreenWidth, kScreenHeight);
+    bool ok = true;
+    const int pages = static_cast<int>(navGroup_->buttons().size());
+    for (const sigmos::Language language : {sigmos::Language::English, sigmos::Language::Arabic}) {
+        setLanguage(language);
+        for (int page = 0; page < pages; ++page) {
+            showPage(page);
+            QCoreApplication::processEvents();
+            const QString path = folder.filePath(screenFileName(page, language));
+            if (!grab().save(path, "PNG")) {
+                std::cerr << "sigmos screenshots: cannot write " << path.toStdString() << '\n';
+                ok = false;
+            }
+        }
+    }
+    setLanguage(saved);
+    showPage(0);
+    QCoreApplication::processEvents();
+    if (ok) {
+        std::cout << "sigmos screenshots: " << (pages * 2) << " screens written to "
+                  << directory.toStdString() << '\n';
+    }
+    return ok;
+}
+
+bool MainWindow::compareScreens(const QString& directory) {
+    const sigmos::Language saved = language_;
+    resize(kScreenWidth, kScreenHeight);
+    bool ok = true;
+    int compared = 0;
+    const int pages = static_cast<int>(navGroup_->buttons().size());
+    for (const sigmos::Language language : {sigmos::Language::English, sigmos::Language::Arabic}) {
+        setLanguage(language);
+        for (int page = 0; page < pages; ++page) {
+            showPage(page);
+            QCoreApplication::processEvents();
+            const QString name = screenFileName(page, language);
+            const QImage fresh = grab().toImage().convertToFormat(QImage::Format_RGB32);
+            const QImage baseline =
+                QImage(QDir(directory).filePath(name)).convertToFormat(QImage::Format_RGB32);
+            if (baseline.isNull()) {
+                std::cerr << "sigmos screenshots: no baseline for " << name.toStdString() << '\n';
+                ok = false;
+                continue;
+            }
+            if (baseline.size() != fresh.size()) {
+                std::cerr << "sigmos screenshots: " << name.toStdString() << " changed size ("
+                          << baseline.width() << 'x' << baseline.height() << " -> "
+                          << fresh.width() << 'x' << fresh.height() << ")\n";
+                ok = false;
+                continue;
+            }
+            qint64 moved = 0;
+            for (int y = 0; y < fresh.height(); ++y) {
+                const auto* left = reinterpret_cast<const QRgb*>(fresh.constScanLine(y));
+                const auto* right = reinterpret_cast<const QRgb*>(baseline.constScanLine(y));
+                for (int x = 0; x < fresh.width(); ++x) {
+                    if (channelDistance(left[x], right[x]) > kChannelTolerance) {
+                        ++moved;
+                    }
+                }
+            }
+            ++compared;
+            const double share =
+                100.0 * static_cast<double>(moved) / (static_cast<double>(fresh.width()) * fresh.height());
+            if (share > kMaxMovedPercent) {
+                std::cerr << "sigmos screenshots: " << name.toStdString() << " moved ("
+                          << QString::number(share, 'f', 3).toStdString() << "% of the pixels)\n";
+                ok = false;
+            }
+        }
+    }
+    setLanguage(saved);
+    showPage(0);
+    QCoreApplication::processEvents();
+    if (ok) {
+        std::cout << "sigmos screenshots: " << compared << " screens match the baselines\n";
+    }
+    return ok;
 }
 
 void MainWindow::openDatabase() {

@@ -52,6 +52,17 @@ struct SolveResult {
     std::string substitution;  // the same form with the known numbers filled in
     std::string formatted;     // Calculator::formatResult(value)
     std::string error;         // readable message when !ok
+
+    /// The working, in the order the solver panel shows it: the formula, the same formula with the
+    /// numbers filled in, and the answer. Symbolic only — no prose — so the panel can show it in
+    /// either interface language without translating a sentence.
+    std::vector<std::string> steps;
+    /// Round trip through another form of the same formula, when the student has typed a value for
+    /// that symbol: the answer is put back and must reproduce the value they entered, to the
+    /// precision those values were typed in (0.01%), because the worked example is rounded too.
+    /// Empty when the formula offers no second form to check against.
+    std::string check;
+    bool checkOk = true;
 };
 
 /// Substitutes `known` into the form solved for `unknown` and evaluates it.

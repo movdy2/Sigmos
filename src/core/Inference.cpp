@@ -33,16 +33,6 @@ double criticalFor(double alpha, double df, Tail tail) {
     return studentTQuantile(p, df);
 }
 
-bool rejects(double statistic, double critical, Tail tail) {
-    if (tail == Tail::TwoTailed) {
-        return std::abs(statistic) > critical;
-    }
-    if (tail == Tail::LeftTailed) {
-        return statistic < -critical;
-    }
-    return statistic > critical;
-}
-
 // ---------------------------------------------------------- regularised gamma -------
 
 /// Series expansion of the lower regularised incomplete gamma, for x < a + 1.

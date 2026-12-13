@@ -4,19 +4,30 @@
 
 #include <QApplication>
 #include <QIcon>
+#include <QString>
 
 #include <cstring>
 #include <iostream>
 
 int main(int argc, char* argv[]) {
-    // `--smoke` builds the whole window without a display, so ctest can catch a broken form.
+    // `--smoke` builds the whole window without a display, so ctest can catch a broken form;
+    // `--screenshots <dir>` writes one PNG per page and `--check-screenshots <dir>` compares the
+    // painted pages with the baselines committed under tests/screenshots/baseline.
     bool smoke = false;
+    QString screenshots;
+    QString checkScreenshots;
     for (int index = 1; index < argc; ++index) {
-        if (std::strcmp(argv[index], "--smoke") == 0) {
+        const char* argument = argv[index];
+        if (std::strcmp(argument, "--smoke") == 0) {
             smoke = true;
+        } else if (std::strcmp(argument, "--screenshots") == 0 && index + 1 < argc) {
+            screenshots = QString::fromLocal8Bit(argv[++index]);
+        } else if (std::strcmp(argument, "--check-screenshots") == 0 && index + 1 < argc) {
+            checkScreenshots = QString::fromLocal8Bit(argv[++index]);
         }
     }
-    if (smoke) {
+    const bool headless = smoke || !screenshots.isEmpty() || !checkScreenshots.isEmpty();
+    if (headless) {
         qputenv("QT_QPA_PLATFORM", "offscreen");
     }
 
@@ -39,6 +50,12 @@ int main(int argc, char* argv[]) {
         }
         std::cout << "sigmos smoke: every page built, both languages applied, canvases described\n";
         return 0;
+    }
+    if (!screenshots.isEmpty()) {
+        return window.captureScreens(screenshots) ? 0 : 1;
+    }
+    if (!checkScreenshots.isEmpty()) {
+        return window.compareScreens(checkScreenshots) ? 0 : 1;
     }
     return QApplication::exec();
 }
