@@ -84,6 +84,15 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
+- [x] **Three artefacts per release.** `release.yml` builds a Debian package, an AppImage
+      (`packaging/build-appimage.sh`, linuxdeploy's Qt plugin collects the libraries) and a portable
+      Windows folder (MSVC, `windeployqt`, zipped), starts each one with `--smoke`, and a final job
+      publishes them once all three succeeded. `build.yml` checks the Windows build on every push.
+      v0.2.0 is the first release to carry all three.
+- [x] **The packaged build finds its own data.** `ui::dataDirectory()` prefers `data/` beside the
+      executable over the compiler's source path, the desktop entry names the binary that is
+      installed, and `--smoke` fails with the path it looked in when the folder is missing.
+
 - [x] **Preferences, and a copy before every migration.** Schema v4 adds a `settings` table;
       `Database::setting`/`setSetting` read and write it, the window restores the page and the
       geometry it closed on (`MainWindow::restoreUiState`/`saveUiState`) and writes them back in
