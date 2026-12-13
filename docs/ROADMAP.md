@@ -235,11 +235,11 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       Done when the install tree still has `share/icons/hicolor/scalable/apps/sigmos.svg` and
       `packaging/check-deb.sh` still passes — the AppImage path is only exercised on a tag, so it is
       checked by reading, not by CI.
-- [ ] **A chapter says where it came from.** The open P0 item needs the lecture notes; until they
-      arrive, `src/core/StudyContent.h` can carry an optional note reference per chapter (slide or
-      page), the study sheet can show it beside the textbook section, and `test_study_content` can
-      list the chapters that still have none — so dropping the notes in is data entry, not a redesign.
-- [ ] **Letter spacing in the converted forms.** The export set `letterSpacing` on 32 labels and a
+- [x] **A chapter says where it came from.** `StudyChapter::notesRef` carries the lecture-note
+      reference for a chapter; `StudyHubPage` shows it after the textbook reference when it is set, and
+      `tests/test_study_content` checks that a written reference names slides or a page. Nothing fills
+      them yet — that is the open P0 item, and it is now data entry rather than a redesign.
+- [x] **Letter spacing in the converted forms.** The export set `letterSpacing` on 32 labels and a
       stylesheet cannot express it: the fix is a dynamic property on the form (`stdset="0"`, which uic
       turns into `setProperty`) read by `src/ui/design/DesignPreview.cpp` and applied with
       `QFont::setLetterSpacing`. The values are in the export, which is deleted — they are recoverable

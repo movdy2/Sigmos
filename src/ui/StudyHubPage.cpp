@@ -440,8 +440,12 @@ void StudyHubPage::showChapter(int row) {
     const StudyChapter& chapter = *visibleChapters_[static_cast<std::size_t>(row)];
 
     ui_->chapterTitle->setText(fmt(chapterHeading(chapter)));
+    const QString reference = chapter.notesRef.empty()
+                                  ? fmt(chapter.reference)
+                                  : QStringLiteral("%1  \u00b7  %2").arg(fmt(chapter.reference),
+                                                                          fmt(chapter.notesRef));
     ui_->chapterMeta->setText(QStringLiteral("%1  \u00b7  %2 sections  \u00b7  %3 formulas")
-                                  .arg(fmt(chapter.reference))
+                                  .arg(reference)
                                   .arg(chapter.sections.size())
                                   .arg(chapterFormulas(chapter).size()));
     ui_->chapterSummary->setText(fmt(chapter.summary));
