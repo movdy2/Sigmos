@@ -74,6 +74,11 @@ local allowed = {
     ["AC"] = "calculator key",
     ["Ans = 0"] = "calculator register",
     ["#"] = "table header index",
+    ["n₁"] = "mathematical notation",
+    ["n₂"] = "mathematical notation",
+    ["df"] = "statistical notation",
+    ["F"] = "statistical notation",
+    ["R²"] = "statistical notation",
     ["X"] = "axis label",
     ["x"] = "axis label",
     ["f(x)"] = "axis label",
@@ -138,21 +143,6 @@ for _, number in ipairs({ "36", "82.4167", "9.6522", "78", "95", "0.05", "100", 
     allowed[number] = "worked-example value"
 end
 
-local function decodeXml(text)
-    local map = {
-        ["&amp;"] = "&",
-        ["&lt;"] = "<",
-        ["&gt;"] = ">",
-        ["&quot;"] = '"',
-        ["&apos;"] = "'",
-    }
-    local value = text
-    for entity, character in pairs(map) do
-        value = value:gsub(entity:gsub("%p", "%%%0"), character)
-    end
-    return value
-end
-
 local function encodeUtf8(codepoint)
     if codepoint < 0x80 then
         return string.char(codepoint)
@@ -165,6 +155,27 @@ local function encodeUtf8(codepoint)
     return string.char(0xF0 + math.floor(codepoint / 0x40000),
                        0x80 + math.floor(codepoint / 0x1000) % 0x40,
                        0x80 + math.floor(codepoint / 0x40) % 0x40, 0x80 + codepoint % 0x40)
+end
+
+local function decodeXml(text)
+    local map = {
+        ["&amp;"] = "&",
+        ["&lt;"] = "<",
+        ["&gt;"] = ">",
+        ["&quot;"] = '"',
+        ["&apos;"] = "'",
+    }
+    local value = text
+    for entity, character in pairs(map) do
+        value = value:gsub(entity:gsub("%p", "%%%0"), character)
+    end
+    value = value:gsub("&#(%d+);", function(code)
+        return encodeUtf8(tonumber(code))
+    end)
+    value = value:gsub("&#x(%x+);", function(code)
+        return encodeUtf8(tonumber(code, 16))
+    end)
+    return value
 end
 
 -- C++ literals write `\u00b7` and `\n`; the corpus is decoded so a plain substring search works.
