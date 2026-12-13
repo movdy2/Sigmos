@@ -5,6 +5,7 @@
 #include "Format.h"
 #include "Inference.h"
 #include "Report.h"
+#include "Sampling.h"
 #include "Stats.h"
 #include "version.h"
 
@@ -59,6 +60,11 @@ void printUsage() {
         << "                                   (--sd or --prop <guess>, --margin <moe>)\n"
         << "  --one-sided lower|upper          one bound instead of two, for intervals and sizing\n"
         << "  --confidence <pct>               confidence level in percent (default: 95)\n"
+        << "\nSampling tables (chapter 8):\n"
+        << "  --tables                         t beside z, chi-square and F critical values\n"
+        << "  --alpha <value>                  level for the table (default: 0.05)\n"
+        << "  --df2 <value>                    F denominator df (default: 6)\n"
+        << "  --rows <count>                   table rows, df = 1..rows (default: 15)\n"
         << "  --help                 show this help\n";
 }
 
@@ -136,6 +142,9 @@ int runInferenceCli(int argc, char** argv) {
     bool regression = false;
     bool welch = false;
     bool estimation = false;
+    bool tables = false;
+    double tableDf2 = 6.0;
+    double tableRows = 15.0;
     bool proportion = false;
     bool meanInterval = false;
     std::string sizeMode;
@@ -174,6 +183,12 @@ int runInferenceCli(int argc, char** argv) {
             regression = true;
             listA = value();
             listB = value();
+        } else if (arg == "--tables") {
+            tables = true;
+        } else if (arg == "--rows") {
+            parseDouble(value(), tableRows);
+        } else if (arg == "--df2") {
+            parseDouble(value(), tableDf2);
         } else if (arg == "--proportion") {
             estimation = true;
             proportion = true;
@@ -228,11 +243,24 @@ int runInferenceCli(int argc, char** argv) {
         }
     }
 
-    if (!twoSample && !paired && !gof && !regression && !estimation) {
+    if (!twoSample && !paired && !gof && !regression && !estimation && !tables) {
         return -1;
     }
 
     std::cout << "Sigmos CLI " << sigmos::kVersion << '\n';
+
+    if (tables) {
+        const sigmos::SamplingTable table =
+            sigmos::samplingTable(alpha, tableDf2, static_cast<int>(std::lround(tableRows)));
+        if (!table.ok) {
+            for (const auto& issue : table.issues) {
+                std::cout << "INPUT ERROR  " << issue << '\n';
+            }
+            return 1;
+        }
+        std::cout << sigmos::samplingTableMarkdown(table);
+        return 0;
+    }
 
     if (proportion) {
         const sigmos::EstimationResult result =
