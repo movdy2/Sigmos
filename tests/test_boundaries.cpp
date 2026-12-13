@@ -25,12 +25,12 @@ int failures = 0;
         }                                                                                          \
     } while (0)
 
-bool finite(double value) {
+bool isFinite(double value) {
     return std::isfinite(value);
 }
 
 bool probability(double value) {
-    return finite(value) && value >= -1e-12 && value <= 1.0 + 1e-12;
+    return isFinite(value) && value >= -1e-12 && value <= 1.0 + 1e-12;
 }
 
 sigmos::DistributionSpec spec(sigmos::DistributionKind kind) {
@@ -51,21 +51,21 @@ void checkSweep(const char* label, const sigmos::DistributionSpec& s, double aro
         }
         const double density = sigmos::probabilityAt(s, x);
         const double cumulative = sigmos::cumulativeAt(s, x);
-        if (!finite(density) || !probability(cumulative)) {
+        if (!isFinite(density) || !probability(cumulative)) {
             ++failures;
             std::cerr << "FAIL " << label << " at x=" << x << ": density=" << density
                       << " cdf=" << cumulative << "\n";
         }
     }
     const sigmos::DistributionStats stats = sigmos::distributionStats(s);
-    if (!finite(stats.mean) || !finite(stats.variance)) {
+    if (!isFinite(stats.mean) || !isFinite(stats.variance)) {
         ++failures;
         std::cerr << "FAIL " << label << ": mean=" << stats.mean << " variance=" << stats.variance
                   << "\n";
     }
     const std::vector<sigmos::PlotPoint> curve = sigmos::densityCurve(s);
     for (const sigmos::PlotPoint& point : curve) {
-        if (!finite(point.y)) {
+        if (!isFinite(point.y)) {
             ++failures;
             std::cerr << "FAIL " << label << ": non-finite point on the density curve\n";
             break;
@@ -156,15 +156,15 @@ int main() {
         // A request the engine cannot answer may be refused or answered with nothing, but it may
         // never come back claiming success with a number that is not one.
         const sigmos::CltResult none = sigmos::simulateSampling(spec(DistributionKind::Normal), 30, 0);
-        CHECK(!none.ok || (finite(none.sdOfMeans) && finite(none.meanOfMeans)));
+        CHECK(!none.ok || (isFinite(none.sdOfMeans) && isFinite(none.meanOfMeans)));
 
         const sigmos::CltResult single = sigmos::simulateSampling(spec(DistributionKind::Normal), 1, 50);
         CHECK(single.ok);
-        CHECK(finite(single.sdOfMeans));
-        CHECK(finite(single.expectedStandardError));
+        CHECK(isFinite(single.sdOfMeans));
+        CHECK(isFinite(single.expectedStandardError));
 
         const sigmos::CltResult tiny = sigmos::simulateSampling(spec(DistributionKind::Normal), 0, 50);
-        CHECK(!tiny.ok || finite(tiny.sdOfMeans));
+        CHECK(!tiny.ok || isFinite(tiny.sdOfMeans));
 
         // The same seed has to give the same answer, or the tests and the UI disagree.
         const sigmos::CltResult a = sigmos::simulateSampling(spec(DistributionKind::Normal), 10, 20, 7u);
@@ -177,7 +177,7 @@ int main() {
         sigmos::DistributionSpec normal = spec(DistributionKind::Normal);
         const double low = sigmos::distributionQuantile(normal, 1e-9);
         const double high = sigmos::distributionQuantile(normal, 1.0 - 1e-9);
-        CHECK(finite(low) && finite(high));
+        CHECK(isFinite(low) && isFinite(high));
         CHECK(low < high);
     }
 
