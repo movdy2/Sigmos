@@ -150,6 +150,32 @@ void StudyHubPage::refresh() {
     }
 }
 
+void StudyHubPage::openSelectedActivity() {
+    QListWidgetItem* item = ui_->activityList->currentItem();
+    if (session_ == nullptr || item == nullptr) {
+        return;
+    }
+    const int id = item->data(Qt::UserRole).toInt();
+    for (const RunRecord& run : session_->runs()) {
+        if (run.id == id) {
+            emit navigateRequested(pageForArea(run.area));
+            emit noticeRequested(QStringLiteral("opened %1 from the activity log").arg(fmt(run.area)));
+            return;
+        }
+    }
+}
+
+void StudyHubPage::clearActivity() {
+    if (session_ == nullptr || session_->runCount() == 0) {
+        emit noticeRequested(QStringLiteral("the activity log is already empty"));
+        return;
+    }
+    session_->clearRuns();
+    refresh();
+    emit sessionChanged();
+    emit statusChanged(QStringLiteral("activity log cleared"), QStringLiteral("ready"));
+}
+
 // ------------------------------------------------------------------ chapters -------
 
 void StudyHubPage::populateChapters() {
