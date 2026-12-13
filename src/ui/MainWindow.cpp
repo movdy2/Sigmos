@@ -92,6 +92,17 @@ bool MainWindow::smokeVisitPages() {
         return false;
     }
 
+    // The sidebar glyphs are SVG, which Qt reads through the qsvg image plugin. A package that ships
+    // without that plugin loads no icon and shows blank buttons - no error, no crash, just a sidebar
+    // that looks unfinished. Ask each icon for a pixmap instead of trusting the resource path.
+    for (QAbstractButton* button : navGroup_->buttons()) {
+        if (button->icon().isNull() || button->icon().pixmap(16, 16).isNull()) {
+            std::cerr << "sigmos smoke: no icon for " << button->text().toStdString()
+                      << " (is the qsvg image plugin installed?)\n";
+            return false;
+        }
+    }
+
     // A lone '&' in a button label is a keyboard mnemonic, not text: it disappears and underlines
     // the letter after it, which is how "Notes & calculator" once rendered as "Notes calculator".
     for (QAbstractButton* button : navGroup_->buttons()) {
