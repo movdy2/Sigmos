@@ -1,5 +1,5 @@
 #pragma once
-// Probability Lab page: normal / binomial / Poisson densities, tails and the CLT simulation.
+// Probability Lab page: all nine distribution families, tails and the CLT simulation.
 // Everything numeric comes from sigmos::Distributions; the page only binds the Designer form.
 #include "Distributions.h"
 #include "Session.h"

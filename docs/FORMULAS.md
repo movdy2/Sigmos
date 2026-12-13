@@ -130,14 +130,21 @@ Right-tailed version: `p = 0.0047`, critical `+1.6896`, same CI. The Z-test vari
 | Normal `N(μ, σ²)` | `f(x) = 1/(σ√(2π)) · exp(−(x−μ)²/(2σ²))` | `μ` | `σ²` |
 | Binomial `B(n, p)` | `P(X = k) = C(n,k) pᵏ (1−p)ⁿ⁻ᵏ` | `np` | `np(1−p)` |
 | Poisson `P(λ)` | `P(X = k) = e^(−λ) λᵏ / k!` | `λ` | `λ` |
+| Exponential `Exp(λ)` | `f(x) = λ e^(−λx)`, `x ≥ 0` | `1/λ` | `1/λ²` |
+| Uniform `U(a, b)` | `f(x) = 1/(b − a)`, `a ≤ x ≤ b` | `(a + b)/2` | `(b − a)²/12` |
+| Gamma `Γ(α, β)` | `f(x) = βᵅ xᵅ⁻¹ e^(−βx) / Γ(α)`, `x > 0` | `α/β` | `α/β²` |
+| Student t `t(ν)` | `f(t) = Γ((ν+1)/2) / (√(νπ) Γ(ν/2)) · (1 + t²/ν)^(−(ν+1)/2)` | `0`, `ν > 1` | `ν/(ν − 2)`, `ν > 2` |
+| Chi-square `χ²(ν)` | `f(x) = x^(ν/2 − 1) e^(−x/2) / (2^(ν/2) Γ(ν/2))`, `x > 0` | `ν` | `2ν` |
+| F `F(ν₁, ν₂)` | `f(x) = Γ((ν₁+ν₂)/2)/ (Γ(ν₁/2)Γ(ν₂/2)) · (ν₁/ν₂)^(ν₁/2) x^(ν₁/2 − 1) (1 + ν₁x/ν₂)^(−(ν₁+ν₂)/2)` | `ν₂/(ν₂ − 2)`, `ν₂ > 2` | `2ν₂²(ν₁ + ν₂ − 2) / (ν₁(ν₂ − 2)²(ν₂ − 4))`, `ν₂ > 4` |
 
 Accumulated probabilities: `P(X ≤ x)` from the CDF; `P(X > x) = 1 − P(X ≤ x)`;
 `P(X < k) = P(X ≤ k) − P(X = k)` for the discrete kinds (for a continuous kind `<` and `≤` agree).
 
 **Central Limit Theorem panel.** Draw `m` samples of size `n` from the chosen distribution; the
 sample means have `E[x̄] = μ` and `SD[x̄] = σ/√n`. Sigmos uses a deterministic xorshift64* RNG with
-Box–Muller normals, Bernoulli sums for the binomial and Knuth's method for the Poisson, so the
-panel and `tests/test_distributions.cpp` see the same draws for the same seed.
+Box–Muller normals, Bernoulli sums for the binomial, Knuth's method for the Poisson and inverse
+transform (bisection on the CDF) for the continuous kinds, so the panel and
+`tests/test_distributions.cpp` see the same draws for the same seed.
 
 **LaTeX writer.** `Latex::fromPlainMath` maps `σ`, `μ`, `α`, `√`, `≤`, `±`, `·`, `²`, subscripts and
 combining macrons (`x̄` → `\bar{x}`) to LaTeX; `Latex::toPlainText` maps the report back to readable

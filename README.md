@@ -25,11 +25,13 @@ docs/         architecture, formulas, remaining work, report/session formats
   with objectives, one-statement sections and formulas, a searchable chapter list, and a formula
   solver that substitutes known values and evaluates the expression.
 
-**Probability Lab** — Normal, Binomial and Poisson distributions:
+**Probability Lab** — nine families: Normal, Binomial, Poisson, Exponential, Uniform, Gamma,
+Student t, Chi-square and F:
 
 * density / mass at a query point, `P(X ≤ x)`, `P(X < x)`, `P(X > x)`;
-* closed-form mean, variance and standard deviation;
-* shaded curve (normal) or PMF stems (binomial / Poisson) drawn by a custom `QPainter` widget;
+* closed-form mean, variance and standard deviation (undefined ones say so);
+* shaded pdf curve or PMF stems drawn by a custom `QPainter` widget, chosen by
+  `sigmos::isDiscrete`;
 * CLT simulation: draws `trials` samples of size `n` with a deterministic xorshift RNG and reports
   the mean / standard deviation of the sample means against `σ/√n`.
 
@@ -136,7 +138,10 @@ time); otherwise the C++ tests remain the source of truth.
 | `α` | strictly between 0 and 1 |
 | normal `σ` | finite and > 0 |
 | binomial `n`, `p` | `n` whole ≥ 1, `0 < p < 1` |
-| Poisson `λ` | > 0 |
+| Poisson `λ`, exponential `λ` | > 0 |
+| uniform `a`, `b` | finite, `a < b` |
+| gamma `α`, `β` | > 0 |
+| t / χ² `df`, F `df1`, `df2` | > 0 (an integer is typical, not required) |
 | discrete query `k` | whole, ≥ 0, ≤ `n` for binomial |
 
 Violations highlight the field, fill the error banner and set the toolbar badge to **INPUT ERROR**.
@@ -162,7 +167,7 @@ or defaults to the most populated numeric column.
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
 * **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
 * **test_curve** — chart geometry shared by the widget and the CLI.
-* **test_distributions** — normal/binomial/Poisson PDF-PMF-CDF tables, validation, CLT sampler.
+* **test_distributions** — all nine PDF-PMF-CDF-quantile tables, validation, CLT sampler.
 * **test_calculator** — precedence, implicit multiplication, functions, errors, `Ans`/history.
 * **test_latex** — plain maths → LaTeX, validation, plain-text mirror, number formatting.
 * **test_session** — run bookkeeping, `.sigmos` round-trip, rejected files, report text.

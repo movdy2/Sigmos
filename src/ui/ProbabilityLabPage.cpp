@@ -30,6 +30,18 @@ QString number(double value, int decimals = 4) {
     return QString::fromStdString(Format::fixed(value, decimals));
 }
 
+DistributionKind kindForIndex(int index) {
+    static const DistributionKind order[] = {
+        DistributionKind::Normal,    DistributionKind::Binomial, DistributionKind::Poisson,
+        DistributionKind::Exponential, DistributionKind::Uniform, DistributionKind::Gamma,
+        DistributionKind::StudentT,  DistributionKind::ChiSquare, DistributionKind::F};
+    constexpr int count = static_cast<int>(sizeof(order) / sizeof(order[0]));
+    if (index < 0 || index >= count) {
+        return DistributionKind::Normal;
+    }
+    return order[index];
+}
+
 bool readField(QLineEdit* edit, double& value) {
     bool ok = false;
     value = edit->text().trimmed().toDouble(&ok);
@@ -46,6 +58,12 @@ ProbabilityLabPage::ProbabilityLabPage(QWidget* parent)
     ui_->distCombo->addItem(QStringLiteral("Normal  \u00b7  N(\u03bc, \u03c3)"));
     ui_->distCombo->addItem(QStringLiteral("Binomial  \u00b7  B(n, p)"));
     ui_->distCombo->addItem(QStringLiteral("Poisson  \u00b7  P(\u03bb)"));
+    ui_->distCombo->addItem(QStringLiteral("Exponential  \u00b7  Exp(\u03bb)"));
+    ui_->distCombo->addItem(QStringLiteral("Uniform  \u00b7  U(a, b)"));
+    ui_->distCombo->addItem(QStringLiteral("Gamma  \u00b7  \u0393(\u03b1, \u03b2)"));
+    ui_->distCombo->addItem(QStringLiteral("Student t  \u00b7  t(df)"));
+    ui_->distCombo->addItem(QStringLiteral("Chi-square  \u00b7  \u03c7\u00b2(df)"));
+    ui_->distCombo->addItem(QStringLiteral("F  \u00b7  F(df1, df2)"));
 
     connectSignals();
     switchDistribution(0);
@@ -68,21 +86,62 @@ void ProbabilityLabPage::connectSignals() {
     connect(ui_->btnSimulate, &QPushButton::clicked, this, &ProbabilityLabPage::simulateClt);
     connect(ui_->btnExportMd, &QPushButton::clicked, this, &ProbabilityLabPage::exportMarkdown);
     for (QLineEdit* edit : {ui_->muEdit, ui_->sigmaEdit, ui_->trialsEdit, ui_->pEdit, ui_->rateEdit,
-                            ui_->queryEdit}) {
+                            ui_->queryEdit, ui_->expRateEdit, ui_->uniformLowerEdit,
+                            ui_->uniformUpperEdit, ui_->gammaShapeEdit, ui_->gammaRateEdit,
+                            ui_->tDfEdit, ui_->chiDfEdit, ui_->fDf1Edit, ui_->fDf2Edit}) {
         connect(edit, &QLineEdit::returnPressed, this, &ProbabilityLabPage::calculate);
     }
 }
 
 void ProbabilityLabPage::switchDistribution(int index) {
     ui_->paramStack->setCurrentIndex(index);
-    ui_->queryCaption->setText(index == 0 ? QStringLiteral("x  query") : QStringLiteral("k  query"));
-    ui_->chart->setCaptions(index == 0 ? QStringLiteral("X  \u00b7  outcome")
-                                       : QStringLiteral("k  \u00b7  successes"),
-                            index == 0 ? QStringLiteral("DENSITY") : QStringLiteral("PROBABILITY"),
-                            index == 0 ? QStringLiteral("PDF") : QStringLiteral("PMF"));
-    ui_->legendDensity->setText(index == 0 ? QStringLiteral("\u25cf pdf f(x)")
-                                           : QStringLiteral("\u25a0 pmf P(X = k)"));
+    const DistributionKind kind = kindForIndex(index);
+    const bool discrete = isDiscrete(kind);
+
+    ui_->queryCaption->setText(discrete ? QStringLiteral("QUERY POINT k")
+                                        : QStringLiteral("QUERY POINT x"));
+    ui_->chart->setCaptions(discrete ? QStringLiteral("k  \u00b7  successes")
+                                     : QStringLiteral("X  \u00b7  outcome"),
+                            discrete ? QStringLiteral("PROBABILITY") : QStringLiteral("DENSITY"),
+                            discrete ? QStringLiteral("PMF") : QStringLiteral("PDF"));
+    ui_->legendDensity->setText(discrete ? QStringLiteral("\u25a0 pmf P(X = k)")
+                                         : QStringLiteral("\u25cf pdf f(x)"));
+    ui_->plotChip->setText(fmt(distributionName(kind)).toUpper());
+
+    // A fresh kind gets a query point inside its own support, so COMPUTE always answers.
+    switch (index) {
+    case 1:
+        ui_->queryEdit->setText(QStringLiteral("5"));
+        break;
+    case 2:
+        ui_->queryEdit->setText(QStringLiteral("3"));
+        break;
+    case 3:
+        ui_->queryEdit->setText(QStringLiteral("1"));
+        break;
+    case 4:
+        ui_->queryEdit->setText(QStringLiteral("2"));
+        break;
+    case 5:
+        ui_->queryEdit->setText(QStringLiteral("1"));
+        break;
+    case 6:
+        ui_->queryEdit->setText(QStringLiteral("0"));
+        break;
+    case 7:
+        ui_->queryEdit->setText(QStringLiteral("6"));
+        break;
+    case 8:
+        ui_->queryEdit->setText(QStringLiteral("1"));
+        break;
+    case 0:
+    default:
+        ui_->queryEdit->setText(QStringLiteral("115"));
+        break;
+    }
+
     setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
+    calculate();
 }
 
 void ProbabilityLabPage::resetInputs() {
@@ -91,6 +150,15 @@ void ProbabilityLabPage::resetInputs() {
     ui_->trialsEdit->setText(QStringLiteral("10"));
     ui_->pEdit->setText(QStringLiteral("0.5"));
     ui_->rateEdit->setText(QStringLiteral("3"));
+    ui_->expRateEdit->setText(QStringLiteral("2"));
+    ui_->uniformLowerEdit->setText(QStringLiteral("0"));
+    ui_->uniformUpperEdit->setText(QStringLiteral("4"));
+    ui_->gammaShapeEdit->setText(QStringLiteral("2"));
+    ui_->gammaRateEdit->setText(QStringLiteral("3"));
+    ui_->tDfEdit->setText(QStringLiteral("7"));
+    ui_->chiDfEdit->setText(QStringLiteral("6"));
+    ui_->fDf1Edit->setText(QStringLiteral("5"));
+    ui_->fDf2Edit->setText(QStringLiteral("10"));
     ui_->queryEdit->setText(QStringLiteral("115"));
     ui_->cltNEdit->setText(QStringLiteral("30"));
     ui_->cltTrialsEdit->setText(QStringLiteral("400"));
@@ -102,48 +170,66 @@ void ProbabilityLabPage::resetInputs() {
 bool ProbabilityLabPage::collectSpec(DistributionSpec& spec, double& query) {
     QStringList problems;
 
-    const int index = ui_->distCombo->currentIndex();
-    if (index == 1) {
+    // Reads a field, marks it and records one message when it is not a number.
+    const auto readOr = [&](QLineEdit* edit, const QString& message, double& out) {
+        const bool ok = readField(edit, out);
+        markField(edit, !ok);
+        if (!ok) {
+            problems << message;
+        }
+    };
+
+    switch (ui_->distCombo->currentIndex()) {
+    case 1: {
         spec.kind = DistributionKind::Binomial;
         double trials = 0.0;
         double probability = 0.0;
-        const bool trialsOk = readField(ui_->trialsEdit, trials);
-        const bool pOk = readField(ui_->pEdit, probability);
-        markField(ui_->trialsEdit, !trialsOk);
-        markField(ui_->pEdit, !pOk);
-        if (!trialsOk) {
-            problems << QStringLiteral("n must be a whole number.");
-        }
-        if (!pOk) {
-            problems << QStringLiteral("p must be a number between 0 and 1.");
-        }
+        readOr(ui_->trialsEdit, QStringLiteral("n must be a whole number."), trials);
+        readOr(ui_->pEdit, QStringLiteral("p must be a number between 0 and 1."), probability);
         spec.trials = static_cast<int>(std::lround(trials));
         spec.probability = probability;
-    } else if (index == 2) {
+        break;
+    }
+    case 2:
         spec.kind = DistributionKind::Poisson;
-        double rate = 0.0;
-        const bool rateOk = readField(ui_->rateEdit, rate);
-        markField(ui_->rateEdit, !rateOk);
-        if (!rateOk) {
-            problems << QStringLiteral("\u03bb must be a positive number.");
-        }
-        spec.rate = rate;
-    } else {
+        readOr(ui_->rateEdit, QStringLiteral("\u03bb must be a positive number."), spec.rate);
+        break;
+    case 3:
+        spec.kind = DistributionKind::Exponential;
+        readOr(ui_->expRateEdit, QStringLiteral("\u03bb must be a positive number."), spec.rate);
+        break;
+    case 4:
+        spec.kind = DistributionKind::Uniform;
+        readOr(ui_->uniformLowerEdit, QStringLiteral("the lower bound a must be a number."),
+               spec.lower);
+        readOr(ui_->uniformUpperEdit, QStringLiteral("the upper bound b must be a number."),
+               spec.upper);
+        break;
+    case 5:
+        spec.kind = DistributionKind::Gamma;
+        readOr(ui_->gammaShapeEdit, QStringLiteral("the shape \u03b1 must be positive."),
+               spec.shape);
+        readOr(ui_->gammaRateEdit, QStringLiteral("the rate \u03b2 must be positive."), spec.rate);
+        break;
+    case 6:
+        spec.kind = DistributionKind::StudentT;
+        readOr(ui_->tDfEdit, QStringLiteral("df must be a positive number."), spec.degrees);
+        break;
+    case 7:
+        spec.kind = DistributionKind::ChiSquare;
+        readOr(ui_->chiDfEdit, QStringLiteral("df must be a positive number."), spec.degrees);
+        break;
+    case 8:
+        spec.kind = DistributionKind::F;
+        readOr(ui_->fDf1Edit, QStringLiteral("df1 must be a positive number."), spec.degrees);
+        readOr(ui_->fDf2Edit, QStringLiteral("df2 must be a positive number."), spec.degrees2);
+        break;
+    case 0:
+    default:
         spec.kind = DistributionKind::Normal;
-        double mean = 0.0;
-        double spread = 0.0;
-        const bool meanOk = readField(ui_->muEdit, mean);
-        const bool spreadOk = readField(ui_->sigmaEdit, spread);
-        markField(ui_->muEdit, !meanOk);
-        markField(ui_->sigmaEdit, !spreadOk);
-        if (!meanOk) {
-            problems << QStringLiteral("\u03bc must be a number.");
-        }
-        if (!spreadOk) {
-            problems << QStringLiteral("\u03c3 must be a positive number.");
-        }
-        spec.mean = mean;
-        spec.spread = spread;
+        readOr(ui_->muEdit, QStringLiteral("\u03bc must be a number."), spec.mean);
+        readOr(ui_->sigmaEdit, QStringLiteral("\u03c3 must be a positive number."), spec.spread);
+        break;
     }
 
     bool queryOk = false;
@@ -194,7 +280,7 @@ void ProbabilityLabPage::publishInvalid(const std::vector<std::string>& issues) 
 }
 
 void ProbabilityLabPage::updateChart(const ProbabilityResult& result) {
-    const bool discrete = result.spec.kind != DistributionKind::Normal;
+    const bool discrete = isDiscrete(result.spec.kind);
     if (discrete) {
         ui_->chart->setStems(massStems(result.spec), static_cast<int>(std::lround(result.x)));
         return;
@@ -218,8 +304,10 @@ void ProbabilityLabPage::publish(const ProbabilityResult& result) {
     ui_->errorLabel->clear();
     ui_->errorLabel->setVisible(false);
 
-    const bool discrete = result.spec.kind != DistributionKind::Normal;
+    const bool discrete = isDiscrete(result.spec.kind);
     ui_->densityCaption->setText(discrete ? QStringLiteral("P(X = k)") : QStringLiteral("f(x)"));
+    ui_->legendDensity->setText(discrete ? QStringLiteral("\u25a0 pmf P(X = k)")
+                                         : QStringLiteral("\u25cf pdf f(x)"));
     ui_->probValue->setText(number(result.density, discrete ? 4 : 5));
     ui_->probCaption->setText(
         discrete ? QStringLiteral("P(X = %1) for %2")
