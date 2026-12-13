@@ -38,8 +38,10 @@ Student t, Chi-square and F:
 **Hypothesis testing & CSV analysis** — one-sample Z-test (known `σ`) or t-test (sample `s`) from
 a CSV or from a manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one/two-tailed):
 `SE`, statistic, `p`-value, critical value, CI, margin of error, difference, Cohen's `d`, decision.
-The Analysis page adds two-sample t (pooled and Welch), chi-square (fit, independence, ANOVA) and a
-least-squares fit with its residuals table.
+The Analysis page adds two-sample t (pooled and Welch), chi-square (fit, independence, ANOVA), a
+least-squares fit with its residuals table, and the chapter 9 estimation extras: a mean interval
+(z or t, two-sided or one-sided), a large-sample proportion interval, and the sample size for a
+target margin.
 
 **Notes, LaTeX writer and calculator** — notes with `$…$` maths, the LaTeX writer
 (`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\sigma / \sqrt{n}`), a `QPainter`-based
@@ -164,7 +166,7 @@ or defaults to the most populated numeric column.
 
 ## Tests
 
-`ctest` runs fourteen dependency-free binaries:
+`ctest` runs fifteen dependency-free binaries:
 
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
 * **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
@@ -182,6 +184,7 @@ or defaults to the most populated numeric column.
   refreshes edited content, the session save/load cycle keeps every row, and the failure paths.
 * **test_localization** — the Arabic table: unique keys, Arabic text in every entry, reversible in
   both directions, and the language tags.
+* **test_estimation** — one-sided and two-sided intervals, a proportion interval, sample sizes.
 * **test_inference** — two-sample pooled and Welch, paired, chi-square goodness-of-fit and
   independence, the chi-square and F CDF/quantile tables, one-way ANOVA and the regression line,
   all against reference values computed independently.

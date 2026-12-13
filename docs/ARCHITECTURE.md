@@ -33,6 +33,7 @@ Rules enforced by `tests/test_layering.cpp` and `tools/check_layering.lua`:
 |---|---|
 | `core/Stats.*` | one-sample Z/t-test: SE, statistic, p-value, critical value, CI, Cohen's d, verdicts |
 | `core/Distributions.*` | nine families (normal, binomial, Poisson, exponential, uniform, gamma, t, χ², F): densities, CDFs, quantiles, stats, plot geometry, CLT sampler |
+| `core/Estimation.*` | chapter 9 extras: mean and proportion intervals, one-sided bounds, sample sizes |
 | `core/CsvData.*` | delimited-text parser, column selection, sample summary (`n`, `x̄`, `s`, …) |
 | `core/CurvePlot.*` | chart geometry (axis range, ticks, shaded regions) shared by widget and CLI |
 | `core/Calculator.*` | recursive-descent calculator with `Ans`, history, implicit multiplication |

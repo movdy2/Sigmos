@@ -66,12 +66,17 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       (`testContinuousKinds`, `testContinuousValidation`).
 - [ ] **Sampling distributions** (ch. 8): chi-square and F tables, and t against normal at small
       `n`, so the CLT card has a companion for the cases where the CLT does not apply.
-- [ ] **Estimation extras** (ch. 9): one-sided intervals, a proportion interval and the sample size
-      for a proportion — the sheet only sizes a mean.
+- [x] **Estimation extras** (ch. 9): one-sided intervals, a proportion interval and the sample size
+      for a proportion — the sheet only sized a mean. `src/core/Estimation` holds
+      `meanInterval` (z or t), `proportionInterval` with `IntervalSide`, `sampleSizeForMean`,
+      `sampleSizeForProportion` and the conservative p = 1/2 case; the CLI takes
+      `--proportion/--trials`, `--interval mean`, `--size mean|proportion`, `--one-sided` and
+      `--margin`; the Analysis page runs the same four from its Estimation mode.
+      `tests/test_estimation` checks SciPy reference values.
 
 ## P2 — product
 
-- [x] **Arabic interface and RTL.** `src/core/Localization` (255 strings, bidirectional) plus
+- [x] **Arabic interface and RTL.** `src/core/Localization` (277 strings, bidirectional) plus
       `src/ui/I18n`, switched from Help ▸ العربية, persisted in `QSettings`, mirrored layout with
       inputs and canvases left-to-right. `tools/check_translations.lua` keeps the table honest.
       Textbook content stays in the language of the book by design.
