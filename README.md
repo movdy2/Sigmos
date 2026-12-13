@@ -179,7 +179,8 @@ four fonts they use. `tools/qml_to_ui.lua` reads the project file, resolves each
 sizes into absolute geometry and writes one Qt Designer form per screen to `src/ui/design/`, with a
 SVG per `Shape` under `figma/assets/shapes/` and a resource bundle in `figma/design.qrc`. Those forms
 are compiled in (AUTOUIC + AUTORCC) and shown by **Help → Design preview…**; `ctest -R lua_design_forms`
-fails when a source changes and the generated files were not rebuilt. See `docs/DESIGN.md`.
+fails when a source changes and the generated files were not rebuilt, and `ctest -R gui_design_forms`
+builds all seven forms offscreen. See `docs/DESIGN.md`.
 
 ## Input rules
 
