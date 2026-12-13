@@ -1,5 +1,8 @@
 # Formulas and methodology — Sigmos (Math 105 lab 04)
 
+**The sheet itself is `docs/CHEAT_SHEET.md`** — all seven lectures on one page, in the form you
+would write on paper. This note explains where each of them lives in the code.
+
 This note collects the equations the workbench applies, the assumptions behind them, and the
 worked values for the shipped dataset. It is written to drop into the methodology and results
 slides.
