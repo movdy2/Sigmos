@@ -1,0 +1,56 @@
+name: diagnose
+
+on:
+  push:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  qt-configure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools libgl1-mesa-dev lua5.4
+
+      - name: Qt inventory
+        run: |
+          {
+            echo "== uic"
+            which uic || true
+            uic --version 2>&1 | head -2 || true
+            echo "== qt6 packages"
+            dpkg -l | grep -iE "qt6-base|qt6-tools" | awk '{print $2, $3}' | head -20
+            echo "== find Qt6"
+            find / -maxdepth 6 -name "Qt6Config.cmake" 2>/dev/null | head -5
+          } > /tmp/inventory.txt 2>&1
+
+      - name: Configure Qt workbench
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release > /tmp/cfg.txt 2>&1 || true
+          cmake --build build --parallel > /tmp/build.txt 2>&1 || true
+
+      - name: Report failure back to the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### Qt configure diagnosis"
+            echo '```'
+            tail -30 /tmp/inventory.txt || true
+            echo '---- cmake configure ----'
+            tail -20 /tmp/cfg.txt || true
+            echo '---- build errors ----'
+            grep -E "error:|FAILED:" /tmp/build.txt | head -60 || true
+            echo '---- build tail ----'
+            tail -40 /tmp/build.txt || true
+            echo '```'
+          } > /tmp/comment.md
+          gh pr comment 4 --body-file /tmp/comment.md || cat /tmp/comment.md
