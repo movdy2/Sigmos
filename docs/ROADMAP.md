@@ -53,8 +53,11 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 - [x] **Regression and correlation** (ch. 11): least-squares line, `r`, `r²`, slope standard
       error, slope test and interval, prediction — `src/core/Inference`, `--regression` on the CLI
       and the regression mode of the Analysis page.
-- [ ] **A residuals table** for the regression mode: the fitted values and the deviations, so the
-      assumptions can be checked on screen rather than in a spreadsheet.
+- [x] **A residuals table** for the regression mode: the fitted values and the deviations, so the
+      assumptions can be checked on screen rather than in a spreadsheet. `RegressionResult` carries
+      `ResidualRow{x, y, fitted, residual}` for every point; the Analysis page prints them in a
+      monospaced panel under the readout and in the Markdown export, and `test_inference` checks the
+      rows against SciPy plus the two properties (sum zero, `s` = root mean square).
 - [x] **Continuous distributions beyond the normal** (ch. 6): exponential, uniform, gamma,
       chi-square, t and F with pdf, cdf and quantile. `src/core/Distributions` carries nine kinds
       behind `isDiscrete`, `distributionQuantile` and per-kind `distributionStats`; the Probability

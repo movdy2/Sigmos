@@ -322,6 +322,8 @@ const std::vector<Translation>& table() {
      "درجات الحرية df1"},
     {"df2",
      "درجات الحرية df2"},
+    {"RESIDUALS  e = y − ŷ",
+     "البواقي  e = y − ŷ"},
     {"● pdf f(x)",
      "● دالة الكثافة f(x)"},
     {"■ pmf P(X = k)",

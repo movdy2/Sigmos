@@ -119,6 +119,15 @@ AnovaResult anovaOneWay(const std::vector<std::vector<double>>& groups, double a
 
 // ------------------------------------------------------------------ regression -------
 
+/// One line of the residuals table: the input pair, the fitted value on the least-squares line and
+/// the deviation `e = y - yhat`, in input order (`Walpole 9e` ch. 11).
+struct ResidualRow {
+    double x = 0.0;
+    double y = 0.0;
+    double fitted = 0.0;
+    double residual = 0.0;
+};
+
 struct RegressionResult {
     bool ok = false;
     std::vector<ValidationIssue> issues;
@@ -138,6 +147,7 @@ struct RegressionResult {
     double slopeCiLower = 0.0;
     double slopeCiUpper = 0.0;
     bool slopeSignificant = false;
+    std::vector<ResidualRow> residuals;  // n rows, input order
 };
 
 RegressionResult linearRegression(const std::vector<double>& xs, const std::vector<double>& ys,
