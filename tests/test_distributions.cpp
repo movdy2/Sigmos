@@ -197,6 +197,96 @@ void testCurve() {
     CHECK(sigmos::densityCurve(discrete).empty());
 }
 
+void testContinuousKinds() {
+    // Reference values from SciPy 1.17.
+    sigmos::DistributionSpec exponential;
+    exponential.kind = sigmos::DistributionKind::Exponential;
+    exponential.rate = 2.0;
+    CHECK(near(sigmos::probabilityAt(exponential, 1.0), 0.2706705664732254));
+    CHECK(near(sigmos::cumulativeAt(exponential, 1.0), 0.8646647167633873));
+    CHECK(near(sigmos::distributionQuantile(exponential, 0.95), 1.497866136776995, 1e-9));
+    const auto exponentialStats = sigmos::distributionStats(exponential);
+    CHECK(near(exponentialStats.mean, 0.5));
+    CHECK(near(exponentialStats.variance, 0.25));
+
+    sigmos::DistributionSpec uniform;
+    uniform.kind = sigmos::DistributionKind::Uniform;
+    uniform.lower = 1.0;
+    uniform.upper = 5.0;
+    CHECK(near(sigmos::probabilityAt(uniform, 2.0), 0.25));
+    CHECK(near(sigmos::cumulativeAt(uniform, 3.0), 0.5));
+    CHECK(near(sigmos::distributionQuantile(uniform, 0.25), 2.0));
+    CHECK(near(sigmos::cumulativeAt(uniform, 0.5), 0.0));
+    CHECK(near(sigmos::cumulativeAt(uniform, 9.0), 1.0));
+
+    sigmos::DistributionSpec gamma;
+    gamma.kind = sigmos::DistributionKind::Gamma;
+    gamma.shape = 2.0;
+    gamma.rate = 3.0;
+    CHECK(near(sigmos::probabilityAt(gamma, 1.0), 0.44808361531077556, 1e-9));
+    CHECK(near(sigmos::cumulativeAt(gamma, 1.0), 0.8008517265285442, 1e-9));
+    CHECK(near(sigmos::distributionQuantile(gamma, 0.5), 0.5594489966722204, 1e-9));
+
+    sigmos::DistributionSpec t;
+    t.kind = sigmos::DistributionKind::StudentT;
+    t.degrees = 7.0;
+    CHECK(near(sigmos::probabilityAt(t, 1.0), 0.22567492027545746, 1e-9));
+    CHECK(near(sigmos::cumulativeAt(t, 1.0), 0.8246916685898963, 1e-9));
+    CHECK(near(sigmos::distributionQuantile(t, 0.975), 2.364624251592784, 1e-9));
+    CHECK(near(sigmos::distributionStats(t).variance, 1.4, 1e-12));
+
+    sigmos::DistributionSpec chi;
+    chi.kind = sigmos::DistributionKind::ChiSquare;
+    chi.degrees = 6.0;
+    CHECK(near(sigmos::probabilityAt(chi, 3.0), 0.12551071508349182, 1e-9));
+    CHECK(near(sigmos::cumulativeAt(chi, 3.0), 0.19115316946194183, 1e-9));
+    CHECK(near(sigmos::distributionQuantile(chi, 0.95), 12.591587243743977, 1e-8));
+
+    sigmos::DistributionSpec f;
+    f.kind = sigmos::DistributionKind::F;
+    f.degrees = 5.0;
+    f.degrees2 = 10.0;
+    CHECK(near(sigmos::probabilityAt(f, 1.0), 0.4954797834866395, 1e-9));
+    CHECK(near(sigmos::cumulativeAt(f, 1.0), 0.5348805734621996, 1e-9));
+    CHECK(near(sigmos::distributionQuantile(f, 0.95), 3.3258345304130104, 1e-8));
+    CHECK(near(sigmos::distributionStats(f).mean, 1.25, 1e-12));
+
+    // The continuous kinds report P(X < x) = P(X <= x) and shade a real curve.
+    const auto result = sigmos::evaluateProbability(gamma, 1.0);
+    CHECK(result.ok);
+    CHECK(near(result.strictLower, result.lowerTail, 1e-12));
+    CHECK(!sigmos::densityCurve(gamma).empty());
+    CHECK(!sigmos::densityCurve(f).empty());
+    CHECK(sigmos::isDiscrete(sigmos::DistributionKind::Poisson));
+    CHECK(!sigmos::isDiscrete(sigmos::DistributionKind::Gamma));
+}
+
+void testContinuousValidation() {
+    sigmos::DistributionSpec uniform;
+    uniform.kind = sigmos::DistributionKind::Uniform;
+    uniform.lower = 5.0;
+    uniform.upper = 5.0;
+    CHECK(hasIssue(sigmos::validateDistribution(uniform), "upper bound"));
+
+    sigmos::DistributionSpec gamma;
+    gamma.kind = sigmos::DistributionKind::Gamma;
+    gamma.shape = 0.0;
+    CHECK(hasIssue(sigmos::validateDistribution(gamma), "shape"));
+
+    sigmos::DistributionSpec f;
+    f.kind = sigmos::DistributionKind::F;
+    f.degrees2 = 0.0;
+    CHECK(hasIssue(sigmos::validateDistribution(f), "denominator"));
+
+    sigmos::DistributionSpec token;
+    CHECK(sigmos::parseDistributionToken("gamma", token.kind));
+    CHECK(token.kind == sigmos::DistributionKind::Gamma);
+    CHECK(sigmos::parseDistributionToken("chi2", token.kind));
+    CHECK(token.kind == sigmos::DistributionKind::ChiSquare);
+    CHECK(!sigmos::parseDistributionToken("laplace", token.kind));
+    CHECK(std::string(sigmos::distributionName(sigmos::DistributionKind::StudentT)) == "Student t");
+}
+
 } // namespace
 
 int main() {
@@ -206,6 +296,8 @@ int main() {
     testValidation();
     testDescribeAndClt();
     testCurve();
+    testContinuousKinds();
+    testContinuousValidation();
 
     if (failures == 0) {
         std::cout << "test_distributions: all checks passed\n";
