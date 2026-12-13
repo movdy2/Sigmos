@@ -1,5 +1,9 @@
 #include "MainWindow.h"
 
+#include "DistributionChart.h"
+#include "LatexPreview.h"
+#include "ProbabilityChart.h"
+
 #include "ui_MainWindow.h"
 
 #include "AnalysisPage.h"
@@ -89,14 +93,19 @@ bool MainWindow::smokeVisitPages() {
         }
     }
 
-    // Painted canvases expose nothing on their own, so they must carry a description.
-    const QStringList canvases = {QStringLiteral("probabilityChart"), QStringLiteral("chartCanvas"),
-                                  QStringLiteral("latexPreview")};
-    for (const QString& name : canvases) {
-        const QWidget* canvas = findChild<QWidget*>(name);
+    // Painted canvases expose nothing on their own, so they must carry a description. They are
+    // found by type: the Designer names the instances `chart`, not the names the classes set.
+    const QList<QWidget*> canvases = {findChild<ProbabilityChart*>(),
+                                      findChild<DistributionChart*>(),
+                                      findChild<LatexPreview*>()};
+    const QStringList labels = {QStringLiteral("ProbabilityChart"),
+                                QStringLiteral("DistributionChart"),
+                                QStringLiteral("LatexPreview")};
+    for (int index = 0; index < canvases.size(); ++index) {
+        const QWidget* canvas = canvases.at(index);
         if (canvas == nullptr || canvas->accessibleName().isEmpty() ||
             canvas->accessibleDescription().isEmpty()) {
-            std::cerr << "sigmos smoke: " << name.toStdString()
+            std::cerr << "sigmos smoke: " << labels.at(index).toStdString()
                       << " has no accessible name or description\n";
             return false;
         }
