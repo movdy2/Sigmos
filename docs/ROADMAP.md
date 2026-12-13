@@ -213,6 +213,39 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       to `$GITHUB_STEP_SUMMARY` (it sits on the run page, so a pull request shows what its tests
       reached) and keeps `coverage.txt` / `coverage.xml` as artifacts.
 
+## P4 — the design, after the conversion
+
+- [ ] **The palette follows the style guide.** `docs/ARCHITECTURE.md` lists the theme tokens the
+      window paints with; the style guide the export drew them from is the authority. Where they
+      differ — the guide's accent is `#83a598`, the window's `#458588` — choose one and make
+      `assets/styles/sigmos.qss` say it everywhere. Done when the tokens in the documentation, the
+      stylesheet and `src/ui/Theme.cpp` agree, and the twelve page baselines have been re-rendered
+      once to match (the bootstrap step in `build.yml` does that when the folder is empty).
+- [x] **The design screens have pixel baselines.** `Sigmos --screenshots` writes `design_<root>.png`
+      for the seven forms and `--check-design-screenshots` compares them with
+      `tests/screenshots/design` at the pages' tolerance (12 per channel, ≤ 0.05 % moved); ctest
+      `gui_design_screenshots` runs it when the folder exists, and the Linux job bootstraps the
+      folder once. The comparison itself lives in `src/ui/UiSupport.h`, so pages and screens are
+      measured with the same eye.
+- [x] **`docs/ARCHITECTURE.md` describes the resources.** The file jumped from the pages to the course
+      content and never said where a picture, a font or the stylesheet comes from; it now has a
+      Resources section naming both bundles, their prefixes and why they ride on the executable.
+- [ ] **The icon lives with the assets.** `packaging/sigmos.svg` is the only asset outside `assets/`;
+      move it to `assets/icons/sigmos.svg` and update `assets/assets.qrc`, the `install(FILES …)` rule
+      in `src/ui/CMakeLists.txt` and the two `install -m` lines of `packaging/build-appimage.sh`.
+      Done when the install tree still has `share/icons/hicolor/scalable/apps/sigmos.svg` and
+      `packaging/check-deb.sh` still passes — the AppImage path is only exercised on a tag, so it is
+      checked by reading, not by CI.
+- [ ] **A chapter says where it came from.** The open P0 item needs the lecture notes; until they
+      arrive, `src/core/StudyContent.h` can carry an optional note reference per chapter (slide or
+      page), the study sheet can show it beside the textbook section, and `test_study_content` can
+      list the chapters that still have none — so dropping the notes in is data entry, not a redesign.
+- [ ] **Letter spacing in the converted forms.** The export set `letterSpacing` on 32 labels and a
+      stylesheet cannot express it: the fix is a dynamic property on the form (`stdset="0"`, which uic
+      turns into `setProperty`) read by `src/ui/design/DesignPreview.cpp` and applied with
+      `QFont::setLetterSpacing`. The values are in the export, which is deleted — they are recoverable
+      from `git show 21ba20e:figma/` before they are lost.
+
 ## Deliberately out of scope
 
 - Any HTML, JavaScript or web engine in the GUI — the charts, the LaTeX preview and the report are

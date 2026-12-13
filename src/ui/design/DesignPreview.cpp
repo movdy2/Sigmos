@@ -1,5 +1,7 @@
 #include "DesignPreview.h"
 
+#include "UiSupport.h"
+
 #include "ui_MainShell.h"
 #include "ui_OneSampleEdited.h"
 #include "ui_OneSampleInputError.h"
@@ -11,6 +13,7 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -117,6 +120,49 @@ bool DesignPreview::captureForms(const QString& directory) {
     if (ok) {
         std::cout << "sigmos screenshots: " << written << " design screens written to "
                   << directory.toStdString() << '\n';
+    }
+    return ok;
+}
+
+bool DesignPreview::compareForms(const QString& directory) {
+    loadDesignFonts();
+    bool ok = true;
+    int compared = 0;
+    for (const Screen& screen : kScreens) {
+        const QString name = QStringLiteral("design_%1.png").arg(QString::fromLatin1(screen.root));
+        const QImage baseline = QImage(QDir(directory).filePath(name)).convertToFormat(QImage::Format_RGB32);
+        if (baseline.isNull()) {
+            std::cerr << "sigmos design screenshots: no baseline for " << name.toStdString() << '\n';
+            ok = false;
+            continue;
+        }
+        QWidget* page = screen.build();
+        page->ensurePolished();
+        QCoreApplication::processEvents();
+        const QImage fresh = page->grab().toImage().convertToFormat(QImage::Format_RGB32);
+        delete page;
+        if (baseline.size() != fresh.size()) {
+            std::cerr << "sigmos design screenshots: " << name.toStdString() << " changed size ("
+                      << baseline.width() << 'x' << baseline.height() << " -> " << fresh.width()
+                      << 'x' << fresh.height() << ")\n";
+            ok = false;
+            continue;
+        }
+        const sigmos::ui::ScreenDifference difference =
+            sigmos::ui::compareScreen(fresh, baseline, sigmos::ui::kScreenshotChannelTolerance);
+        ++compared;
+        const double share = difference.share(fresh.width(), fresh.height());
+        if (share > sigmos::ui::kScreenshotMaxMovedPercent) {
+            std::cerr << "sigmos design screenshots: " << name.toStdString() << " moved ("
+                      << QString::number(share, 'f', 3).toStdString() << "% of the pixels, "
+                      << difference.moved << " px in x=" << difference.left << ".." << difference.right
+                      << ", y=" << difference.top << ".." << difference.bottom << ")\n";
+            ok = false;
+        }
+    }
+    if (ok) {
+        std::cout << "sigmos design screenshots: " << compared
+                  << " design screens match the baselines\n";
     }
     return ok;
 }

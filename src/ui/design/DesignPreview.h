@@ -28,6 +28,10 @@ public:
     /// converted screens beside the pages of the workbench.
     static bool captureForms(const QString& directory);
 
+    /// Compares every form with its PNG in `directory`, with the tolerance the pages use.
+    /// `--check-design-screenshots` runs this so a change to a form cannot move a pixel unnoticed.
+    static bool compareForms(const QString& directory);
+
 private:
     void showScreen(int index);
 

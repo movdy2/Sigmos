@@ -69,20 +69,15 @@ namespace {
 /// One fixed size for every screen: a grab of a resized window is what the baselines hold.
 constexpr int kScreenWidth = 1360;
 constexpr int kScreenHeight = 860;
-/// A channel may move by this much before the pixel counts as changed (anti-aliasing, hinting).
-constexpr int kChannelTolerance = 12;
-/// Screens are allowed to differ only by paint noise: a real move touches far more than this.
-constexpr double kMaxMovedPercent = 0.05;
+/// The tolerance lives with the comparison in UiSupport.h, so the design screens are measured with
+/// the same eye as the pages.
+constexpr int kChannelTolerance = sigmos::ui::kScreenshotChannelTolerance;
+constexpr double kMaxMovedPercent = sigmos::ui::kScreenshotMaxMovedPercent;
 
 QString screenFileName(int page, sigmos::Language language) {
     return QStringLiteral("%1_%2.png")
         .arg(page, 2, 10, QLatin1Char('0'))
         .arg(language == sigmos::Language::Arabic ? QStringLiteral("ar") : QStringLiteral("en"));
-}
-
-int channelDistance(QRgb left, QRgb right) {
-    return std::max({std::abs(qRed(left) - qRed(right)), std::abs(qGreen(left) - qGreen(right)),
-                     std::abs(qBlue(left) - qBlue(right))});
 }
 
 } // namespace
@@ -284,37 +279,16 @@ bool MainWindow::compareScreens(const QString& directory) {
                 ok = false;
                 continue;
             }
-            qint64 moved = 0;
-            // Where the pixels moved, not only how many: a caret, a scrollbar and a redrawn chart all
-            // look the same in a count and nothing alike in a rectangle.
-            int left_ = fresh.width();
-            int right_ = -1;
-            int top_ = fresh.height();
-            int bottom_ = -1;
-            for (int y = 0; y < fresh.height(); ++y) {
-                const auto* left = reinterpret_cast<const QRgb*>(fresh.constScanLine(y));
-                const auto* right = reinterpret_cast<const QRgb*>(baseline.constScanLine(y));
-                for (int x = 0; x < fresh.width(); ++x) {
-                    if (channelDistance(left[x], right[x]) > kChannelTolerance) {
-                        ++moved;
-                        if (moved <= 6) {
-                            std::cerr << "  moved at " << x << ',' << y << '\n';
-                        }
-                        left_ = std::min(left_, x);
-                        right_ = std::max(right_, x);
-                        top_ = std::min(top_, y);
-                        bottom_ = std::max(bottom_, y);
-                    }
-                }
-            }
+            const sigmos::ui::ScreenDifference difference =
+                sigmos::ui::compareScreen(fresh, baseline, kChannelTolerance);
             ++compared;
-            const double share =
-                100.0 * static_cast<double>(moved) / (static_cast<double>(fresh.width()) * fresh.height());
+            const double share = difference.share(fresh.width(), fresh.height());
             if (share > kMaxMovedPercent) {
                 std::cerr << "sigmos screenshots: " << name.toStdString() << " moved ("
                           << QString::number(share, 'f', 3).toStdString() << "% of the pixels, "
-                          << moved << " px in x=" << left_ << ".." << right_ << ", y=" << top_
-                          << ".." << bottom_ << ")\n";
+                          << difference.moved << " px in x=" << difference.left << ".."
+                          << difference.right << ", y=" << difference.top << ".." << difference.bottom
+                          << ")\n";
                 ok = false;
             }
         }
