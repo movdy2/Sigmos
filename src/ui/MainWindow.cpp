@@ -330,6 +330,9 @@ bool MainWindow::compareScreens(const QString& directory) {
             showPage(page);
             QCoreApplication::processEvents();
             const QString name = screenFileName(page, language);
+            const QImage fresh = grab().toImage().convertToFormat(QImage::Format_RGB32);
+            // After the grab, not before: grab() forces the layout pass that creates whatever the
+            // page builds on first show, and a shape measured earlier is a shape of a half-built page.
             const QString leaf = name.section(QLatin1Char('.'), 0, 0);
             if (expectedShapes.contains(leaf)) {
                 const QString actual = pageShape(ui_->pages->currentWidget());
@@ -341,7 +344,6 @@ bool MainWindow::compareScreens(const QString& directory) {
                     ok = false;
                 }
             }
-            const QImage fresh = grab().toImage().convertToFormat(QImage::Format_RGB32);
             const QImage baseline =
                 QImage(QDir(directory).filePath(name)).convertToFormat(QImage::Format_RGB32);
             if (baseline.isNull()) {

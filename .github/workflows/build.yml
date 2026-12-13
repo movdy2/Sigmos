@@ -364,7 +364,16 @@ jobs:
           set -euo pipefail
           export QT_QPA_PLATFORM=offscreen
           ./build/src/ui/Sigmos --screenshots /tmp/shots-65
-          ./build/src/ui/Sigmos --check-screenshots /tmp/shots-65
+          ./build/src/ui/Sigmos --check-screenshots /tmp/shots-65 2>&1 | tee self-compare.txt
+
+      - name: Report the self-comparison
+        if: failure()
+        run: |
+          [ -f self-compare.txt ] || exit 0
+          grep -nE "sigmos screenshots:" self-compare.txt | head -20 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -20 self-compare.txt
   windows:
     name: workbench (Windows, MSVC)
     # windows-latest has moved to an image where the Visual Studio generator is not found; the
