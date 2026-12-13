@@ -591,6 +591,7 @@ bool StudyHubPage::loadPayload(const std::string& payload) {
     if (!sigmos::decodePayload(payload, fields)) {
         return false;
     }
+    const ReplayGuard guard(replaying_);
     const std::string id = sigmos::payloadValue(fields, "formula");
     if (id.empty() || findFormula(formulas_, id) == nullptr) {
         return false;
@@ -614,9 +615,7 @@ bool StudyHubPage::loadPayload(const std::string& payload) {
         }
     }
 
-    replaying_ = true;
     solve();
-    replaying_ = false;
     return true;
 }
 

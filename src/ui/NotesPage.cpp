@@ -216,10 +216,9 @@ bool NotesPage::loadPayload(const std::string& payload) {
     if (expression.empty()) {
         return false;
     }
+    const ReplayGuard guard(replaying_);
     ui_->calcInput->setText(QString::fromStdString(expression));
-    replaying_ = true;
     evaluateCalculator();
-    replaying_ = false;
     return true;
 }
 

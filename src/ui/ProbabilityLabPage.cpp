@@ -142,6 +142,9 @@ bool ProbabilityLabPage::loadPayload(const std::string& payload) {
     if (!sigmos::decodePayload(payload, fields)) {
         return false;
     }
+    // Set before the first widget moves: switchDistribution() recalculates, and that would log.
+    const ReplayGuard guard(replaying_);
+
     // The page logs two kinds of run: a distribution query and a CLT simulation.
     if (sigmos::payloadValue(fields, "sim") == "clt") {
         const QString n = QString::fromStdString(sigmos::payloadValue(fields, "n"));
@@ -151,9 +154,7 @@ bool ProbabilityLabPage::loadPayload(const std::string& payload) {
         }
         ui_->cltNEdit->setText(n);
         ui_->cltTrialsEdit->setText(trials);
-        replaying_ = true;
         simulateClt();
-        replaying_ = false;
         return true;
     }
 
@@ -215,9 +216,7 @@ bool ProbabilityLabPage::loadPayload(const std::string& payload) {
     if (!query.isEmpty()) {
         ui_->queryEdit->setText(query);
     }
-    replaying_ = true;
     calculate();
-    replaying_ = false;
     return true;
 }
 
