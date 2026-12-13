@@ -296,6 +296,9 @@ bool MainWindow::compareScreens(const QString& directory) {
                 for (int x = 0; x < fresh.width(); ++x) {
                     if (channelDistance(left[x], right[x]) > kChannelTolerance) {
                         ++moved;
+                        if (moved <= 6) {
+                            std::cerr << "  moved at " << x << ',' << y << '\n';
+                        }
                         left_ = std::min(left_, x);
                         right_ = std::max(right_, x);
                         top_ = std::min(top_, y);
