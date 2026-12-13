@@ -81,8 +81,11 @@ by the compiler.
 
 ## Known differences
 
-- Stylesheet values are the QML colours and radii written as CSS; gradients and shadow effects have no
-  direct widget equivalent and are dropped, as is `clip` on frames that hold nothing outside them.
+- Stylesheet values are the QML colours and radii written as CSS; the export uses no gradients or
+  shadow effects, and `clip` is dropped because no child leaves its parent.
+- Font weights become the numbers Qt Designer takes (Medium 500, DemiBold 600, Bold 700) rather than
+  the words `normal` and `bold`, which would render DemiBold a step too heavy. The export's 32
+  `letterSpacing` values have no stylesheet equivalent and are dropped.
 - Text metrics differ from Qt Quick's until the design's fonts are loaded, which happens when the
   preview dialog opens.
 - The design's 1:1 layout is fixed: widgets keep their absolute geometry and do not reflow, which is

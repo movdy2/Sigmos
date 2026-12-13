@@ -70,6 +70,7 @@ QStringList DesignPreview::screenNames() {
 }
 
 int DesignPreview::checkAllForms() {
+    loadDesignFonts();
     int failures = 0;
     for (const Screen& screen : kScreens) {
         QWidget* page = screen.build();
