@@ -30,7 +30,18 @@ jobs:
         run: cmake --build build --parallel
 
       - name: Tests
-        run: ctest --test-dir build --output-on-failure
+        run: |
+          set -o pipefail
+          ctest --test-dir build --output-on-failure 2>&1 | tee ctest.log
+
+      - name: Report test failures
+        if: failure()
+        run: |
+          [ -f ctest.log ] || exit 0
+          grep -nE "Failed|Failure|\*\*\*|smoke:|screenshots:" ctest.log | head -25 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -40 ctest.log
 
       - name: Package
         run: cd build && cpack -G DEB
@@ -76,7 +87,22 @@ jobs:
         run: cmake --build build --parallel
 
       - name: Tests
-        run: ctest --test-dir build --output-on-failure
+        run: |
+          set -o pipefail
+          # The page baselines were rendered by the distribution Qt; this job builds with Qt 6.5 LTS,
+          # where a different rasteriser moves the edges of glyphs. Its API axis is the point here.
+          ctest --test-dir build --output-on-failure -E gui_screenshots 2>&1 | tee ctest.log
+
+      # A release that fails in the tests has to say which one: the job log cannot be downloaded from
+      # the review, annotations can.
+      - name: Report test failures
+        if: failure()
+        run: |
+          [ -f ctest.log ] || exit 0
+          grep -nE "Failed|Failure|\*\*\*|smoke:|screenshots:" ctest.log | head -25 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -40 ctest.log
 
       # linuxdeploy collects the Qt libraries and plugins the binary actually loads and writes one
       # executable file; the Qt plugin rides along to do the collecting.
