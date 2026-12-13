@@ -128,9 +128,15 @@ jobs:
       # commits them to the branch that asked for them. Afterwards the check gates every build and
       # this step never runs again.
       - name: Bootstrap the screenshot baselines
-        if: github.event_name == 'push' && hashFiles('tests/screenshots/baseline/*.png') == ''
+        if: github.event_name == 'push'
         run: |
           set -euo pipefail
+          # `hashFiles` in a step condition said the baselines were there when they were not, so the
+          # answer is taken from the disk the renderer will actually look at.
+          if compgen -G "tests/screenshots/baseline/*.png" > /dev/null; then
+            echo "the baselines are already committed"
+            exit 0
+          fi
           export QT_QPA_PLATFORM=offscreen
           export XDG_DATA_HOME=$PWD/probe-data XDG_CONFIG_HOME=$PWD/probe-config
           rm -rf tests/screenshots/baseline
