@@ -37,8 +37,10 @@ jobs:
           [ -f cmake-build.log ] || exit 0
           # Autogen and generator failures do not always spell "error:" — uic says "File ... is not
           # valid", and the step above only surfaces what this pattern matches.
-          grep -niE "error|undefined reference|not valid|autouic|automoc|autorcc|failure" cmake-build.log \
-            | head -30 | while IFS= read -r line; do
+          # Context matters: "AutoUic error" is the summary, and the tool's own message is the lines
+          # beneath it.
+          grep -niE -B 2 -A 10 "error|undefined reference|not valid|autouic|automoc|autorcc|failure" \
+            cmake-build.log | head -60 | while IFS= read -r line; do
             echo "::error::${line}"
           done || true
           tail -40 cmake-build.log
@@ -307,8 +309,10 @@ jobs:
           [ -f cmake-build.log ] || exit 0
           # Autogen and generator failures do not always spell "error:" — uic says "File ... is not
           # valid", and the step above only surfaces what this pattern matches.
-          grep -niE "error|undefined reference|not valid|autouic|automoc|autorcc|failure" cmake-build.log \
-            | head -30 | while IFS= read -r line; do
+          # Context matters: "AutoUic error" is the summary, and the tool's own message is the lines
+          # beneath it.
+          grep -niE -B 2 -A 10 "error|undefined reference|not valid|autouic|automoc|autorcc|failure" \
+            cmake-build.log | head -60 | while IFS= read -r line; do
             echo "::error::${line}"
           done || true
           tail -40 cmake-build.log
