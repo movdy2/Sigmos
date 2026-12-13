@@ -129,7 +129,8 @@ void testSessionRoundTrip() {
 
     sigmos::Session session;
     session.setTitle("lab_04 session");
-    session.addRun("Hypothesis test", "n = 36 · t-test · two-tailed", "p = 0.0095 · REJECT H0");
+    session.addRun("Hypothesis test", "n = 36 · t-test · two-tailed", "p = 0.0095 · REJECT H0", true,
+                   "kind=t;n=36;mean=82.4167");
     session.addRun("Formula solver", "One-sample t statistic · solve for t", "t = 2.7455", false);
     session.addEquation(sigmos::EquationNote{"Standard error", "SE = s/\\sqrt{n}"});
     session.setNotes("lab 4 notes");
@@ -142,6 +143,8 @@ void testSessionRoundTrip() {
     check(loaded.runCount() == 2, "both runs come back");
     check(loaded.runs()[0].area == "Hypothesis test", "run order is preserved");
     check(loaded.runs()[1].valid == false, "the invalid flag is preserved");
+    check(loaded.runs()[0].payload == "kind=t;n=36;mean=82.4167",
+          "the run payload survives the database");
     check(loaded.equations().size() == 1, "the equation comes back");
     checkText(loaded.equations()[0].latex, "SE = s/\\sqrt{n}", "the LaTeX survives");
     checkText(loaded.notes(), "lab 4 notes", "notes survive");

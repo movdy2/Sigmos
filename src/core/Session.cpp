@@ -81,14 +81,107 @@ int toInt(const std::string& text) {
 
 } // namespace
 
+namespace {
+
+/// Percent-encodes the three characters a payload uses as punctuation.
+std::string encodeValue(const std::string& value) {
+    std::string out;
+    out.reserve(value.size());
+    for (char character : value) {
+        switch (character) {
+        case '%':
+            out += "%25";
+            break;
+        case ';':
+            out += "%3B";
+            break;
+        case '=':
+            out += "%3D";
+            break;
+        default:
+            out.push_back(character);
+            break;
+        }
+    }
+    return out;
+}
+
+std::string decodeValue(const std::string& value) {
+    std::string out;
+    out.reserve(value.size());
+    for (std::size_t i = 0; i < value.size(); ++i) {
+        if (value[i] == '%' && i + 2 < value.size()) {
+            const std::string code = value.substr(i + 1, 2);
+            if (code == "25") {
+                out.push_back('%');
+                i += 2;
+                continue;
+            }
+            if (code == "3B") {
+                out.push_back(';');
+                i += 2;
+                continue;
+            }
+            if (code == "3D") {
+                out.push_back('=');
+                i += 2;
+                continue;
+            }
+        }
+        out.push_back(value[i]);
+    }
+    return out;
+}
+
+} // namespace
+
+std::string encodePayload(const std::vector<std::pair<std::string, std::string>>& fields) {
+    std::string out;
+    for (const auto& field : fields) {
+        if (!out.empty()) {
+            out += ';';
+        }
+        out += encodeValue(field.first);
+        out += '=';
+        out += encodeValue(field.second);
+    }
+    return out;
+}
+
+bool decodePayload(const std::string& payload, std::map<std::string, std::string>& fields) {
+    fields.clear();
+    if (payload.empty()) {
+        return false;
+    }
+    bool anyPair = false;
+    std::stringstream stream(payload);
+    std::string item;
+    while (std::getline(stream, item, ';')) {
+        const std::size_t equals = item.find('=');
+        if (equals == std::string::npos) {
+            continue;
+        }
+        anyPair = true;
+        fields[decodeValue(item.substr(0, equals))] = decodeValue(item.substr(equals + 1));
+    }
+    return anyPair;
+}
+
+std::string payloadValue(const std::map<std::string, std::string>& fields, const std::string& key,
+                         const std::string& fallback) {
+    const auto found = fields.find(key);
+    return found == fields.end() ? fallback : found->second;
+}
+
 RunRecord& Session::addRun(const std::string& area, const std::string& description,
-                           const std::string& result, bool valid) {
+                           const std::string& result, bool valid, const std::string& payload) {
     RunRecord record;
     record.id = nextId_++;
     record.area = area;
     record.description = description;
     record.result = result;
     record.valid = valid;
+    record.payload = payload;
     runs_.push_back(record);
     return runs_.back();
 }
@@ -124,7 +217,11 @@ std::string Session::toText() const {
     }
     for (const RunRecord& run : runs_) {
         out << "run\t" << run.id << "\t" << escape(run.area) << "\t" << escape(run.description)
-            << "\t" << escape(run.result) << "\t" << (run.valid ? "1" : "0") << "\n";
+            << "\t" << escape(run.result) << "\t" << (run.valid ? "1" : "0");
+        if (!run.payload.empty()) {
+            out << "\t" << escape(run.payload);
+        }
+        out << "\n";
     }
     return out.str();
 }
@@ -178,6 +275,9 @@ bool Session::fromText(const std::string& text, Session& session, std::string* e
             record.description = unescape(fields[3]);
             record.result = unescape(fields[4]);
             record.valid = fields[5] == "1";
+            if (fields.size() >= 7) {
+                record.payload = unescape(fields[6]);
+            }
             maxId = std::max(maxId, record.id);
             parsed.runs_.push_back(record);
         } else {
