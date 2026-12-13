@@ -1,0 +1,40 @@
+name: diagnose
+
+on:
+  push:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  build-errors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools libgl1-mesa-dev lua5.4
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release > /tmp/cfg.txt 2>&1 || true
+          cmake --build build --parallel > /tmp/build.txt 2>&1 || true
+
+      - name: Report back to the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### build diagnosis"
+            echo '```'
+            grep -E "error:|FAILED:" /tmp/build.txt | head -40 || true
+            echo '---- tail ----'
+            tail -25 /tmp/build.txt || true
+            echo '```'
+          } > /tmp/comment.md
+          gh pr comment 8 --body-file /tmp/comment.md || cat /tmp/comment.md
