@@ -34,24 +34,10 @@ jobs:
       - name: Package
         run: cd build && cpack -G DEB
 
-      # The package is only useful if the binary, its data folder, the desktop entry and the icon
-      # are all inside it: assert that rather than trusting CPack's exit code.
+      # The package is only useful if the binary, its data folder, the desktop entry, the icon and
+      # the stylesheet are all inside it: assert that rather than trusting CPack's exit code.
       - name: Check the package
-        run: |
-          set -euo pipefail
-          deb=$(ls build/sigmos_*.deb | head -1)
-          dpkg-deb --contents "$deb" | tee deb.txt
-          for path in ./usr/bin/Sigmos \
-                      ./usr/bin/data/lab04_scores.csv \
-                      ./usr/share/applications/sigmos.desktop \
-                      ./usr/share/icons/hicolor/scalable/apps/sigmos.svg \
-                      ./usr/share/sigmos/sigmos.qss; do
-            if ! grep -q -- "$path" deb.txt; then
-              echo "::error::the package is missing $path"
-              exit 1
-            fi
-          done
-          sha256sum "$deb" | tee deb.sha256
+        run: ./packaging/check-deb.sh build/sigmos_*.deb | tee deb.txt
 
       - name: Keep the package
         uses: actions/upload-artifact@v4
@@ -59,8 +45,8 @@ jobs:
           name: sigmos-deb
           path: |
             build/sigmos_*.deb
+            build/sigmos_*.deb.sha256
             deb.txt
-            deb.sha256
 
       - name: Attach it to the release
         if: startsWith(github.ref, 'refs/tags/v')

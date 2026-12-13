@@ -73,6 +73,14 @@ jobs:
           test -f stage/bin/data/lab04_scores.csv
           echo "install tree ok"
 
+      # The same CPack preset the release workflow publishes, checked on every push so a broken
+      # install rule cannot reach a tag.
+      - name: Package (.deb)
+        run: |
+          cd build
+          cpack -G DEB
+          ../packaging/check-deb.sh sigmos_*.deb
+
       - name: CLI smoke test (hypothesis test)
         run: ./build/tools/sigmos_cli --csv data/lab04_scores.csv --mu0 78 --alpha 0.05
 
