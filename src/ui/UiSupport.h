@@ -1,7 +1,9 @@
 #pragma once
 // Small helpers shared by the Qt pages: string conversion, badge/state styling, file dialogs.
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFontMetricsF>
 #include <QPainter>
 #include <QPrintDialog>
@@ -18,6 +20,23 @@
 #include <vector>
 
 namespace sigmos::ui {
+
+/// The folder that holds the sample datasets: `data/` beside the executable, which is where the
+/// installer puts it, falling back to the source tree so a build-tree run still finds its CSV.
+/// Without this an installed or portable build keeps looking at the machine that compiled it.
+inline QString dataDirectory() {
+    const QString beside = QCoreApplication::applicationDirPath() + QStringLiteral("/data");
+    if (QFileInfo::exists(beside + QStringLiteral("/lab04_scores.csv"))) {
+        return beside;
+    }
+#ifdef SIGMOS_SOURCE_DIR
+    const QString source = QStringLiteral(SIGMOS_SOURCE_DIR) + QStringLiteral("/data");
+    if (QFileInfo::exists(source + QStringLiteral("/lab04_scores.csv"))) {
+        return source;
+    }
+#endif
+    return beside;
+}
 
 /// Minimal plain-text print target: the report is drawn with QPainter, never HTML.
 /// Returns false when the dialog was cancelled or the printer could not be opened.

@@ -23,10 +23,6 @@
 #include <cmath>
 #include <vector>
 
-#ifndef SIGMOS_SOURCE_DIR
-#define SIGMOS_SOURCE_DIR "."
-#endif
-
 namespace sigmos::ui {
 namespace {
 
@@ -175,7 +171,7 @@ void HypothesisPage::resetInputs() {
 void HypothesisPage::importCsv() {
     const QString path = askOpenPath(this, QStringLiteral("Import score CSV"),
                                      QStringLiteral("CSV files (*.csv *.txt *.tsv);;All files (*)"),
-                                     QStringLiteral(SIGMOS_SOURCE_DIR) + QStringLiteral("/data"));
+                                     dataDirectory());
     if (path.isEmpty()) {
         return;
     }
@@ -185,7 +181,7 @@ void HypothesisPage::importCsv() {
 }
 
 void HypothesisPage::loadSampleDataset() {
-    const QString path = QStringLiteral(SIGMOS_SOURCE_DIR) + QStringLiteral("/data/lab04_scores.csv");
+    const QString path = dataDirectory() + QStringLiteral("/lab04_scores.csv");
     if (!loadCsvFile(path)) {
         emit noticeRequested(QStringLiteral("Could not read %1").arg(path));
         return;
