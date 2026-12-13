@@ -25,6 +25,7 @@
 #include <QAbstractButton>
 #include <QCloseEvent>
 #include <QButtonGroup>
+#include <QIcon>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QCoreApplication>
@@ -415,6 +416,23 @@ void MainWindow::buildPages() {
                                ui_->btnNavProbability, ui_->btnNavNotes, ui_->btnNavSession}) {
         button->setCheckable(true);
         button->setProperty("active", QStringLiteral("false"));
+    }
+
+    // One glyph per entry, from the Lucide set in assets/icons/nav (ISC, recoloured to the
+    // style guide's primary text), so the sidebar reads as a list of destinations and not as
+    // six equal words.
+    const QSize navIcon(16, 16);
+    const struct { QPushButton* button; const char* icon; } navIcons[] = {
+        {ui_->btnNavStudyHub, ":/icons/nav/study-hub.svg"},
+        {ui_->btnNavHypothesis, ":/icons/nav/hypothesis.svg"},
+        {ui_->btnNavAnalysis, ":/icons/nav/analysis.svg"},
+        {ui_->btnNavProbability, ":/icons/nav/probability.svg"},
+        {ui_->btnNavNotes, ":/icons/nav/notes.svg"},
+        {ui_->btnNavSession, ":/icons/nav/session.svg"},
+    };
+    for (const auto& entry : navIcons) {
+        entry.button->setIcon(QIcon(QString::fromLatin1(entry.icon)));
+        entry.button->setIconSize(navIcon);
     }
 }
 
