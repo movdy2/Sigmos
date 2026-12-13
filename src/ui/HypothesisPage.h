@@ -27,6 +27,9 @@ public:
 
     void attachSession(sigmos::Session* session);
 
+    /// Fills the form from a run payload and recalculates. False when the payload is not ours.
+    bool loadPayload(const std::string& payload);
+
     // Command surface used by the window menu bar.
     void runCalculation();
     void importCsv();
@@ -64,6 +67,8 @@ private:
     QString datasetLabel_ = QStringLiteral("MANUAL INPUT");
     TestResult lastResult_;
     bool lastValid_ = false;
+    /// Set while loadPayload() refills the form, so a replay does not log itself again.
+    bool replaying_ = false;
 };
 
 } // namespace sigmos::ui

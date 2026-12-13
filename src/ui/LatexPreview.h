@@ -10,6 +10,8 @@
 namespace sigmos::ui {
 
 class LatexPreview : public QWidget {
+    Q_OBJECT
+
 public:
     explicit LatexPreview(QWidget* parent = nullptr);
 

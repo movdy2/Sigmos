@@ -6,6 +6,8 @@
 #include "LatexPreview.h"
 #include "UiSupport.h"
 
+#include <map>
+
 #include <QListWidgetItem>
 #include <QStringList>
 
@@ -205,6 +207,21 @@ void NotesPage::sendEquationToNotes() {
     emit sessionChanged();
 }
 
+bool NotesPage::loadPayload(const std::string& payload) {
+    std::map<std::string, std::string> fields;
+    if (!sigmos::decodePayload(payload, fields)) {
+        return false;
+    }
+    const std::string expression = sigmos::payloadValue(fields, "expr");
+    if (expression.empty()) {
+        return false;
+    }
+    const ReplayGuard guard(replaying_);
+    ui_->calcInput->setText(QString::fromStdString(expression));
+    evaluateCalculator();
+    return true;
+}
+
 void NotesPage::insertKey(const QString& token) {
     ui_->calcInput->insert(token);
     ui_->calcInput->setFocus();
@@ -221,10 +238,10 @@ void NotesPage::evaluateCalculator() {
         setBadge(ui_->calculatorBadge, QStringLiteral("CALCULATED"), QStringLiteral("calculated"));
         ui_->calculatorAns->setText(QStringLiteral("ans = %1").arg(QString::fromStdString(
             Calculator::formatResult(calculator_.ans()))));
-        if (session_ != nullptr) {
+        if (session_ != nullptr && !replaying_) {
             session_->addRun("Calculator", expression.toStdString(),
                              entry.result + QStringLiteral("  \u00b7  %1").arg(expression).toStdString(),
-                             true);
+                             true, sigmos::encodePayload({{"expr", expression.toStdString()}}));
             emit sessionChanged();
         }
         emit statusChanged(QStringLiteral("%1 = %2").arg(expression, QString::fromStdString(entry.result)),

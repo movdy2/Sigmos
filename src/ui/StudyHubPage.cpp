@@ -8,6 +8,10 @@
 #include "Theme.h"
 #include "UiSupport.h"
 
+#include <map>
+#include <utility>
+#include <vector>
+
 #include <QComboBox>
 #include <QFile>
 #include <QFileInfo>
@@ -262,11 +266,18 @@ void StudyHubPage::openSelectedActivity() {
     }
     const int id = item->data(Qt::UserRole).toInt();
     for (const RunRecord& run : session_->runs()) {
-        if (run.id == id) {
-            emit navigateRequested(pageForArea(run.area));
-            emit noticeRequested(QStringLiteral("opened %1 from the activity log").arg(fmt(run.area)));
-            return;
+        if (run.id != id) {
+            continue;
         }
+        const int page = pageForArea(run.area);
+        emit navigateRequested(page);
+        if (!run.payload.empty()) {
+            emit runRecallRequested(fmt(run.area), fmt(run.payload));
+        } else {
+            emit noticeRequested(
+                QStringLiteral("opened %1 from the activity log").arg(fmt(run.area)));
+        }
+        return;
     }
 }
 
@@ -559,6 +570,55 @@ void StudyHubPage::rebuildInputs() {
     }
 }
 
+std::string StudyHubPage::solverPayload() const {
+    const Formula* formula = currentFormula();
+    if (formula == nullptr) {
+        return std::string();
+    }
+    std::vector<std::pair<std::string, std::string>> fields = {{"formula", formula->id},
+                                                               {"unknown", currentUnknown()}};
+    for (const auto& [symbol, edit] : inputs_) {
+        const QString text = edit->text().trimmed();
+        if (!text.isEmpty()) {
+            fields.emplace_back("v." + symbol, sstr(text));
+        }
+    }
+    return sigmos::encodePayload(fields);
+}
+
+bool StudyHubPage::loadPayload(const std::string& payload) {
+    std::map<std::string, std::string> fields;
+    if (!sigmos::decodePayload(payload, fields)) {
+        return false;
+    }
+    const ReplayGuard guard(replaying_);
+    const std::string id = sigmos::payloadValue(fields, "formula");
+    if (id.empty() || findFormula(formulas_, id) == nullptr) {
+        return false;
+    }
+    selectFormula(id);   // also clears the chapter filter, so the row is in the combo
+
+    const std::string unknown = sigmos::payloadValue(fields, "unknown");
+    if (!unknown.empty()) {
+        for (int row = 0; row < ui_->unknownCombo->count(); ++row) {
+            if (sstr(ui_->unknownCombo->itemData(row).toString()) == unknown) {
+                ui_->unknownCombo->setCurrentIndex(row);
+                break;
+            }
+        }
+    }
+    rebuildInputs();   // one rebuild after the combo moved, so the rows match the unknown
+    for (auto& [symbol, edit] : inputs_) {
+        const std::string value = sigmos::payloadValue(fields, "v." + symbol);
+        if (!value.empty()) {
+            edit->setText(fmt(value));
+        }
+    }
+
+    solve();
+    return true;
+}
+
 void StudyHubPage::showFormulaText() {
     const Formula* formula = currentFormula();
     if (formula == nullptr) {
@@ -614,9 +674,9 @@ void StudyHubPage::solve() {
                                 fmt(formula->title)),
                        QStringLiteral("calculated"));
 
-    if (session_ != nullptr) {
+    if (session_ != nullptr && !replaying_) {
         session_->addRun("Formula solver", formula->title + " \u00b7 solve for " + unknown,
-                         unknown + " = " + result.formatted, true);
+                         unknown + " = " + result.formatted, true, solverPayload());
         refresh();
         emit sessionChanged();
     }

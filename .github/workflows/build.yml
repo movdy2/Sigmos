@@ -6,6 +6,7 @@ on:
 
 jobs:
   build:
+    name: workbench (Qt 6, GCC)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +62,25 @@ jobs:
       - name: Core tests
         run: ctest --test-dir build-core --output-on-failure
 
+      - name: Install tree
+        # Packaging: the binary, the desktop entry, the icon and the stylesheet must all land.
+        run: |
+          cmake --install build --prefix "$PWD/stage"
+          test -x stage/bin/Sigmos
+          test -f stage/share/applications/sigmos.desktop
+          test -f stage/share/icons/hicolor/scalable/apps/sigmos.svg
+          test -f stage/share/sigmos/sigmos.qss
+          test -f stage/bin/data/lab04_scores.csv
+          echo "install tree ok"
+
+      # The same CPack preset the release workflow publishes, checked on every push so a broken
+      # install rule cannot reach a tag.
+      - name: Package (.deb)
+        run: |
+          cd build
+          cpack -G DEB
+          ../packaging/check-deb.sh sigmos_*.deb
+
       - name: CLI smoke test (hypothesis test)
         run: ./build/tools/sigmos_cli --csv data/lab04_scores.csv --mu0 78 --alpha 0.05
 
@@ -71,3 +91,175 @@ jobs:
         run: |
           lua tools/reference_values.lua
           lua tools/session_fixture.lua --check
+
+  compilers:
+    # The core is plain C++20, so it has to build and pass on both compilers the course machines use.
+    name: core (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build lua5.4 clang
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DSIGMOS_BUILD_GUI=OFF -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build --parallel 2>&1 | tee build.log
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          [ -f build.log ] || exit 0
+          grep -nE "error:|undefined reference|CMake Error" build.log | head -20 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -30 build.log
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          ctest --test-dir build --output-on-failure 2>&1 | tee ctest.log
+
+      - name: Report test failures
+        if: failure()
+        run: |
+          [ -f ctest.log ] || exit 0
+          grep -nE "Failed|Failure|ERROR|SUMMARY" ctest.log | head -20 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -40 ctest.log
+
+  sanitizers:
+    # Undefined behaviour and leaks in the core, where the maths lives.
+    name: core (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build lua5.4
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSIGMOS_BUILD_GUI=OFF
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Tests under the sanitizers
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1
+          ASAN_OPTIONS: detect_leaks=1
+        run: ctest --test-dir build --output-on-failure
+
+  coverage:
+    # Line coverage over src/core, where the maths lives: the summary lands on the run page and
+    # the full report stays as an artifact, so a pull request shows what its tests reached.
+    name: core (coverage)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcovr lua5.4
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSIGMOS_BUILD_GUI=OFF
+          -DCMAKE_CXX_FLAGS="--coverage -O0 -g"
+          -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Coverage report
+        run: |
+          set -o pipefail
+          gcovr --root . --filter 'src/core/' --print-summary build | tee coverage.txt
+          gcovr --root . --filter 'src/core/' --xml-pretty --output coverage.xml build
+          {
+            echo '## Core line coverage'
+            echo '```'
+            cat coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Also as an annotation: the artifact download is not always reachable, annotations are.
+          echo "::notice title=core coverage::$(grep -m1 -E '^lines:' coverage.txt || echo 'no line summary')"
+
+      - name: Keep the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            coverage.txt
+            coverage.xml
+
+  qt65:
+    # The LTS line the course machines install: a newer Qt 6 API breaks here before it ships.
+    name: workbench (Qt 6.5 LTS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libgl1-mesa-dev lua5.4
+
+      - name: Install Qt 6.5 LTS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          cache: true
+
+      - name: Configure (Qt 6.5)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build --parallel 2>&1 | tee cmake-build.log
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          [ -f cmake-build.log ] || exit 0
+          grep -nE "error:|undefined reference|CMake Error" cmake-build.log | head -25 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -40 cmake-build.log
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          ctest --test-dir build --output-on-failure 2>&1 | tee ctest.log
+
+      - name: Report test failures
+        if: failure()
+        run: |
+          [ -f ctest.log ] || exit 0
+          grep -E "Failed|Failure|smoke:" ctest.log | head -20 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -40 ctest.log

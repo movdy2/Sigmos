@@ -1,16 +1,21 @@
 #pragma once
 // Small helpers shared by the Qt pages: string conversion, badge/state styling, file dialogs.
+#include <QComboBox>
 #include <QFileDialog>
 #include <QFontMetricsF>
 #include <QPainter>
 #include <QPrintDialog>
 #include <QPrinter>
 #include <QLabel>
+#include <QLineEdit>
 #include <QString>
 #include <QStyle>
 #include <QWidget>
 
+#include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace sigmos::ui {
 
@@ -95,6 +100,80 @@ inline void setDecision(QLabel* label, const QString& text, const QString& decis
 inline void markField(QWidget* field, bool error) {
     field->setProperty("fieldError", error ? QStringLiteral("true") : QStringLiteral("false"));
     repolish(field);
+}
+
+/// Marks a page as replaying for the length of a scope. Pages refill their form inside one of
+/// these, so the signals those widgets emit do not log the run into the activity log again.
+class ReplayGuard {
+public:
+    explicit ReplayGuard(bool& flag) : flag_(flag) { flag_ = true; }
+    ~ReplayGuard() { flag_ = false; }
+    ReplayGuard(const ReplayGuard&) = delete;
+    ReplayGuard& operator=(const ReplayGuard&) = delete;
+
+private:
+    bool& flag_;
+};
+
+/// Every named line edit and combo box under `root`, as payload fields under an `f.` prefix.
+/// Widgets without an object name are skipped: the solver builds its rows at run time.
+inline std::vector<std::pair<std::string, std::string>> captureForm(const QWidget* root) {
+    std::vector<std::pair<std::string, std::string>> fields;
+    if (root == nullptr) {
+        return fields;
+    }
+    for (const QComboBox* combo : root->findChildren<QComboBox*>()) {
+        const QString name = combo->objectName();
+        if (!name.isEmpty()) {
+            fields.emplace_back("f." + sstr(name), std::to_string(combo->currentIndex()));
+        }
+    }
+    for (const QLineEdit* edit : root->findChildren<QLineEdit*>()) {
+        const QString name = edit->objectName();
+        if (!name.isEmpty()) {
+            fields.emplace_back("f." + sstr(name), sstr(edit->text()));
+        }
+    }
+    return fields;
+}
+
+/// Writes captureForm() fields back into `root`. Combo boxes go first, so a page's own mode
+/// handler has already run by the time the edits are refilled. False when a stored field has no
+/// widget any more: the form changed under the run, so the page is left alone rather than half
+/// filled.
+inline bool restoreForm(QWidget* root, const std::map<std::string, std::string>& fields) {
+    if (root == nullptr) {
+        return false;
+    }
+    std::vector<std::pair<QComboBox*, int>> combos;
+    std::vector<std::pair<QLineEdit*, QString>> edits;
+    for (const auto& [key, value] : fields) {
+        if (key.rfind("f.", 0) != 0) {
+            continue;
+        }
+        const QString name = qstr(key.substr(2));
+        if (auto* combo = root->findChild<QComboBox*>(name)) {
+            bool ok = false;
+            const int index = qstr(value).toInt(&ok);
+            if (!ok) {
+                return false;
+            }
+            combos.emplace_back(combo, index);
+        } else if (auto* edit = root->findChild<QLineEdit*>(name)) {
+            edits.emplace_back(edit, qstr(value));
+        } else {
+            return false;
+        }
+    }
+    for (const auto& [combo, index] : combos) {
+        if (index >= 0 && index < combo->count()) {
+            combo->setCurrentIndex(index);
+        }
+    }
+    for (const auto& [edit, text] : edits) {
+        edit->setText(text);
+    }
+    return true;
 }
 
 inline QString askSavePath(QWidget* parent, const QString& title, const QString& filter,
