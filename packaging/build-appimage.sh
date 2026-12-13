@@ -26,8 +26,8 @@ mkdir -p "$appdir" "$out_dir"
 # a scalable icon.
 cmake --install "$build_dir" --prefix "$appdir/usr" --strip
 install -m 0644 packaging/sigmos.desktop "$appdir/usr/share/applications/sigmos.desktop"
-install -m 0644 packaging/sigmos.svg "$appdir/usr/share/icons/hicolor/scalable/apps/sigmos.svg"
-install -m 0644 packaging/sigmos.svg "$appdir/sigmos.svg"
+install -m 0644 assets/icons/sigmos.svg "$appdir/usr/share/icons/hicolor/scalable/apps/sigmos.svg"
+install -m 0644 assets/icons/sigmos.svg "$appdir/sigmos.svg"
 
 cat > "$appdir/AppRun" <<'APPRUN'
 #!/bin/sh

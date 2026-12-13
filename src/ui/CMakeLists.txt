@@ -78,7 +78,7 @@ install(FILES ${CMAKE_SOURCE_DIR}/assets/styles/sigmos.qss
         DESTINATION ${CMAKE_INSTALL_DATADIR}/sigmos)
 install(FILES ${CMAKE_SOURCE_DIR}/packaging/sigmos.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES ${CMAKE_SOURCE_DIR}/packaging/sigmos.svg
+install(FILES ${CMAKE_SOURCE_DIR}/assets/icons/sigmos.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 
 # Ship the sample dataset beside the binary so the CSV button works from a build tree.
