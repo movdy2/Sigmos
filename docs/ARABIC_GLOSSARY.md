@@ -46,6 +46,8 @@ Equations, symbols and course codes stay as they are in both languages (`μ₀`,
 | Degrees of freedom | درجات الحرية | |
 | Formula | الصيغة | |
 | Chapter | الفصل | |
+| Screen | الشاشة | the design preview's one caption |
+| Design preview | معاينة التصميم | the dialog that shows the Figma screens |
 
 ## Rejected variants
 
