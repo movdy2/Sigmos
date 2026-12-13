@@ -63,6 +63,12 @@ least-squares fit with its residuals table, and the chapter 9 estimation extras:
 (z or t, two-sided or one-sided), a large-sample proportion interval, and the sample size for a
 target margin.
 
+**Design preview** — **Help → Design preview…** (`Ctrl+Shift+D`) builds the seven screens of the
+Figma design from the Qt Designer forms in `src/ui/design` and shows them page by page, with the
+design's own fonts registered and its text kept in English because that is what the design says.
+The same screens are rendered into the `screenshots` artifact, and they are guarded twice: a
+picture they paint has to be in `assets/design.qrc`, and a pixel that moves is a failed test.
+
 **Notes, LaTeX writer and calculator** — notes with `$…$` maths, the LaTeX writer
 (`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\sigma / \sqrt{n}`), a `QPainter`-based
 LaTeX preview (no web engine), and a scientific calculator with history and `Ans`.
