@@ -381,8 +381,11 @@ jobs:
         run: |
           ctest --test-dir build -C Release --output-on-failure 2>&1 | Tee-Object -FilePath ctest.log
           if ($LASTEXITCODE -ne 0) {
-            Select-String -Path ctest.log -Pattern 'Failed|Failure|smoke:' |
-              Select-Object -First 30 |
+            # The names of the tests that failed come from ctest's own list at the end of the log;
+            # the last lines are repeated because a crash prints nothing but a truncation notice.
+            Select-String -Path ctest.log -Pattern '\(\s*Failed\)|\*\*\*Failed|smoke:' |
+              Select-Object -Last 20 |
               ForEach-Object { Write-Host "::error::$($_.Line)" }
+            Get-Content ctest.log -Tail 20 | ForEach-Object { Write-Host "::error::$_" }
             exit 1
           }

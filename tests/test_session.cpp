@@ -139,9 +139,11 @@ void testReports() {
     CHECK(contains(sigmos::sessionPlainText(empty, ""), "No run saved yet"));
 }
 
+/// Sets or (with a null value) removes an environment variable. `_putenv_s` takes an empty string to
+/// remove one and rejects a null pointer, which is not the same contract as `unsetenv`.
 void setEnvironment(const char* name, const char* value) {
 #if defined(_WIN32)
-    _putenv_s(name, value);
+    _putenv_s(name, value != nullptr ? value : "");
 #else
     if (value != nullptr) {
         setenv(name, value, 1);
