@@ -139,11 +139,14 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       compares them with the baselines (per-channel tolerance 12, at most 0.05% of the pixels may
       move). `tests/CMakeLists.txt` registers `gui_screenshots` as soon as
       `tests/screenshots/baseline` exists, and the workbench job uploads the candidates as the
-      `screenshots` artifact. **Open:** the baselines themselves — they have to be generated on a
-      machine with Qt 6 and reviewed once before the check can gate; until then `--smoke` is the
-      only guard and it cannot see a clipped label.
-- [ ] **Citations are checked.** `docs/FORMULAS.md` cites a section for every formula; nothing
-      enforces that a new row carries one. A Lua check over the file would.
+      `screenshots` artifact. **Open:** the baselines themselves. Two ways to write them — run
+      `./build/src/ui/Sigmos --screenshots tests/screenshots/baseline` once on a machine with Qt 6,
+      or dispatch `.github/workflows/screenshots.yml`, which renders them in CI and commits them.
+      Review the PNGs once; after that the check gates every build.
+- [x] **Citations are checked.** `tools/check_citations.lua` (ctest `lua_citation_guard`) reads the
+      eleven `chapter.reference` lines in `src/core/StudyContent.cpp` and fails unless every chapter
+      has one, it names a book the bibliography in `docs/FORMULAS.md` introduces, and it carries a
+      `ch. <n>` or `§<n>` locator — so a new chapter cannot arrive uncited.
 - [x] **Headless GUI smoke test.** `Sigmos --smoke` sets `QT_QPA_PLATFORM=offscreen`, constructs
       the window, visits all six pages, runs each page's reset (so the forms actually compute) and
       switches the interface to Arabic and back, then exits 0. `ctest` registers it as `gui_smoke`
