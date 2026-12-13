@@ -3,6 +3,7 @@
 #include "ui_MainWindow.h"
 
 #include "HypothesisPage.h"
+#include "StudyHubPage.h"
 #include "NotesPage.h"
 #include "ProbabilityLabPage.h"
 #include "SessionPage.h"
@@ -31,7 +32,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainW
     refreshSidebar();
 
     showPage(0);
-    ui_->btnNavHypothesis->setChecked(true);
+    ui_->btnNavStudyHub->setChecked(true);
     showStatus(engineCaption_, QStringLiteral("ready"));
     ui_->appDocument->setText(QStringLiteral("\u2014 %1").arg(QString::fromStdString(session_.title())));
     ui_->statusRight->setText(QStringLiteral("%1 %2")
@@ -44,17 +45,20 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::buildPages() {
+    studyHubPage_ = new StudyHubPage(this);
     hypothesisPage_ = new HypothesisPage(this);
     probabilityPage_ = new ProbabilityLabPage(this);
     notesPage_ = new NotesPage(this);
     sessionPage_ = new SessionPage(this);
 
+    studyHubPage_->attachSession(&session_);
     hypothesisPage_->attachSession(&session_);
     probabilityPage_->attachSession(&session_);
     notesPage_->attachSession(&session_);
     sessionPage_->attachSession(&session_);
     notesPage_->refreshFromSession();
 
+    ui_->pages->addWidget(studyHubPage_);
     ui_->pages->addWidget(hypothesisPage_);
     ui_->pages->addWidget(probabilityPage_);
     ui_->pages->addWidget(notesPage_);
@@ -62,12 +66,13 @@ void MainWindow::buildPages() {
 
     navGroup_ = new QButtonGroup(this);
     navGroup_->setExclusive(true);
-    navGroup_->addButton(ui_->btnNavHypothesis, 0);
-    navGroup_->addButton(ui_->btnNavProbability, 1);
-    navGroup_->addButton(ui_->btnNavNotes, 2);
-    navGroup_->addButton(ui_->btnNavSession, 3);
-    for (QPushButton* button : {ui_->btnNavHypothesis, ui_->btnNavProbability, ui_->btnNavNotes,
-                               ui_->btnNavSession}) {
+    navGroup_->addButton(ui_->btnNavStudyHub, 0);
+    navGroup_->addButton(ui_->btnNavHypothesis, 1);
+    navGroup_->addButton(ui_->btnNavProbability, 2);
+    navGroup_->addButton(ui_->btnNavNotes, 3);
+    navGroup_->addButton(ui_->btnNavSession, 4);
+    for (QPushButton* button : {ui_->btnNavStudyHub, ui_->btnNavHypothesis,
+                               ui_->btnNavProbability, ui_->btnNavNotes, ui_->btnNavSession}) {
         button->setCheckable(true);
         button->setProperty("active", QStringLiteral("false"));
     }
@@ -82,6 +87,10 @@ void MainWindow::connectSignals() {
     });
     connect(ui_->btnClose, &QPushButton::clicked, this, &QWidget::close);
 
+    connect(studyHubPage_, &StudyHubPage::navigateRequested, this, [this](int index) { showPage(index); });
+    connect(studyHubPage_, &StudyHubPage::statusChanged, this, &MainWindow::showStatus);
+    connect(studyHubPage_, &StudyHubPage::noticeRequested, this, &MainWindow::showNotice);
+
     connect(hypothesisPage_, &HypothesisPage::statusChanged, this, &MainWindow::showStatus);
     connect(hypothesisPage_, &HypothesisPage::datasetChanged, this, [this](const QString& label) {
         ui_->statusDataset->setText(label);
@@ -95,6 +104,8 @@ void MainWindow::connectSignals() {
     connect(sessionPage_, &SessionPage::noticeRequested, this, &MainWindow::showNotice);
 
     // Any page that writes to the session refreshes the sidebar counters and the Session page.
+    connect(studyHubPage_, &StudyHubPage::runRecorded, this, &MainWindow::refreshWorkspace);
+    connect(studyHubPage_, &StudyHubPage::sessionChanged, this, &MainWindow::refreshWorkspace);
     connect(hypothesisPage_, &HypothesisPage::runRecorded, this, &MainWindow::refreshWorkspace);
     connect(probabilityPage_, &ProbabilityLabPage::runRecorded, this,
             &MainWindow::refreshWorkspace);
@@ -102,6 +113,7 @@ void MainWindow::connectSignals() {
     connect(sessionPage_, &SessionPage::sessionChanged, this, &MainWindow::refreshWorkspace);
     connect(sessionPage_, &SessionPage::sessionLoaded, this, [this] {
         notesPage_->refreshFromSession();
+        studyHubPage_->refresh();
         refreshWorkspace();
         ui_->appDocument->setText(
             QStringLiteral("\u2014 %1").arg(QString::fromStdString(session_.title())));
@@ -110,20 +122,20 @@ void MainWindow::connectSignals() {
 
 void MainWindow::connectActions() {
     connect(ui_->actionImportCsv, &QAction::triggered, this, [this] {
-        showPage(0);
+        showPage(1);
         hypothesisPage_->importCsv();
     });
     connect(ui_->actionLoadSample, &QAction::triggered, this, [this] {
-        showPage(0);
+        showPage(1);
         hypothesisPage_->loadSampleDataset();
     });
     connect(ui_->actionSaveSession, &QAction::triggered, this, [this] {
         notesPage_->flushToSession();
-        showPage(3);
+        showPage(4);
         sessionPage_->saveSessionFile();
     });
     connect(ui_->actionOpenSession, &QAction::triggered, this, [this] {
-        showPage(3);
+        showPage(4);
         sessionPage_->refreshFileList();
         sessionPage_->openSelectedSession();
     });
@@ -131,24 +143,26 @@ void MainWindow::connectActions() {
     connect(ui_->actionPrintReport, &QAction::triggered, this, [this] {
         notesPage_->flushToSession();
         sessionPage_->refreshReport();
-        showPage(3);
+        showPage(4);
         sessionPage_->printReport();
     });
     connect(ui_->actionQuit, &QAction::triggered, this, &QWidget::close);
     connect(ui_->actionRecalculate, &QAction::triggered, this, [this] {
-        if (ui_->pages->currentIndex() == 0) {
-            showPage(0);
+        if (ui_->pages->currentIndex() == 1) {
             hypothesisPage_->runCalculation();
-        } else {
-            showPage(1);
+        } else if (ui_->pages->currentIndex() == 2) {
             probabilityPage_->calculate();
+        } else {
+            showPage(0);
+            studyHubPage_->solve();
         }
     });
     connect(ui_->actionResetInputs, &QAction::triggered, this, &MainWindow::resetActivePage);
-    connect(ui_->actionShowHypothesis, &QAction::triggered, this, [this] { showPage(0); });
-    connect(ui_->actionShowProbability, &QAction::triggered, this, [this] { showPage(1); });
-    connect(ui_->actionShowNotes, &QAction::triggered, this, [this] { showPage(2); });
-    connect(ui_->actionShowSession, &QAction::triggered, this, [this] { showPage(3); });
+    connect(ui_->actionShowStudyHub, &QAction::triggered, this, [this] { showPage(0); });
+    connect(ui_->actionShowHypothesis, &QAction::triggered, this, [this] { showPage(1); });
+    connect(ui_->actionShowProbability, &QAction::triggered, this, [this] { showPage(2); });
+    connect(ui_->actionShowNotes, &QAction::triggered, this, [this] { showPage(3); });
+    connect(ui_->actionShowSession, &QAction::triggered, this, [this] { showPage(4); });
     connect(ui_->actionAbout, &QAction::triggered, this, &MainWindow::showAbout);
 }
 
@@ -166,7 +180,7 @@ void MainWindow::showPage(int index) {
         setState(button, "active", position == index ? QStringLiteral("true")
                                                      : QStringLiteral("false"));
     }
-    if (index == 3) {
+    if (index == 4) {
         notesPage_->flushToSession();
         sessionPage_->refreshRuns();
         sessionPage_->refreshReport();
@@ -214,18 +228,19 @@ void MainWindow::refreshSidebar() {
 
 void MainWindow::refreshWorkspace() {
     refreshSidebar();
+    studyHubPage_->refresh();
 }
 
 void MainWindow::exportActivePage() {
     switch (ui_->pages->currentIndex()) {
-    case 1:
+    case 2:
         probabilityPage_->exportMarkdown();
         break;
-    case 3:
+    case 4:
         sessionPage_->exportCurrentSession();
         break;
     default:
-        showPage(0);
+        showPage(1);
         hypothesisPage_->exportMarkdown();
         break;
     }
@@ -233,14 +248,17 @@ void MainWindow::exportActivePage() {
 
 void MainWindow::resetActivePage() {
     switch (ui_->pages->currentIndex()) {
-    case 1:
-        probabilityPage_->resetInputs();
+    case 0:
+        studyHubPage_->resetSolver();
         break;
     case 2:
+        probabilityPage_->resetInputs();
+        break;
+    case 3:
         notesPage_->clearCalculator();
         break;
     default:
-        showPage(0);
+        showPage(1);
         hypothesisPage_->resetInputs();
         break;
     }

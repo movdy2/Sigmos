@@ -8,6 +8,7 @@ set(CMAKE_AUTORCC ON)
 # The generated headers are never hand-written or listed as sources.
 set(SIGMOS_FORMS
     MainWindow.ui
+    StudyHubPage.ui
     HypothesisPage.ui
     ProbabilityLabPage.ui
     NotesPage.ui
@@ -20,6 +21,7 @@ add_library(sigmos_ui STATIC
     DistributionChart.cpp
     ProbabilityChart.cpp
     LatexPreview.cpp
+    StudyHubPage.cpp
     HypothesisPage.cpp
     ProbabilityLabPage.cpp
     NotesPage.cpp
