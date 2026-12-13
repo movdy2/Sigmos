@@ -41,6 +41,17 @@ a CSV or from a manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, o
 (`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\sigma / \sqrt{n}`), a `QPainter`-based
 LaTeX preview (no web engine), and a scientific calculator with history and `Ans`.
 
+**Analysis page** — the inference beyond one sample:
+
+* two-sample t-test, pooled or Welch, with the difference, SE, df, CI, Cohen's d and the decision;
+* chi-square goodness-of-fit and independence, with expected counts, standardised residuals and
+  the critical value from the chi-square CDF;
+* simple linear regression: slope, intercept, `r`, `r²`, slope SE, slope test and interval, plus
+  the fitted line for a prediction;
+* one-way ANOVA over two or more samples (between/within sums of squares, F, p, decision), with the
+  F distribution behind the p-value;
+* every run lands in the session, and the page exports its own Markdown report.
+
 **Arabic interface** — the chrome is bilingual: Help ▸ العربية switches the workbench to Arabic,
 mirrors the layout right-to-left and keeps numbers, formulas and charts left-to-right; the choice
 is stored and restored on the next start. Textbook content stays in the language of the book.
@@ -165,8 +176,8 @@ or defaults to the most populated numeric column.
 * **test_localization** — the Arabic table: unique keys, Arabic text in every entry, reversible in
   both directions, and the language tags.
 * **test_inference** — two-sample pooled and Welch, paired, chi-square goodness-of-fit and
-  independence, the chi-square CDF/quantile table, and the regression line against reference
-  values computed independently.
+  independence, the chi-square and F CDF/quantile tables, one-way ANOVA and the regression line,
+  all against reference values computed independently.
 * **test_layering** — core/data stay Qt-free, no HTML, no optics, AUTOUIC enabled.
 
 With Lua installed, `lua_reference_values`, `lua_session_fixture`, `lua_layering_guard` and
@@ -177,10 +188,10 @@ entry is never shown.
 
 All five screens of the workbench are in place on Designer `.ui` forms — Study hub (chapters,
 formula solver, overview), Hypothesis test, Probability Lab, Notes and Session — on top of a
-Qt-free engine, a SQLite store, a bilingual interface, the CLI and four Lua guards. What is still
+Qt-free engine, a SQLite store, a bilingual interface, the CLI and five Lua guards. What is still
 open is tracked in `docs/ROADMAP.md`:
 
 * the lecture notes themselves, which the hub's chapter text still has to be reconciled with;
-* the two-sample, chi-square and regression engines exist in `src/core/Inference` with tests and
-  CLI modes, but the Hypothesis page still shows the one-sample test only;
-* one-way ANOVA and the continuous distributions beyond the normal.
+* the continuous distributions beyond the normal (exponential, uniform, gamma, t, chi-square, F)
+  in the Probability Lab — the statistics exist, the distribution browser does not;
+* sample-size and one-sided-interval extras for a proportion (chapter 9).

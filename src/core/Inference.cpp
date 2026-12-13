@@ -100,6 +100,69 @@ double regularisedGamma(double a, double x) {
     return 1.0 - gammaContinuedFraction(a, x);
 }
 
+/// Regularised incomplete beta I_x(a, b), the same series/continued-fraction pair Stats.cpp uses
+/// for the Student t; F needs it too and both must agree to the last digit.
+double betaContinuedFractionLocal(double a, double b, double x) {
+    const double tiny = 1.0e-300;
+    const double qab = a + b;
+    const double qap = a + 1.0;
+    const double qam = a - 1.0;
+    double c = 1.0;
+    double d = 1.0 - qab * x / qap;
+    if (std::abs(d) < tiny) {
+        d = tiny;
+    }
+    d = 1.0 / d;
+    double h = d;
+    for (int m = 1; m <= 10000; ++m) {
+        const int m2 = 2 * m;
+        double aa = static_cast<double>(m) * (b - static_cast<double>(m)) * x /
+                    ((qam + static_cast<double>(m2)) * (a + static_cast<double>(m2)));
+        d = 1.0 + aa * d;
+        if (std::abs(d) < tiny) {
+            d = tiny;
+        }
+        c = 1.0 + aa / c;
+        if (std::abs(c) < tiny) {
+            c = tiny;
+        }
+        d = 1.0 / d;
+        h *= d * c;
+        aa = -(a + static_cast<double>(m)) * (qab + static_cast<double>(m)) * x /
+             ((a + static_cast<double>(m2)) * (qap + static_cast<double>(m2)));
+        d = 1.0 + aa * d;
+        if (std::abs(d) < tiny) {
+            d = tiny;
+        }
+        c = 1.0 + aa / c;
+        if (std::abs(c) < tiny) {
+            c = tiny;
+        }
+        d = 1.0 / d;
+        const double delta = d * c;
+        h *= delta;
+        if (std::abs(delta - 1.0) < 1.0e-14) {
+            break;
+        }
+    }
+    return h;
+}
+
+double regularisedBetaLocal(double a, double b, double x) {
+    if (x <= 0.0) {
+        return 0.0;
+    }
+    if (x >= 1.0) {
+        return 1.0;
+    }
+    const double factor = std::exp(std::lgamma(a + b) - std::lgamma(a) - std::lgamma(b) +
+                                   a * std::log(x) + b * std::log(1.0 - x));
+    if (x < (a + 1.0) / (a + b + 2.0)) {
+        return factor * betaContinuedFractionLocal(a, b, x) / a;
+    }
+    return 1.0 - factor * betaContinuedFractionLocal(b, a, 1.0 - x) / b;
+}
+
 } // namespace
 
 std::string decisionLabel(bool rejectNull) {
@@ -383,6 +446,112 @@ ChiSquareResult chiSquareIndependence(const std::vector<std::vector<double>>& ta
     const int df = static_cast<int>(table.size() - 1) * static_cast<int>(columns - 1);
     result = finishChiSquare(cells, df, alpha);
     result.columns = static_cast<int>(columns);
+    return result;
+}
+
+double fCdf(double x, double df1, double df2) {
+    if (df1 <= 0.0 || df2 <= 0.0 || x <= 0.0) {
+        return 0.0;
+    }
+    const double z = df1 * x / (df1 * x + df2);
+    return regularisedBetaLocal(df1 / 2.0, df2 / 2.0, z);
+}
+
+double fQuantile(double p, double df1, double df2) {
+    if (df1 <= 0.0 || df2 <= 0.0 || p <= 0.0) {
+        return 0.0;
+    }
+    if (p >= 1.0) {
+        return std::numeric_limits<double>::infinity();
+    }
+    double low = 0.0;
+    double high = 10.0;
+    while (fCdf(high, df1, df2) < p && high < 1.0e12) {
+        high *= 2.0;
+    }
+    for (int i = 0; i < 200; ++i) {
+        const double mid = 0.5 * (low + high);
+        if (fCdf(mid, df1, df2) < p) {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    return 0.5 * (low + high);
+}
+
+// ------------------------------------------------------------------ ANOVA ------------
+
+AnovaResult anovaOneWay(const std::vector<std::vector<double>>& groups, double alpha) {
+    AnovaResult result;
+    result.alpha = alpha;
+    result.groups = groups.size();
+
+    if (groups.size() < 2) {
+        result.issues.push_back(issue("groups", "an ANOVA needs at least two groups."));
+        return result;
+    }
+    if (!(alpha > 0.0 && alpha < 1.0)) {
+        result.issues.push_back(issue("alpha", "alpha must be between 0 and 1."));
+        return result;
+    }
+
+    std::size_t total = 0;
+    for (const auto& group : groups) {
+        if (group.size() < 2) {
+            result.issues.push_back(issue("groups", "every group needs at least two values."));
+            return result;
+        }
+        total += group.size();
+    }
+    if (total <= groups.size()) {
+        result.issues.push_back(issue("groups", "the samples carry no variation to test."));
+        return result;
+    }
+
+    double grandTotal = 0.0;
+    for (const auto& group : groups) {
+        for (const double value : group) {
+            grandTotal += value;
+        }
+    }
+    const double grandMean = grandTotal / static_cast<double>(total);
+
+    double ssBetween = 0.0;
+    double ssWithin = 0.0;
+    for (const auto& group : groups) {
+        double sum = 0.0;
+        for (const double value : group) {
+            sum += value;
+        }
+        const double mean = sum / static_cast<double>(group.size());
+        result.means.push_back(mean);
+        ssBetween += static_cast<double>(group.size()) * (mean - grandMean) * (mean - grandMean);
+        for (const double value : group) {
+            ssWithin += (value - mean) * (value - mean);
+        }
+    }
+
+    result.observations = total;
+    result.dfBetween = static_cast<int>(groups.size()) - 1;
+    result.dfWithin = static_cast<int>(total) - static_cast<int>(groups.size());
+    result.ssBetween = ssBetween;
+    result.ssWithin = ssWithin;
+    result.msBetween = ssBetween / static_cast<double>(result.dfBetween);
+    result.msWithin = ssWithin / static_cast<double>(result.dfWithin);
+
+    if (!(result.msWithin > 0.0)) {
+        result.issues.push_back(issue("groups", "every group has the same value: no variance."));
+        return result;
+    }
+
+    result.f = result.msBetween / result.msWithin;
+    result.pValue = 1.0 - fCdf(result.f, static_cast<double>(result.dfBetween),
+                               static_cast<double>(result.dfWithin));
+    result.criticalValue = fQuantile(1.0 - alpha, static_cast<double>(result.dfBetween),
+                                     static_cast<double>(result.dfWithin));
+    result.rejectNull = result.pValue < alpha;
+    result.ok = true;
     return result;
 }
 

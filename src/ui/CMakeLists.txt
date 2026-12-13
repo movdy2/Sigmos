@@ -10,6 +10,7 @@ set(SIGMOS_FORMS
     MainWindow.ui
     StudyHubPage.ui
     HypothesisPage.ui
+    AnalysisPage.ui
     ProbabilityLabPage.ui
     NotesPage.ui
     SessionPage.ui
@@ -24,6 +25,7 @@ add_library(sigmos_ui STATIC
     I18n.cpp
     StudyHubPage.cpp
     HypothesisPage.cpp
+    AnalysisPage.cpp
     ProbabilityLabPage.cpp
     NotesPage.cpp
     SessionPage.cpp

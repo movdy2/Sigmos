@@ -41,17 +41,20 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 - [x] **Two-sample inference** (`Walpole 9e` ch. 10): pooled and Welch variances, paired samples,
       the t statistic, CI and decision — `src/core/Inference`, `--two-sample` / `--welch` /
       `--paired` on the CLI, `tests/test_inference`.
-- [ ] **Two-sample inference in the Hypothesis page.** The engine and the CLI are done; the form
-      still shows the one-sample test only, so the next step is a mode selector and a second
-      sample block (`src/ui/HypothesisPage.ui`).
+- [x] **Two-sample, chi-square and regression in the interface.** `src/ui/AnalysisPage` runs all
+      three from one form with a mode selector, a shared readout and a Markdown export; the page is
+      nav index 2, and the sidebar, the View menu and Ctrl+1…Ctrl+6 follow the new order.
 - [x] **Goodness-of-fit and independence** (ch. 10): chi-square with expected counts, residuals,
       degrees of freedom, p-value and rejection — `chiSquareGoodnessOfFit`,
       `chiSquareIndependence`, `--gof` on the CLI.
-- [ ] **One-way ANOVA** (ch. 10): the F statistic with between/within sums of squares. The
-      chi-square CDF is already in place; the F distribution is the missing piece.
+- [x] **One-way ANOVA and the F distribution** (ch. 10): between/within sums of squares, mean
+      squares, F, p and critical value, with `fCdf`/`fQuantile` behind them and reference values in
+      `tests/test_inference`. The page runs it from the chi-square family of the model selector.
 - [x] **Regression and correlation** (ch. 11): least-squares line, `r`, `r²`, slope standard
-      error, slope test and interval, prediction — `src/core/Inference`, `--regression` on the CLI.
-      A residual table and a regression page in the GUI are still open.
+      error, slope test and interval, prediction — `src/core/Inference`, `--regression` on the CLI
+      and the regression mode of the Analysis page.
+- [ ] **A residuals table** for the regression mode: the fitted values and the deviations, so the
+      assumptions can be checked on screen rather than in a spreadsheet.
 - [ ] **Continuous distributions beyond the normal** (ch. 6): exponential, uniform, gamma,
       chi-square, t and F with pdf, cdf and quantile. `src/core/Distributions.cpp` plus the
       Probability Lab selector.

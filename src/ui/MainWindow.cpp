@@ -2,6 +2,7 @@
 
 #include "ui_MainWindow.h"
 
+#include "AnalysisPage.h"
 #include "HypothesisPage.h"
 #include "StudyHubPage.h"
 #include "NotesPage.h"
@@ -93,6 +94,7 @@ MainWindow::~MainWindow() {
 void MainWindow::buildPages() {
     studyHubPage_ = new StudyHubPage(this);
     hypothesisPage_ = new HypothesisPage(this);
+    analysisPage_ = new AnalysisPage(this);
     probabilityPage_ = new ProbabilityLabPage(this);
     notesPage_ = new NotesPage(this);
     sessionPage_ = new SessionPage(this);
@@ -103,6 +105,7 @@ void MainWindow::buildPages() {
         studyHubPage_->setCatalogue(database_->formulas(), database_->chapters());
     }
     hypothesisPage_->attachSession(&session_);
+    analysisPage_->attachSession(&session_);
     probabilityPage_->attachSession(&session_);
     notesPage_->attachSession(&session_);
     sessionPage_->attachSession(&session_);
@@ -110,6 +113,7 @@ void MainWindow::buildPages() {
 
     ui_->pages->addWidget(studyHubPage_);
     ui_->pages->addWidget(hypothesisPage_);
+    ui_->pages->addWidget(analysisPage_);
     ui_->pages->addWidget(probabilityPage_);
     ui_->pages->addWidget(notesPage_);
     ui_->pages->addWidget(sessionPage_);
@@ -118,9 +122,10 @@ void MainWindow::buildPages() {
     navGroup_->setExclusive(true);
     navGroup_->addButton(ui_->btnNavStudyHub, 0);
     navGroup_->addButton(ui_->btnNavHypothesis, 1);
-    navGroup_->addButton(ui_->btnNavProbability, 2);
-    navGroup_->addButton(ui_->btnNavNotes, 3);
-    navGroup_->addButton(ui_->btnNavSession, 4);
+    navGroup_->addButton(ui_->btnNavAnalysis, 2);
+    navGroup_->addButton(ui_->btnNavProbability, 3);
+    navGroup_->addButton(ui_->btnNavNotes, 4);
+    navGroup_->addButton(ui_->btnNavSession, 5);
     for (QPushButton* button : {ui_->btnNavStudyHub, ui_->btnNavHypothesis,
                                ui_->btnNavProbability, ui_->btnNavNotes, ui_->btnNavSession}) {
         button->setCheckable(true);
@@ -146,6 +151,9 @@ void MainWindow::connectSignals() {
         ui_->statusDataset->setText(label);
     });
     connect(hypothesisPage_, &HypothesisPage::noticeRequested, this, &MainWindow::showNotice);
+    connect(analysisPage_, &AnalysisPage::statusChanged, this, &MainWindow::showStatus);
+    connect(analysisPage_, &AnalysisPage::noticeRequested, this, &MainWindow::showNotice);
+    connect(analysisPage_, &AnalysisPage::runRecorded, this, &MainWindow::refreshWorkspace);
     connect(probabilityPage_, &ProbabilityLabPage::statusChanged, this, &MainWindow::showStatus);
     connect(probabilityPage_, &ProbabilityLabPage::noticeRequested, this, &MainWindow::showNotice);
     connect(notesPage_, &NotesPage::statusChanged, this, &MainWindow::showStatus);
@@ -201,6 +209,8 @@ void MainWindow::connectActions() {
         if (ui_->pages->currentIndex() == 1) {
             hypothesisPage_->runCalculation();
         } else if (ui_->pages->currentIndex() == 2) {
+            analysisPage_->run();
+        } else if (ui_->pages->currentIndex() == 3) {
             probabilityPage_->calculate();
         } else {
             showPage(0);
@@ -210,9 +220,10 @@ void MainWindow::connectActions() {
     connect(ui_->actionResetInputs, &QAction::triggered, this, &MainWindow::resetActivePage);
     connect(ui_->actionShowStudyHub, &QAction::triggered, this, [this] { showPage(0); });
     connect(ui_->actionShowHypothesis, &QAction::triggered, this, [this] { showPage(1); });
-    connect(ui_->actionShowProbability, &QAction::triggered, this, [this] { showPage(2); });
-    connect(ui_->actionShowNotes, &QAction::triggered, this, [this] { showPage(3); });
-    connect(ui_->actionShowSession, &QAction::triggered, this, [this] { showPage(4); });
+    connect(ui_->actionShowAnalysis, &QAction::triggered, this, [this] { showPage(2); });
+    connect(ui_->actionShowProbability, &QAction::triggered, this, [this] { showPage(3); });
+    connect(ui_->actionShowNotes, &QAction::triggered, this, [this] { showPage(4); });
+    connect(ui_->actionShowSession, &QAction::triggered, this, [this] { showPage(5); });
     connect(ui_->actionAbout, &QAction::triggered, this, &MainWindow::showAbout);
     connect(ui_->actionLanguage, &QAction::triggered, this, &MainWindow::toggleLanguage);
 }
@@ -231,7 +242,7 @@ void MainWindow::showPage(int index) {
         setState(button, "active", position == index ? QStringLiteral("true")
                                                      : QStringLiteral("false"));
     }
-    if (index == 4) {
+    if (index == 5) {
         notesPage_->flushToSession();
         sessionPage_->refreshRuns();
         sessionPage_->refreshReport();
@@ -254,16 +265,32 @@ void MainWindow::showNotice(const QString& text) {
 }
 
 void MainWindow::showAbout() {
+    // Plain text only: the GUI carries no HTML, so the dialog is a fixed-font statement and the
+    // two course references are part of it.
     const QString text =
-        QStringLiteral("<b>%1 %2</b><br>MATH 105 probability &amp; statistics workbench.<br><br>"
-                       "One-sample Z / t tests, normal · binomial · Poisson probabilities, "
-                       "sampling and CLT simulation, LaTeX notes, scientific calculator, "
-                       "session files and Markdown / CSV / print export.<br><br>"
-                       "Build %3 (%4) · Qt %5<br>Core engine tested with ctest, no GUI required.")
+        QStringLiteral("%1 %2 \u2014 MATH 105 probability & statistics workbench\n\n"
+                       "Study hub with the course by chapter and a formula solver, one-sample "
+                       "Z / t tests, two-sample, chi-square and regression, normal \u00b7 binomial "
+                       "\u00b7 Poisson probabilities, sampling and CLT simulation, LaTeX notes, "
+                       "scientific calculator, session files and Markdown / CSV / print export.\n\n"
+                       "References\n"
+                       "Walpole, Myers, Myers & Ye, Probability & Statistics for Engineers & "
+                       "Scientists, 9th ed., Pearson/Prentice Hall, 2012.\n"
+                       "Montgomery & Runger, Applied Statistics and Probability for Engineers, "
+                       "6th ed., Wiley, 2013 (ISBN-13 978-1118539712).\n\n"
+                       "Build %3 (%4) \u00b7 Qt %5\n"
+                       "Core engine tested with ctest, no GUI required.")
             .arg(QString::fromLatin1(kAppName), QString::fromLatin1(kVersion),
                  QString::fromLatin1(kBuildCommit), QString::fromLatin1(kBuildDate),
                  QString::fromLatin1(qVersion()));
-    QMessageBox::about(this, QStringLiteral("About Sigmos"), text);
+
+    QMessageBox box(this);
+    box.setWindowTitle(QStringLiteral("About Sigmos"));
+    box.setIcon(QMessageBox::Information);
+    box.setTextFormat(Qt::PlainText);
+    box.setText(text);
+    box.setStandardButtons(QMessageBox::Ok);
+    box.exec();
 }
 
 void MainWindow::refreshSidebar() {
@@ -286,9 +313,12 @@ void MainWindow::refreshWorkspace() {
 void MainWindow::exportActivePage() {
     switch (ui_->pages->currentIndex()) {
     case 2:
+        analysisPage_->exportMarkdown();
+        break;
+    case 3:
         probabilityPage_->exportMarkdown();
         break;
-    case 4:
+    case 5:
         sessionPage_->exportCurrentSession();
         break;
     default:
@@ -304,9 +334,12 @@ void MainWindow::resetActivePage() {
         studyHubPage_->resetSolver();
         break;
     case 2:
-        probabilityPage_->resetInputs();
+        analysisPage_->reset();
         break;
     case 3:
+        probabilityPage_->resetInputs();
+        break;
+    case 4:
         notesPage_->clearCalculator();
         break;
     default:
