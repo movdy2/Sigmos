@@ -204,6 +204,8 @@ jobs:
             cat coverage.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # Also as an annotation: the artifact download is not always reachable, annotations are.
+          echo "::notice title=core coverage::$(grep -m1 -E '^lines:' coverage.txt || echo 'no line summary')"
 
       - name: Keep the report
         uses: actions/upload-artifact@v4
