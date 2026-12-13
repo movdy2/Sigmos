@@ -115,8 +115,12 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       switches the interface to Arabic and back, then exits 0. `ctest` registers it as `gui_smoke`
       whenever the GUI is part of the build, with `XDG_DATA_HOME` and `XDG_CONFIG_HOME` pointed at
       the build tree, so CI checks the interface itself and not just the compiler.
-- [ ] **CI matrix.** GCC and Clang on Qt 6.5 LTS and 6.10, plus an ASan/UBSan job on the core-only
-      build.
+- [x] **CI matrix.** Three jobs: the Qt workbench on GCC, a `compilers` matrix that builds the
+      core-only tree with GCC and Clang, and a `sanitizers` job that runs the same tests under
+      AddressSanitizer and UndefinedBehaviorSanitizer (`-fno-sanitize-recover=all`, leak detection
+      on). The core is clean under both locally as well.
+- [ ] **Qt version axis.** The workbench is built against the distribution Qt only; a job that
+      also builds 6.5 LTS would catch a newer API before it ships.
 - [ ] **Packaging.** Install rules, `.desktop` entry, icon and an AppImage or `.deb` preset.
 - [ ] **Coverage.** A gcov/llvm-cov job over `src/core` with the report posted per pull request.
 

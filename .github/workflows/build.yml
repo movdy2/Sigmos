@@ -6,6 +6,7 @@ on:
 
 jobs:
   build:
+    name: workbench (Qt 6, GCC)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,3 +72,79 @@ jobs:
         run: |
           lua tools/reference_values.lua
           lua tools/session_fixture.lua --check
+
+  compilers:
+    # The core is plain C++20, so it has to build and pass on both compilers the course machines use.
+    name: core (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build lua5.4 clang
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DSIGMOS_BUILD_GUI=OFF -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build --parallel 2>&1 | tee build.log
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          [ -f build.log ] || exit 0
+          grep -nE "error:|undefined reference|CMake Error" build.log | head -20 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -30 build.log
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          ctest --test-dir build --output-on-failure 2>&1 | tee ctest.log
+
+      - name: Report test failures
+        if: failure()
+        run: |
+          [ -f ctest.log ] || exit 0
+          grep -nE "Failed|Failure|ERROR|SUMMARY" ctest.log | head -20 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -40 ctest.log
+
+  sanitizers:
+    # Undefined behaviour and leaks in the core, where the maths lives.
+    name: core (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build lua5.4
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSIGMOS_BUILD_GUI=OFF
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Tests under the sanitizers
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1
+          ASAN_OPTIONS: detect_leaks=1
+        run: ctest --test-dir build --output-on-failure
