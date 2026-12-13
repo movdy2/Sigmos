@@ -261,3 +261,51 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 - [x] **A cheat sheet for the seven lectures.** `docs/CHEAT_SHEET.md` gathers every formula the
   course asks for, lecture by lecture, in the notation the workbench uses — the sheet a student
   prints before the exam rather than reading `FORMULAS.md` to find the same equations.
+
+## Review, December 2026 — the next concrete improvements
+
+Ordered by value. File paths are the work, not a suggestion.
+
+1. **A reference sheet beside the book catalogue.** `tests/test_study_content.cpp` requires every
+   formula in `src/core/FormulaSheet.cpp` to be reachable from a chapter, which is right for the
+   textbook and blocks a revision sheet. Split the catalogue in two — `formulaSheet()` (linked) and a
+   reference set (not linked) — before adding anything else to it.
+2. **The formula-sheet dialog has no headless test.** `src/ui/MainWindow.cpp` builds it, and `--smoke`
+   never opens it. A `--check-formula-sheet` mode that builds, saves and re-reads the document would
+   cover the only new interface added since the design forms.
+3. **Text direction inside the sheet.** `src/ui/MainWindow.cpp`: an Arabic interface flips the layout
+   of a Latin Markdown document; the reading pane should state `Qt::LeftToRight` explicitly.
+4. **`docs/CHEAT_SHEET.md` duplicates the generated sheet.** The dialog renders
+   `formulaSheetMarkdown()`; the Markdown file beside it is hand-written. Generate one from the other
+   or delete the copy.
+5. **`src/ui/MainWindow.cpp` is the largest file in the project** (~700 lines: dialogs, navigation,
+   screenshots, exports). Split it the way the layering guard splits everything else.
+6. **Selected navigation icons may lose contrast.** `assets/icons/nav/*.svg` carries one colour
+   (`#ebdbb2`); the checked button paints `#458588` behind it. Add a selected pixmap or a second
+   colour, and check it.
+7. **Release notes are static.** `.github/workflows/release.yml` carries one body for every version;
+   the 0.3.0 notes were written by hand after publishing. A `CHANGELOG.md` section read by the job
+   removes the hand step.
+8. **No verification line for the downloads.** `README.md` publishes three files with `sha256` and
+   never shows `sha256sum -c`. One line, and the artefacts become checkable.
+9. **Coverage stops at the core.** `.github/workflows/build.yml` measures `src/core` only; the two
+   dialogs and the screenshot runner are outside every measurement.
+10. **`docs/project/` lives inside the application repository.** Either its own repository or a
+    README that states the relationship; it is a course deliverable, not a source directory.
+11. **Catalogue chapters are English-only.** `src/core/FormulaSheet.cpp`: the new `Probability` and
+    `Distributions` headings have no Arabic, unlike the interface around them.
+12. **Small ones**: `packaging/build-appimage.sh` re-parses the version with `sed` instead of reading
+    `version.h`; there is no `NOTICE` gathering Walpole, Montgomery, Lucide and SQLite;
+    `--check-design-forms` does not assert that every entry has its icon; the CSV export has no test
+    of its headers or separator.
+
+### Correction to an earlier note
+
+The solver was said to lack the probability half of the course. It does not: `addition-rule`,
+`conditional-probability`, `binomial-mean`, `total-probability`, `bayes-rule` and `sample-size` were
+already in the catalogue, and a first attempt at adding them again produced duplicate ids — caught
+before merging, reverted. What is genuinely missing from the cheat sheet is seven entries:
+`complement-rule`, `bayes-theorem` (two cases), `binomial-variance`, `uniform-mean`,
+`exponential-cdf`, `correlation` and the interval half-width — each of which needs a chapter link in
+`src/core/StudyContent.cpp` as well as a catalogue entry.
+
