@@ -135,6 +135,13 @@ bool MainWindow::smokeVisitPages() {
         std::cerr << "sigmos smoke: the formula-solver run did not replay\n";
         return false;
     }
+    // The solver panel shows the working: formula, substitution, answer and the round-trip check.
+    const auto* working = findChild<QLabel*>(QStringLiteral("solverSubstitution"));
+    if (working == nullptr || working->text().count(QChar('\n')) != 3 ||
+        !working->text().contains(QStringLiteral("\u2713"))) {
+        std::cerr << "sigmos smoke: the formula solver shows no working\n";
+        return false;
+    }
     QCoreApplication::processEvents();
     if (session_.runs().size() != runsBefore) {
         std::cerr << "sigmos smoke: replaying a run logged a duplicate\n";

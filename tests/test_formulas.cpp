@@ -64,6 +64,17 @@ void testCatalogue() {
             CHECK(std::isfinite(result.value));
             CHECK(!result.formatted.empty());
             CHECK(result.error.empty());
+
+            // The working the panel shows: formula, substitution, answer — and the answer, put
+            // back through another form, reproduces what the student typed.
+            CHECK(result.steps.size() == 3);
+            CHECK(result.steps[0] == result.expression);
+            CHECK(result.steps[1] == result.substitution);
+            CHECK(result.steps[2] == form.symbol + " = " + result.formatted);
+            CHECK(result.checkOk);
+            if (formula.forms.size() >= 2) {
+                CHECK(!result.check.empty());
+            }
         }
     }
 
@@ -142,6 +153,47 @@ void testReferenceNumbers() {
     }
 }
 
+void testSolverSteps() {
+    const auto formulas = sigmos::formulaSheet();
+
+    // A three-form formula: the answer is checked through the symbol the student typed.
+    const sigmos::Formula* standardError = sigmos::findFormula(formulas, "standard-error");
+    CHECK(standardError != nullptr);
+    if (standardError != nullptr) {
+        const sigmos::SolveResult result =
+            sigmos::solveFormula(*standardError, "n", {{"SE", 2.0}, {"s", 9.6521648}});
+        CHECK(result.ok);
+        CHECK(result.steps.size() == 3);
+        CHECK(result.steps[0] == "n = (s/SE)^2");
+        CHECK(result.steps[1].rfind("n = ", 0) == 0);
+        CHECK(result.steps[1].find("9.65216") != std::string::npos);
+        CHECK(result.steps[2] == "n = " + result.formatted);
+        CHECK(near(result.value, 23.2911, 1e-3));
+        CHECK(result.checkOk);
+        CHECK(result.check.rfind("\u2713 SE = ", 0) == 0);
+    }
+
+    // A one-form formula has nothing to check against, and says so by leaving the line empty.
+    const sigmos::Formula* binomialSd = sigmos::findFormula(formulas, "binomial-sd");
+    CHECK(binomialSd != nullptr);
+    if (binomialSd != nullptr) {
+        const sigmos::SolveResult result = sigmos::solveFormula(
+            *binomialSd, binomialSd->forms.front().symbol, defaultsExcept(*binomialSd, ""));
+        CHECK(result.ok);
+        CHECK(result.steps.size() == 3);
+        CHECK(result.check.empty());
+        CHECK(result.checkOk);
+    }
+
+    // A failed solve carries no steps: there is nothing to show.
+    const sigmos::SolveResult missing =
+        standardError == nullptr ? sigmos::SolveResult()
+                                 : sigmos::solveFormula(*standardError, "n", {{"s", 1.0}});
+    CHECK(!missing.ok);
+    CHECK(missing.steps.empty());
+    CHECK(missing.check.empty());
+}
+
 void testErrors() {
     const auto formulas = sigmos::formulaSheet();
     const sigmos::Formula* standardError = sigmos::findFormula(formulas, "standard-error");
@@ -179,6 +231,7 @@ void testErrors() {
 int main() {
     testCatalogue();
     testReferenceNumbers();
+    testSolverSteps();
     testErrors();
 
     if (failures == 0) {

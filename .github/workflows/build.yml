@@ -35,6 +35,12 @@ jobs:
           done || true
           tail -40 cmake-build.log
 
+      # Warnings were invisible in CI: the build passed and nobody read the log. Every distinct
+      # warning becomes an annotation now, pointing at its file and line.
+      - name: Annotate warnings
+        if: always()
+        run: lua5.4 tools/annotate_warnings.lua cmake-build.log || true
+
       - name: Tests
         run: |
           set -o pipefail
@@ -249,6 +255,12 @@ jobs:
             echo "::error::${line}"
           done || true
           tail -40 cmake-build.log
+
+      # Warnings were invisible in CI: the build passed and nobody read the log. Every distinct
+      # warning becomes an annotation now, pointing at its file and line.
+      - name: Annotate warnings
+        if: always()
+        run: lua5.4 tools/annotate_warnings.lua cmake-build.log || true
 
       - name: Tests
         run: |
