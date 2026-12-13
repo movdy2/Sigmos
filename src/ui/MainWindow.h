@@ -62,7 +62,7 @@ private:
     void showStatus(const QString& text, const QString& state);
     void showNotice(const QString& text);
     void showAbout();
-    /// The Figma screens, converted by tools/qml_to_ui.lua, in a dialog of their own.
+    /// The Figma screens, converted to Qt Designer forms, in a dialog of their own.
     void showDesignPreview();
     void openDatabase();
     /// The page and window size the last session ended on, when the database remembers them.

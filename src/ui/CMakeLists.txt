@@ -16,8 +16,9 @@ set(SIGMOS_FORMS
     SessionPage.ui
 )
 
-# The screens exported from Figma and converted by `tools/qml_to_ui.lua`. They are reference forms:
-# the dialog shows them beside the workbench, and the text inside them is the design's own English.
+# The screens exported from Figma, converted once to forms: the dialog shows them beside the
+# workbench, and the text inside them is the design's own English. The pictures they paint live in
+# assets/design with the fonts in assets/fonts, bundled by assets/design.qrc.
 # Full paths: AUTOUIC resolves a relative form against the build directory, not the source one.
 set(SIGMOS_DESIGN_FORMS
     ${CMAKE_CURRENT_SOURCE_DIR}/design/MainShell.ui
@@ -60,7 +61,7 @@ sigmos_enable_warnings(sigmos_ui STRICT)
 add_executable(Sigmos
     ${CMAKE_SOURCE_DIR}/src/main.cpp
     ${CMAKE_SOURCE_DIR}/assets/assets.qrc
-    ${CMAKE_SOURCE_DIR}/figma/design.qrc)
+    ${CMAKE_SOURCE_DIR}/assets/design.qrc)
 target_link_libraries(Sigmos PRIVATE sigmos_ui)
 sigmos_enable_warnings(Sigmos STRICT)
 

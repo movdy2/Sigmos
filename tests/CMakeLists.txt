@@ -93,12 +93,6 @@ if(SIGMOS_LUA_EXECUTABLE)
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_citations.lua
                      --root ${CMAKE_SOURCE_DIR})
 
-    # The converted forms, their icons and the design's .qrc are generated: this fails when a source
-    # changes and the generated files were not rebuilt.
-    add_test(NAME lua_design_forms
-             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/qml_to_ui.lua --check
-             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-
     add_test(NAME lua_layering_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_layering.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_GUARD_FILES})
