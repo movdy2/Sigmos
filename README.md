@@ -16,7 +16,7 @@ Every tag builds three artefacts and publishes them on the [releases page](https
 
 | Platform | File | How |
 | --- | --- | --- |
-| Debian / Ubuntu | `sigmos_<version>_amd64.deb` | `sudo apt install ./sigmos_0.2.0_amd64.deb` |
+| Debian / Ubuntu | `sigmos_<version>_amd64.deb` | `sudo apt install ./sigmos_0.3.0_amd64.deb` |
 | Any x86-64 Linux | `Sigmos-x86_64.AppImage` | `chmod +x Sigmos-x86_64.AppImage && ./Sigmos-x86_64.AppImage` |
 | Windows 10/11 | `sigmos-<version>-windows-x64.zip` | unpack, run `Sigmos.exe` (the Qt libraries are inside) |
 
