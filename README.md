@@ -16,7 +16,7 @@ tests/        ctest suites: statistics, CSV, chart geometry, distributions, calc
               session model, session store, layering guard
 assets/       QSS theme + Qt resource file
 data/         lab04_scores.csv (36 exam scores: the lab_04 dataset)
-docs/         architecture, formulas, report/session formats
+docs/         architecture, formulas, remaining work, report/session formats
 ```
 
 ## Features
@@ -128,7 +128,7 @@ or defaults to the most populated numeric column.
 
 ## Tests
 
-`ctest` runs nine dependency-free binaries:
+`ctest` runs eleven dependency-free binaries:
 
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
 * **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
@@ -138,13 +138,21 @@ or defaults to the most populated numeric column.
 * **test_latex** — plain maths → LaTeX, validation, plain-text mirror, number formatting.
 * **test_session** — run bookkeeping, `.sigmos` round-trip, rejected files, report text.
 * **test_session_store** — atomic save, listing, reload, deletion, error paths.
+* **test_formulas** — the MATH 105 formula sheet: every formula has solver forms, substitution
+  evaluates to the documented value, missing inputs and non-positive scales are refused.
+* **test_study_content** — the course catalogue: book order, search, house style of the entries,
+  and the two-way link between chapters and the formula sheet.
 * **test_layering** — core/data stay Qt-free, no HTML, no optics, AUTOUIC enabled.
 
 With Lua installed, `lua_reference_values`, `lua_session_fixture` and `lua_layering_guard` join them.
 
 ## Status
 
-The engine, the store, the CLI, the Lua tools and all tests are in place. The Qt layer is being
-moved onto Designer `.ui` forms (the layout work for the Figma `lab_04` workbench is already
-mapped in `docs/ARCHITECTURE.md`); the current widget sources in `src/ui/` are the transition
-state and are replaced page by page.
+All five screens of the workbench are in place on Designer `.ui` forms — Study hub (chapters,
+formula solver, overview), Hypothesis test, Probability Lab, Notes and Session — on top of a
+Qt-free engine, store, CLI and Lua guards. What is still open is tracked in `docs/ROADMAP.md`:
+
+* the Arabic interface and RTL layout (the app is English-only today);
+* the lecture notes themselves, which the hub's chapter text still has to be reconciled with;
+* the course topics the engine does not compute yet — two-sample tests, goodness-of-fit and
+  ANOVA, regression — and the distributions beyond normal/binomial/Poisson.
