@@ -1,6 +1,7 @@
 #pragma once
 // Session model: saved runs, notes, written equations and the last export.
 // Serialisation lives here (pure C++) so the file format is unit tested without a GUI.
+#include <map>
 #include <string>
 #include <vector>
 
@@ -13,7 +14,21 @@ struct RunRecord {
     std::string description;  // "n = 36 · t-test · two-tailed"
     std::string result;       // "p = 0.0095 · REJECT H0"
     bool valid = true;
+    // The inputs that produced the run, so the page can be filled again from the activity log.
+    // Encoded with encodePayload(); empty when the page does not record its inputs.
+    std::string payload;
 };
+
+/// `key=value` pairs joined by `;`, with `%`, `;` and `=` percent-encoded inside a value, so a
+/// payload survives the session file and the database unchanged.
+std::string encodePayload(const std::vector<std::pair<std::string, std::string>>& fields);
+
+/// Parses encodePayload() output. False when the text is not a payload (no `=` in any field).
+bool decodePayload(const std::string& payload, std::map<std::string, std::string>& fields);
+
+/// The value for `key`, or `fallback` when the payload has no such field.
+std::string payloadValue(const std::map<std::string, std::string>& fields, const std::string& key,
+                         const std::string& fallback = std::string());
 
 /// A note the student wrote in the LaTeX editor.
 struct EquationNote {
@@ -27,7 +42,8 @@ class Session {
 public:
     /// Appends a run and returns it; ids continue after the highest existing id.
     RunRecord& addRun(const std::string& area, const std::string& description,
-                      const std::string& result, bool valid = true);
+                      const std::string& result, bool valid = true,
+                      const std::string& payload = std::string());
     const std::vector<RunRecord>& runs() const { return runs_; }
     std::size_t runCount() const { return runs_.size(); }
     /// Newest first, at most `count` entries.
