@@ -15,13 +15,18 @@
 #include <QScrollArea>
 #include <QVBoxLayout>
 
+#include <iostream>
+
 namespace sigmos::ui {
 
 namespace {
 
-/// One entry per converted form: the label the selector shows and the form behind it.
+/// One entry per converted form: the label the selector shows, the root the form builds and its size.
 struct Screen {
     const char* label;
+    const char* root;
+    int width;
+    int height;
     QWidget* (*build)();
 };
 
@@ -45,13 +50,13 @@ void loadDesignFonts() {
 }
 
 const Screen kScreens[] = {
-    {"Desktop assistant", &buildForm<Ui::MainShell>},
-    {"Component style guide", &buildForm<Ui::StyleGuide>},
-    {"One-sample t-test", &buildForm<Ui::OneSampleTTest>},
-    {"Two-sample t-test", &buildForm<Ui::TwoSampleTTest>},
-    {"One-sample, ready", &buildForm<Ui::OneSampleReady>},
-    {"One-sample, edited", &buildForm<Ui::OneSampleEdited>},
-    {"One-sample, input error", &buildForm<Ui::OneSampleInputError>},
+    {"Desktop assistant", "MainShell", 1280, 800, &buildForm<Ui::MainShell>},
+    {"Component style guide", "StyleGuide", 1280, 1213, &buildForm<Ui::StyleGuide>},
+    {"One-sample t-test", "OneSampleTTest", 1280, 800, &buildForm<Ui::OneSampleTTest>},
+    {"Two-sample t-test", "TwoSampleTTest", 1280, 800, &buildForm<Ui::TwoSampleTTest>},
+    {"One-sample, ready", "OneSampleReady", 1280, 800, &buildForm<Ui::OneSampleReady>},
+    {"One-sample, edited", "OneSampleEdited", 1280, 800, &buildForm<Ui::OneSampleEdited>},
+    {"One-sample, input error", "OneSampleInputError", 1280, 800, &buildForm<Ui::OneSampleInputError>},
 };
 
 } // namespace
@@ -62,6 +67,24 @@ QStringList DesignPreview::screenNames() {
         names << QString::fromLatin1(screen.label);
     }
     return names;
+}
+
+int DesignPreview::checkAllForms() {
+    int failures = 0;
+    for (const Screen& screen : kScreens) {
+        QWidget* page = screen.build();
+        const int widgets = static_cast<int>(page->findChildren<QWidget*>().size());
+        const bool built = page->objectName() == QLatin1String(screen.root)
+                           && page->width() == screen.width && page->height() == screen.height
+                           && widgets > 0;
+        std::cout << (built ? "design form ok: " : "design form broken: ") << screen.root << ' '
+                  << page->width << 'x' << page->height << " with " << widgets << " widgets\n";
+        if (!built) {
+            ++failures;
+        }
+        delete page;
+    }
+    return failures == 0 ? 0 : 1;
 }
 
 DesignPreview::DesignPreview(QWidget* parent) : QDialog(parent) {

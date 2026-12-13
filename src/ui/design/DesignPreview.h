@@ -20,6 +20,10 @@ public:
     /// The names the selector offers, in the order of the design project file.
     static QStringList screenNames();
 
+    /// Builds every form and checks it against the size and name the design states. `--check-design-forms`
+    /// runs this so ctest proves the screens come up, not only that they compile.
+    static int checkAllForms();
+
 private:
     void showScreen(int index);
 

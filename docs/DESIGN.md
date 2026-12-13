@@ -74,7 +74,10 @@ lua tools/qml_to_ui.lua --check   # fail if any generated file is out of date (c
 ```
 
 `ctest -R lua_design_forms` runs the check when a Lua interpreter is configured, so a change to a
-screen export cannot silently drift away from the forms the application compiles.
+screen export cannot silently drift away from the forms the application compiles. `ctest -R
+gui_design_forms` runs `Sigmos --check-design-forms`, which builds all seven forms offscreen and
+compares each root with the name and the size above — the screens are proven at run time, not only
+by the compiler.
 
 ## Known differences
 
