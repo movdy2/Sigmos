@@ -31,13 +31,17 @@ void printUsage() {
         << "  --column <name>        CSV column to use (default: score)\n"
         << "  --markdown             print the full Markdown report\n"
         << "\nProbability Lab:\n"
-        << "  --dist <kind>          normal | binomial | poisson (switches to probability mode)\n"
+        << "  --dist <kind>          normal | binomial | poisson | exponential | uniform | gamma\n"
+        << "                         | t | chi2 | f (switches to probability mode)\n"
         << "  --mu <value>           normal mean (default: 0)\n"
         << "  --sigma <value>        normal standard deviation (default: 1)\n"
         << "  --trials <count>       binomial number of trials (default: 10)\n"
         << "  --p <value>            binomial success probability (default: 0.5)\n"
         << "  --lambda <value>       poisson rate (default: 3)\n"
         << "  --x <value>            query point (default: mean / 5 / 2)\n"
+        << "  --shape <value>        gamma shape alpha (default: 2)\n"
+        << "  --df / --df2 <value>   student t and chi-square df, F numerator and denominator df\n"
+        << "  --a / --b <value>      uniform bounds (default: 0 and 1)\n"
         << "  --clt <n>              also simulate the CLT with samples of size n\n"
         << "\nTwo samples, chi-square and regression:\n"
         << "  --two-sample           two-sample t-test (pooled; add --welch for unequal spreads)\n"
@@ -385,7 +389,8 @@ int main(int argc, char** argv) {
                 settings.confidence = value > 1.0 ? value / 100.0 : value;
             }
         } else if (arg == "--mu" || arg == "--sigma" || arg == "--p" || arg == "--lambda" ||
-                   arg == "--x" || arg == "--trials") {
+                   arg == "--x" || arg == "--trials" || arg == "--df" || arg == "--df2" ||
+                   arg == "--shape" || arg == "--a" || arg == "--b") {
             double value = 0.0;
             if (!parseDouble(next(arg.c_str()), value)) {
                 std::cerr << "Invalid number for " << arg << "\n";
@@ -401,6 +406,16 @@ int main(int argc, char** argv) {
                 spec.rate = value;
             } else if (arg == "--trials") {
                 spec.trials = static_cast<int>(value);
+            } else if (arg == "--df") {
+                spec.degrees = value;
+            } else if (arg == "--df2") {
+                spec.degrees2 = value;
+            } else if (arg == "--shape") {
+                spec.shape = value;
+            } else if (arg == "--a") {
+                spec.lower = value;
+            } else if (arg == "--b") {
+                spec.upper = value;
             } else {
                 queryX = value;
                 hasX = true;
@@ -414,11 +429,37 @@ int main(int argc, char** argv) {
 
     if (probabilityMode) {
         if (!hasX) {
-            queryX = spec.kind == sigmos::DistributionKind::Normal
-                         ? spec.mean
-                         : (spec.kind == sigmos::DistributionKind::Binomial
-                                ? std::floor(spec.trials * spec.probability + 0.5)
-                                : std::floor(spec.rate + 0.5));
+            // A sensible default query point per kind: the mean, the mode, or the median.
+            switch (spec.kind) {
+            case sigmos::DistributionKind::Binomial:
+                queryX = std::floor(spec.trials * spec.probability + 0.5);
+                break;
+            case sigmos::DistributionKind::Poisson:
+                queryX = std::floor(spec.rate + 0.5);
+                break;
+            case sigmos::DistributionKind::Exponential:
+                queryX = 1.0 / spec.rate;
+                break;
+            case sigmos::DistributionKind::Uniform:
+                queryX = (spec.lower + spec.upper) / 2.0;
+                break;
+            case sigmos::DistributionKind::Gamma:
+                queryX = spec.shape / spec.rate;
+                break;
+            case sigmos::DistributionKind::StudentT:
+                queryX = 0.0;
+                break;
+            case sigmos::DistributionKind::ChiSquare:
+                queryX = spec.degrees;
+                break;
+            case sigmos::DistributionKind::F:
+                queryX = 1.0;
+                break;
+            case sigmos::DistributionKind::Normal:
+            default:
+                queryX = spec.mean;
+                break;
+            }
         }
         const sigmos::ProbabilityResult result = sigmos::evaluateProbability(spec, queryX);
         if (markdown) {

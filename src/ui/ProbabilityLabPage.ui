@@ -63,6 +63,60 @@
           <item row="0" column="1"><widget class="QLineEdit" name="rateEdit"><property name="text"><string>3</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
          </layout>
         </widget>
+        <widget class="QWidget" name="exponentialPage">
+         <layout class="QGridLayout" name="exponentialLayout">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="expRateCaption"><property name="text"><string>RATE λ</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="expRateEdit"><property name="text"><string>2</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="uniformPage">
+         <layout class="QGridLayout" name="uniformLayout">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="uniformLowerCaption"><property name="text"><string>LOWER a</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="uniformLowerEdit"><property name="text"><string>0</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="uniformUpperCaption"><property name="text"><string>UPPER b</string></property></widget></item>
+          <item row="1" column="1"><widget class="QLineEdit" name="uniformUpperEdit"><property name="text"><string>4</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="gammaPage">
+         <layout class="QGridLayout" name="gammaLayout">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="gammaShapeCaption"><property name="text"><string>SHAPE α</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="gammaShapeEdit"><property name="text"><string>2</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="gammaRateCaption"><property name="text"><string>RATE β</string></property></widget></item>
+          <item row="1" column="1"><widget class="QLineEdit" name="gammaRateEdit"><property name="text"><string>3</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="studentPage">
+         <layout class="QGridLayout" name="studentLayout">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="tDfCaption"><property name="text"><string>df</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="tDfEdit"><property name="text"><string>7</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="chiPage">
+         <layout class="QGridLayout" name="chiLayoutP">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="chiDfCaption"><property name="text"><string>df</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="chiDfEdit"><property name="text"><string>6</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="fPage">
+         <layout class="QGridLayout" name="fLayout">
+          <property name="horizontalSpacing"><number>8</number></property>
+          <property name="verticalSpacing"><number>8</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="fDf1Caption"><property name="text"><string>df1</string></property></widget></item>
+          <item row="0" column="1"><widget class="QLineEdit" name="fDf1Edit"><property name="text"><string>5</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="fDf2Caption"><property name="text"><string>df2</string></property></widget></item>
+          <item row="1" column="1"><widget class="QLineEdit" name="fDf2Edit"><property name="text"><string>10</string></property><property name="alignment"><set>Qt::AlignRight</set></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property></widget></item>
+         </layout>
+        </widget>
        </widget>
       </item>
       <item><widget class="QLabel" name="queryCaption"><property name="text"><string>QUERY POINT x</string></property></widget></item>

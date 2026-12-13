@@ -1,10 +1,14 @@
 #include "Distributions.h"
 
+#include "Inference.h"
+#include "Stats.h"
+
 #include "Format.h"
 #include "Stats.h"
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <cstdint>
 #include <sstream>
 
@@ -68,11 +72,19 @@ private:
     std::uint64_t state_;
 };
 
+bool isContinuousAtAll(DistributionKind kind) {
+    return kind != DistributionKind::Binomial && kind != DistributionKind::Poisson;
+}
+
 bool isWhole(double value) {
     return std::isfinite(value) && std::fabs(value - std::floor(value + 0.5)) < 1e-9;
 }
 
 } // namespace
+
+bool isDiscrete(DistributionKind kind) {
+    return kind == DistributionKind::Binomial || kind == DistributionKind::Poisson;
+}
 
 const char* distributionName(DistributionKind kind) {
     switch (kind) {
@@ -82,6 +94,18 @@ const char* distributionName(DistributionKind kind) {
         return "Binomial";
     case DistributionKind::Poisson:
         return "Poisson";
+    case DistributionKind::Exponential:
+        return "Exponential";
+    case DistributionKind::Uniform:
+        return "Uniform";
+    case DistributionKind::Gamma:
+        return "Gamma";
+    case DistributionKind::StudentT:
+        return "Student t";
+    case DistributionKind::ChiSquare:
+        return "Chi-square";
+    case DistributionKind::F:
+        return "F";
     }
     return "Normal";
 }
@@ -94,6 +118,18 @@ const char* distributionToken(DistributionKind kind) {
         return "binomial";
     case DistributionKind::Poisson:
         return "poisson";
+    case DistributionKind::Exponential:
+        return "exponential";
+    case DistributionKind::Uniform:
+        return "uniform";
+    case DistributionKind::Gamma:
+        return "gamma";
+    case DistributionKind::StudentT:
+        return "t";
+    case DistributionKind::ChiSquare:
+        return "chisquare";
+    case DistributionKind::F:
+        return "f";
     }
     return "normal";
 }
@@ -109,6 +145,30 @@ bool parseDistributionToken(const std::string& token, DistributionKind& out) {
     }
     if (token == "poisson") {
         out = DistributionKind::Poisson;
+        return true;
+    }
+    if (token == "exponential" || token == "exp") {
+        out = DistributionKind::Exponential;
+        return true;
+    }
+    if (token == "uniform") {
+        out = DistributionKind::Uniform;
+        return true;
+    }
+    if (token == "gamma") {
+        out = DistributionKind::Gamma;
+        return true;
+    }
+    if (token == "t" || token == "student" || token == "studentt") {
+        out = DistributionKind::StudentT;
+        return true;
+    }
+    if (token == "chisquare" || token == "chi2" || token == "chi") {
+        out = DistributionKind::ChiSquare;
+        return true;
+    }
+    if (token == "f" || token == "fisher") {
+        out = DistributionKind::F;
         return true;
     }
     return false;
@@ -128,6 +188,39 @@ DistributionStats distributionStats(const DistributionSpec& spec) {
     case DistributionKind::Poisson:
         stats.mean = spec.rate;
         stats.variance = spec.rate;
+        break;
+    case DistributionKind::Exponential:
+        stats.mean = 1.0 / spec.rate;
+        stats.variance = stats.mean * stats.mean;
+        break;
+    case DistributionKind::Uniform:
+        stats.mean = (spec.lower + spec.upper) / 2.0;
+        stats.variance = (spec.upper - spec.lower) * (spec.upper - spec.lower) / 12.0;
+        break;
+    case DistributionKind::Gamma:
+        stats.mean = spec.shape / spec.rate;
+        stats.variance = spec.shape / (spec.rate * spec.rate);
+        break;
+    case DistributionKind::StudentT:
+        stats.mean = 0.0;
+        stats.variance = spec.degrees > 2.0 ? spec.degrees / (spec.degrees - 2.0)
+                                            : std::numeric_limits<double>::infinity();
+        break;
+    case DistributionKind::ChiSquare:
+        stats.mean = spec.degrees;
+        stats.variance = 2.0 * spec.degrees;
+        break;
+    case DistributionKind::F:
+        stats.mean = spec.degrees2 > 2.0 ? spec.degrees2 / (spec.degrees2 - 2.0)
+                                         : std::numeric_limits<double>::infinity();
+        if (spec.degrees2 > 4.0) {
+            const double d1 = spec.degrees;
+            const double d2 = spec.degrees2;
+            stats.variance = 2.0 * d2 * d2 * (d1 + d2 - 2.0) /
+                             (d1 * (d2 - 2.0) * (d2 - 2.0) * (d2 - 4.0));
+        } else {
+            stats.variance = std::numeric_limits<double>::infinity();
+        }
         break;
     }
     stats.sd = std::sqrt(std::max(0.0, stats.variance));
@@ -156,6 +249,38 @@ std::vector<std::string> validateDistribution(const DistributionSpec& spec) {
     case DistributionKind::Poisson:
         if (!std::isfinite(spec.rate) || spec.rate <= 0.0) {
             issues.push_back("The rate lambda must be greater than 0.");
+        }
+        break;
+    case DistributionKind::Exponential:
+        if (!std::isfinite(spec.rate) || spec.rate <= 0.0) {
+            issues.push_back("The rate lambda must be greater than 0.");
+        }
+        break;
+    case DistributionKind::Uniform:
+        if (!std::isfinite(spec.lower) || !std::isfinite(spec.upper) || spec.upper <= spec.lower) {
+            issues.push_back("The upper bound b must be greater than the lower bound a.");
+        }
+        break;
+    case DistributionKind::Gamma:
+        if (!std::isfinite(spec.shape) || spec.shape <= 0.0) {
+            issues.push_back("The shape alpha must be greater than 0.");
+        }
+        if (!std::isfinite(spec.rate) || spec.rate <= 0.0) {
+            issues.push_back("The rate beta must be greater than 0.");
+        }
+        break;
+    case DistributionKind::StudentT:
+    case DistributionKind::ChiSquare:
+        if (!std::isfinite(spec.degrees) || spec.degrees <= 0.0) {
+            issues.push_back("The degrees of freedom must be greater than 0.");
+        }
+        break;
+    case DistributionKind::F:
+        if (!std::isfinite(spec.degrees) || spec.degrees <= 0.0) {
+            issues.push_back("The numerator degrees of freedom must be greater than 0.");
+        }
+        if (!std::isfinite(spec.degrees2) || spec.degrees2 <= 0.0) {
+            issues.push_back("The denominator degrees of freedom must be greater than 0.");
         }
         break;
     }
@@ -230,6 +355,50 @@ double probabilityAt(const DistributionSpec& spec, double x) {
         return binomialMass(spec.trials, spec.probability, static_cast<int>(std::lround(x)));
     case DistributionKind::Poisson:
         return poissonMass(spec.rate, static_cast<int>(std::lround(x)));
+    case DistributionKind::Exponential:
+        return x < 0.0 ? 0.0 : spec.rate * std::exp(-spec.rate * x);
+    case DistributionKind::Uniform:
+        return x < spec.lower || x > spec.upper ? 0.0 : 1.0 / (spec.upper - spec.lower);
+    case DistributionKind::Gamma: {
+        if (x < 0.0) {
+            return 0.0;
+        }
+        if (x == 0.0) {
+            return spec.shape < 1.0 ? std::numeric_limits<double>::infinity()
+                   : spec.shape == 1.0
+                       ? spec.rate
+                       : 0.0;
+        }
+        return std::exp(spec.shape * std::log(spec.rate) + (spec.shape - 1.0) * std::log(x) -
+                        spec.rate * x - std::lgamma(spec.shape));
+    }
+    case DistributionKind::StudentT:
+        return sigmos::studentTPdf(x, spec.degrees);
+    case DistributionKind::ChiSquare: {
+        if (x < 0.0) {
+            return 0.0;
+        }
+        const double half = spec.degrees / 2.0;
+        if (x == 0.0) {
+            return half < 1.0 ? std::numeric_limits<double>::infinity()
+                   : half == 1.0
+                       ? 0.5
+                       : 0.0;
+        }
+        return std::exp((half - 1.0) * std::log(x) - x / 2.0 - half * std::log(2.0) -
+                        std::lgamma(half));
+    }
+    case DistributionKind::F: {
+        if (x <= 0.0) {
+            return 0.0;
+        }
+        const double d1 = spec.degrees;
+        const double d2 = spec.degrees2;
+        const double logBeta = std::lgamma(d1 / 2.0) + std::lgamma(d2 / 2.0) -
+                               std::lgamma((d1 + d2) / 2.0);
+        return std::exp((d1 / 2.0) * std::log(d1 / d2) + (d1 / 2.0 - 1.0) * std::log(x) -
+                        ((d1 + d2) / 2.0) * std::log(1.0 + d1 * x / d2) - logBeta);
+    }
     }
     return 0.0;
 }
@@ -242,8 +411,61 @@ double cumulativeAt(const DistributionSpec& spec, double x) {
         return binomialCdf(spec.trials, spec.probability, static_cast<int>(std::floor(x + 1e-9)));
     case DistributionKind::Poisson:
         return poissonCdf(spec.rate, static_cast<int>(std::floor(x + 1e-9)));
+    case DistributionKind::Exponential:
+        return x <= 0.0 ? 0.0 : 1.0 - std::exp(-spec.rate * x);
+    case DistributionKind::Uniform:
+        if (x <= spec.lower) {
+            return 0.0;
+        }
+        if (x >= spec.upper) {
+            return 1.0;
+        }
+        return (x - spec.lower) / (spec.upper - spec.lower);
+    case DistributionKind::Gamma:
+        return x <= 0.0 ? 0.0 : sigmos::chiSquareCdf(2.0 * spec.rate * x, 2.0 * spec.shape);
+    case DistributionKind::StudentT:
+        return sigmos::studentTCdf(x, spec.degrees);
+    case DistributionKind::ChiSquare:
+        return sigmos::chiSquareCdf(x, spec.degrees);
+    case DistributionKind::F:
+        return sigmos::fCdf(x, spec.degrees, spec.degrees2);
     }
     return 0.0;
+}
+
+double distributionQuantile(const DistributionSpec& spec, double p) {
+    if (!(p > 0.0 && p < 1.0)) {
+        return 0.0;
+    }
+    switch (spec.kind) {
+    case DistributionKind::Normal:
+        return normalQuantile(p, spec.mean, spec.spread);
+    case DistributionKind::Uniform:
+        return spec.lower + p * (spec.upper - spec.lower);
+    case DistributionKind::StudentT:
+        return sigmos::studentTQuantile(p, spec.degrees);
+    default:
+        break;
+    }
+    if (!isContinuousAtAll(spec.kind)) {
+        return 0.0;
+    }
+    // The positive continuous kinds (exponential, gamma, chi-square, F) are monotone, so a
+    // bisection on the CDF is exact to double precision and needs no special functions.
+    double low = 0.0;
+    double high = 1.0;
+    while (cumulativeAt(spec, high) < p && high < 1.0e12) {
+        high *= 2.0;
+    }
+    for (int i = 0; i < 200; ++i) {
+        const double mid = 0.5 * (low + high);
+        if (cumulativeAt(spec, mid) < p) {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    return 0.5 * (low + high);
 }
 
 ProbabilityResult evaluateProbability(const DistributionSpec& spec, double x) {
@@ -254,7 +476,7 @@ ProbabilityResult evaluateProbability(const DistributionSpec& spec, double x) {
     if (!std::isfinite(x)) {
         result.issues.push_back("The query point x must be a finite number.");
     }
-    if (spec.kind != DistributionKind::Normal && isWhole(x) && x < 0.0) {
+    if (isDiscrete(spec.kind) && isWhole(x) && x < 0.0) {
         result.issues.push_back("A discrete query point cannot be negative.");
     }
     if (spec.kind == DistributionKind::Binomial && isWhole(x) && x > spec.trials) {
@@ -264,7 +486,7 @@ ProbabilityResult evaluateProbability(const DistributionSpec& spec, double x) {
         return result;
     }
 
-    if (spec.kind != DistributionKind::Normal && !isWhole(x)) {
+    if (isDiscrete(spec.kind) && !isWhole(x)) {
         result.issues.push_back("A discrete distribution needs a whole-number query point k.");
         return result;
     }
@@ -274,9 +496,9 @@ ProbabilityResult evaluateProbability(const DistributionSpec& spec, double x) {
     result.lowerTail = cumulativeAt(spec, x);
     result.upperTail = std::max(0.0, 1.0 - result.lowerTail);
     // For a continuous kind P(X < x) and P(X <= x) agree; only the discrete kinds subtract the mass.
-    result.strictLower = spec.kind == DistributionKind::Normal
-                             ? result.lowerTail
-                             : std::max(0.0, result.lowerTail - result.density);
+    result.strictLower = isDiscrete(spec.kind)
+                             ? std::max(0.0, result.lowerTail - result.density)
+                             : result.lowerTail;
     result.complement = 1.0 - result.lowerTail;
     result.ok = true;
     return result;
@@ -284,18 +506,40 @@ ProbabilityResult evaluateProbability(const DistributionSpec& spec, double x) {
 
 std::vector<PlotPoint> densityCurve(const DistributionSpec& spec, int sigmaSpan, int points) {
     std::vector<PlotPoint> curve;
-    if (spec.kind != DistributionKind::Normal || !(spec.spread > 0.0)) {
+    if (!isContinuousAtAll(spec.kind)) {
         return curve;
     }
     const int count = std::max(3, points);
-    const int span = std::max(1, sigmaSpan);
-    const double low = spec.mean - span * spec.spread;
-    const double high = spec.mean + span * spec.spread;
+
+    double low = 0.0;
+    double high = 1.0;
+    if (spec.kind == DistributionKind::Normal) {
+        if (!(spec.spread > 0.0)) {
+            return curve;
+        }
+        const int span = std::max(1, sigmaSpan);
+        low = spec.mean - span * spec.spread;
+        high = spec.mean + span * spec.spread;
+    } else if (spec.kind == DistributionKind::Uniform) {
+        if (!(spec.upper > spec.lower)) {
+            return curve;
+        }
+        low = spec.lower;
+        high = spec.upper;
+    } else {
+        low = distributionQuantile(spec, 0.0005);
+        high = distributionQuantile(spec, 0.9995);
+        if (!(high > low)) {
+            return curve;
+        }
+    }
+
     curve.reserve(static_cast<std::size_t>(count));
     for (int i = 0; i < count; ++i) {
         const double x = low + (high - low) * static_cast<double>(i) /
                                    static_cast<double>(count - 1);
-        curve.push_back({x, normalDensity(spec.mean, spec.spread, x)});
+        const double y = probabilityAt(spec, x);
+        curve.push_back({x, std::isfinite(y) ? y : 0.0});
     }
     return curve;
 }
@@ -388,6 +632,16 @@ CltResult simulateSampling(const DistributionSpec& spec, int sampleSize, int tri
             case DistributionKind::Poisson:
                 total += rng.poisson(spec.rate);
                 break;
+            case DistributionKind::Exponential:
+            case DistributionKind::Uniform:
+            case DistributionKind::Gamma:
+            case DistributionKind::StudentT:
+            case DistributionKind::ChiSquare:
+            case DistributionKind::F:
+                // Inverse transform: the quantile of a uniform draw is a draw from the
+                // distribution, and it keeps one code path for the six continuous kinds.
+                total += distributionQuantile(spec, 0.0001 + 0.9998 * rng.uniform());
+                break;
             }
         }
         result.means.push_back(total / static_cast<double>(sampleSize));
@@ -411,7 +665,25 @@ std::string parameterSummary(const DistributionSpec& spec) {
         out << "n = " << spec.trials << "  p = " << Format::fixed(spec.probability, 3);
         break;
     case DistributionKind::Poisson:
+    case DistributionKind::Exponential:
         out << "lambda = " << Format::fixed(spec.rate, 2);
+        break;
+    case DistributionKind::Uniform:
+        out << "a = " << Format::fixed(spec.lower, 2) << "  b = " << Format::fixed(spec.upper, 2);
+        break;
+    case DistributionKind::Gamma:
+        out << "alpha = " << Format::fixed(spec.shape, 2) << "  beta = "
+            << Format::fixed(spec.rate, 2);
+        break;
+    case DistributionKind::StudentT:
+        out << "df = " << Format::fixed(spec.degrees, 1);
+        break;
+    case DistributionKind::ChiSquare:
+        out << "df = " << Format::fixed(spec.degrees, 1);
+        break;
+    case DistributionKind::F:
+        out << "df1 = " << Format::fixed(spec.degrees, 1) << "  df2 = "
+            << Format::fixed(spec.degrees2, 1);
         break;
     }
     return out.str();
