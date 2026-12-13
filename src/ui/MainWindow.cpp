@@ -95,6 +95,25 @@ bool MainWindow::smokeVisitPages() {
         return false;
     }
 
+    // A lone '&' in a button label is a keyboard mnemonic, not text: it disappears and underlines
+    // the letter after it, which is how "Notes & calculator" once rendered as "Notes calculator".
+    for (QAbstractButton* button : navGroup_->buttons()) {
+        const QString label = button->text();
+        for (int index = 0; index < label.size();) {
+            if (label[index] != QLatin1Char('&')) {
+                ++index;
+                continue;
+            }
+            if (index + 1 < label.size() && label[index + 1] == QLatin1Char('&')) {
+                index += 2;   // a doubled ampersand is how a literal one is written
+                continue;
+            }
+            std::cerr << "sigmos smoke: the nav label '" << label.toStdString()
+                      << "' carries a mnemonic marker instead of an ampersand\n";
+            return false;
+        }
+    }
+
     const sigmos::Language saved = language_;
     const int pages = static_cast<int>(navGroup_->buttons().size());
     for (int index = 0; index < pages; ++index) {
@@ -114,6 +133,11 @@ bool MainWindow::smokeVisitPages() {
 
     showPage(0);
     QCoreApplication::processEvents();
+
+    if (!studyHubPage_->placeholderHidden()) {
+        std::cerr << "sigmos smoke: the chapter help text is still shown behind an open chapter\n";
+        return false;
+    }
 
     // The widgets the last few batches added: a renamed field or a dropped form shows up here.
     const QStringList widgets = {
@@ -260,12 +284,25 @@ bool MainWindow::compareScreens(const QString& directory) {
                 continue;
             }
             qint64 moved = 0;
+            // Where the pixels moved, not only how many: a caret, a scrollbar and a redrawn chart all
+            // look the same in a count and nothing alike in a rectangle.
+            int left_ = fresh.width();
+            int right_ = -1;
+            int top_ = fresh.height();
+            int bottom_ = -1;
             for (int y = 0; y < fresh.height(); ++y) {
                 const auto* left = reinterpret_cast<const QRgb*>(fresh.constScanLine(y));
                 const auto* right = reinterpret_cast<const QRgb*>(baseline.constScanLine(y));
                 for (int x = 0; x < fresh.width(); ++x) {
                     if (channelDistance(left[x], right[x]) > kChannelTolerance) {
                         ++moved;
+                        if (moved <= 6) {
+                            std::cerr << "  moved at " << x << ',' << y << '\n';
+                        }
+                        left_ = std::min(left_, x);
+                        right_ = std::max(right_, x);
+                        top_ = std::min(top_, y);
+                        bottom_ = std::max(bottom_, y);
                     }
                 }
             }
@@ -274,7 +311,9 @@ bool MainWindow::compareScreens(const QString& directory) {
                 100.0 * static_cast<double>(moved) / (static_cast<double>(fresh.width()) * fresh.height());
             if (share > kMaxMovedPercent) {
                 std::cerr << "sigmos screenshots: " << name.toStdString() << " moved ("
-                          << QString::number(share, 'f', 3).toStdString() << "% of the pixels)\n";
+                          << QString::number(share, 'f', 3).toStdString() << "% of the pixels, "
+                          << moved << " px in x=" << left_ << ".." << right_ << ", y=" << top_
+                          << ".." << bottom_ << ")\n";
                 ok = false;
             }
         }

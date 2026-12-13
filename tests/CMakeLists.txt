@@ -33,7 +33,10 @@ if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
 
     # Screenshot regression: the baselines are PNGs a person reviews and commits, so the check
     # turns itself on the moment they are there. `Sigmos --screenshots <dir>` writes the candidates.
-    if(EXISTS ${CMAKE_SOURCE_DIR}/tests/screenshots/baseline)
+    # They were rendered by the Linux Qt (`tools/screenshots.yml`, `build.yml`): another platform's
+    # text stack moves glyph edges, so a comparison there would report a difference that is not a
+    # defect. The Qt 6.5 job takes the same view and renders against itself instead.
+    if(EXISTS ${CMAKE_SOURCE_DIR}/tests/screenshots/baseline AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
         add_test(NAME gui_screenshots
                  COMMAND Sigmos --check-screenshots ${CMAKE_SOURCE_DIR}/tests/screenshots/baseline)
         set_tests_properties(gui_screenshots PROPERTIES

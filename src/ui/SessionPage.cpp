@@ -79,6 +79,12 @@ void SessionPage::connectSignals() {
 }
 
 QString SessionPage::timestamp() const {
+    // A screen that prints the current minute can never match a baseline, so the headless modes pin
+    // the clock before the window is built (`SIGMOS_TIMESTAMP`).
+    const QByteArray pinned = qgetenv("SIGMOS_TIMESTAMP");
+    if (!pinned.isEmpty()) {
+        return QString::fromUtf8(pinned);
+    }
     return QDate::currentDate().toString(QStringLiteral("yyyy-MM-dd")) + QStringLiteral(" ") +
            QTime::currentTime().toString(QStringLiteral("HH:mm"));
 }
