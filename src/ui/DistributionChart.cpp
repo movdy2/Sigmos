@@ -54,7 +54,7 @@ void DistributionChart::setPlot(const CurvePlot& plot) {
     plot_ = plot;
     setAccessibleDescription(
         QStringLiteral("Statistic %1 against %2, axis from %3 to %4.")
-            .arg(QString::number(plot.statistic, 'f', 4), QString::number(plot.critical, 'f', 4),
+            .arg(QString::number(plot.statistic, 'f', 4), QString::number(plot.criticalValue, 'f', 4),
                  QString::number(plot.xMin, 'f', 2), QString::number(plot.xMax, 'f', 2)));
     update();
 }
