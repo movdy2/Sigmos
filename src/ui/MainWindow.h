@@ -62,6 +62,7 @@ private:
     void showStatus(const QString& text, const QString& state);
     void showNotice(const QString& text);
     void showAbout();
+    void showFormulaSheet();
     /// The Figma screens, converted to Qt Designer forms, in a dialog of their own.
     void showDesignPreview();
     void openDatabase();

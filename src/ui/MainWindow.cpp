@@ -31,6 +31,11 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QFile>
+#include <QFileDialog>
+#include <QPlainTextEdit>
+#include <QVBoxLayout>
+#include <QDialogButtonBox>
+#include <QDialog>
 #include <QHash>
 #include <QDir>
 #include <QImage>
@@ -644,6 +649,7 @@ void MainWindow::connectActions() {
     connect(ui_->actionShowNotes, &QAction::triggered, this, [this] { showPage(4); });
     connect(ui_->actionShowSession, &QAction::triggered, this, [this] { showPage(5); });
     connect(ui_->actionAbout, &QAction::triggered, this, &MainWindow::showAbout);
+    connect(ui_->actionFormulaSheet, &QAction::triggered, this, &MainWindow::showFormulaSheet);
     connect(ui_->actionDesignPreview, &QAction::triggered, this, &MainWindow::showDesignPreview);
     connect(ui_->actionLanguage, &QAction::triggered, this, &MainWindow::toggleLanguage);
 }
@@ -716,6 +722,48 @@ void MainWindow::showAbout() {
     box.setText(text);
     box.setStandardButtons(QMessageBox::Ok);
     box.exec();
+}
+
+void MainWindow::showFormulaSheet() {
+    // The document is the catalogue, generated rather than transcribed: a formula the solver cannot
+    // evaluate cannot appear here, which is the whole point of building the sheet in the engine.
+    const QString markdown =
+        QString::fromStdString(sigmos::formulaSheetMarkdown(sigmos::formulaSheet()));
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("Formula sheet"));
+    auto* layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(0, 0, 0, 0);
+    auto* view = new QPlainTextEdit(&dialog);
+    view->setPlainText(markdown);
+    view->setReadOnly(true);
+    view->setLineWrapMode(QPlainTextEdit::NoWrap);
+    layout->addWidget(view);
+
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+    QPushButton* save = buttons->addButton(QStringLiteral("SHEET .MD"), QDialogButtonBox::ActionRole);
+    connect(save, &QPushButton::clicked, &dialog, [this, markdown] {
+        const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Formula sheet"),
+                                                          QStringLiteral("sigmos-formulas.md"),
+                                                          QStringLiteral("Markdown (*.md)"));
+        if (path.isEmpty()) {
+            return;
+        }
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            QMessageBox::warning(this, QStringLiteral("Formula sheet"),
+                                 QStringLiteral("Cannot write %1").arg(path));
+            return;
+        }
+        file.write(markdown.toUtf8());
+        file.close();
+    });
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+    applyLanguage(dialog, language_);
+    dialog.resize(kScreenWidth / 2, kScreenHeight * 2 / 3);
+    dialog.exec();
 }
 
 void MainWindow::refreshSidebar() {
