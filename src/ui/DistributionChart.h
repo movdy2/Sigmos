@@ -9,6 +9,8 @@
 namespace sigmos::ui {
 
 class DistributionChart : public QWidget {
+    Q_OBJECT
+
 public:
     explicit DistributionChart(QWidget* parent = nullptr);
 
