@@ -199,7 +199,7 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       distribution Qt and builds, tests and smoke-tests the same tree against it, so an API newer
       than the LTS line fails on the pull request instead of on a course machine.
 - [x] **Packaging, first stage.** `GNUInstallDirs` install rules for the binary, the stylesheet,
-      the `data/` folder, `packaging/sigmos.desktop` and `packaging/sigmos.svg` (also compiled into
+      the `data/` folder, `packaging/sigmos.desktop` and `assets/icons/sigmos.svg` (also compiled into
       the resource bundle and used as the window icon); CI installs into `$PWD/stage` and asserts
       every file lands.
 - [x] **Packaging, second stage.** `cpack -G DEB` builds `sigmos_<version>_<arch>.deb` from the
@@ -215,12 +215,11 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P4 — the design, after the conversion
 
-- [ ] **The palette follows the style guide.** `docs/ARCHITECTURE.md` lists the theme tokens the
-      window paints with; the style guide the export drew them from is the authority. Where they
-      differ — the guide's accent is `#83a598`, the window's `#458588` — choose one and make
-      `assets/styles/sigmos.qss` say it everywhere. Done when the tokens in the documentation, the
-      stylesheet and `src/ui/Theme.cpp` agree, and the twelve page baselines have been re-rendered
-      once to match (the bootstrap step in `build.yml` does that when the folder is empty).
+- [x] **The palette follows the style guide.** The guide names seven colours and the window used six
+      of them: its LCD surface was `#28333b` where the design says `#20333b`. `assets/styles/sigmos.qss`
+      now says `#20333b` everywhere, the twelve page baselines were re-rendered once to match, and
+      `docs/ARCHITECTURE.md` lists the seven as tokens that are not allowed to drift, with the shades
+      derived from them.
 - [x] **The design screens have pixel baselines.** `Sigmos --screenshots` writes `design_<root>.png`
       for the seven forms and `--check-design-screenshots` compares them with
       `tests/screenshots/design` at the pages' tolerance (12 per channel, ≤ 0.05 % moved); ctest
@@ -230,7 +229,7 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 - [x] **`docs/ARCHITECTURE.md` describes the resources.** The file jumped from the pages to the course
       content and never said where a picture, a font or the stylesheet comes from; it now has a
       Resources section naming both bundles, their prefixes and why they ride on the executable.
-- [ ] **The icon lives with the assets.** `packaging/sigmos.svg` is the only asset outside `assets/`;
+- [x] **The icon lives with the assets.** `packaging/sigmos.svg` is the only asset outside `assets/`;
       move it to `assets/icons/sigmos.svg` and update `assets/assets.qrc`, the `install(FILES …)` rule
       in `src/ui/CMakeLists.txt` and the two `install -m` lines of `packaging/build-appimage.sh`.
       Done when the install tree still has `share/icons/hicolor/scalable/apps/sigmos.svg` and
