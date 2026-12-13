@@ -346,10 +346,13 @@ qreal drawRow(QPainter& painter, const QFont& base, const Row& row, qreal x, qre
 LatexPreview::LatexPreview(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("latexPreview"));
     setMinimumHeight(120);
+    setAccessibleName(QStringLiteral("LaTeX preview"));
+    setAccessibleDescription(QStringLiteral("No formula yet."));
 }
 
 void LatexPreview::setLatex(const QString& latex) {
     latex_ = latex;
+    setAccessibleDescription(latex.isEmpty() ? QStringLiteral("No formula yet.") : latex);
     update();
 }
 

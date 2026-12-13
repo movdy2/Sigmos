@@ -29,39 +29,6 @@ QString fmt(const std::string& text) {
     return QString::fromStdString(text);
 }
 
-/// Minimal plain-text print target: the report is drawn with QPainter, never HTML.
-void printPlainText(QWidget* parent, const QString& title, const QString& text) {
-    QPrinter printer;
-    printer.setDocName(title);
-    QPrintDialog dialog(&printer, parent);
-    dialog.setWindowTitle(QStringLiteral("Print report"));
-    if (dialog.exec() != QDialog::Accepted) {
-        return;
-    }
-    QPainter painter;
-    if (!painter.begin(&printer)) {
-        return;
-    }
-    painter.setRenderHint(QPainter::TextAntialiasing, true);
-    const QRectF page = printer.pageRect(QPrinter::DevicePixel);
-    const QFont body(QStringLiteral("DejaVu Sans Mono"), 9);
-    painter.setFont(body);
-    QFontMetricsF metrics(body);
-    const qreal lineHeight = metrics.lineSpacing();
-    const qreal margin = 36.0;
-    qreal y = margin;
-    const QStringList lines = text.split(QChar('\n'));
-    for (const QString& line : lines) {
-        if (y + lineHeight > page.height() - margin) {
-            printer.newPage();
-            y = margin;
-        }
-        painter.drawText(QPointF(margin, y + metrics.ascent()), line);
-        y += lineHeight;
-    }
-    painter.end();
-}
-
 } // namespace
 
 SessionPage::SessionPage(QWidget* parent) : QWidget(parent), ui_(new Ui::SessionPage) {
@@ -104,6 +71,7 @@ void SessionPage::connectSignals() {
     connect(ui_->btnOpenSession, &QPushButton::clicked, this, &SessionPage::openSelectedSession);
     connect(ui_->btnDeleteSession, &QPushButton::clicked, this, &SessionPage::deleteSelectedSession);
     connect(ui_->btnExportSession, &QPushButton::clicked, this, &SessionPage::exportCurrentSession);
+    connect(ui_->btnExportRunsCsv, &QPushButton::clicked, this, &SessionPage::exportRunsCsv);
     connect(ui_->btnPrintSession, &QPushButton::clicked, this, &SessionPage::printReport);
     connect(ui_->sessionList, &QListWidget::itemDoubleClicked, this,
             [this](QListWidgetItem*) { openSelectedSession(); });
@@ -307,6 +275,33 @@ void SessionPage::exportCurrentSession() {
     file.close();
     session_->setLastExport(path.toStdString());
     setStatusLine(QStringLiteral("exported %1").arg(QFileInfo(path).fileName()));
+}
+
+void SessionPage::exportRunsCsv() {
+    if (session_ == nullptr) {
+        return;
+    }
+    if (session_->runCount() == 0) {
+        emit noticeRequested(QStringLiteral("There is no run to export yet."));
+        return;
+    }
+    const QString path = askSavePath(this, QStringLiteral("Export the activity log"),
+                                     QStringLiteral("CSV (*.csv);;All files (*)"),
+                                     QStringLiteral("sigmos-runs.csv"));
+    if (path.isEmpty()) {
+        return;
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        emit noticeRequested(QStringLiteral("Could not write %1").arg(path));
+        return;
+    }
+    QTextStream stream(&file);
+    stream << fmt(runsCsv(*session_));
+    file.close();
+    session_->setLastExport(path.toStdString());
+    setStatusLine(QStringLiteral("exported %1").arg(QFileInfo(path).fileName()));
+    emit statusChanged(QStringLiteral("activity log exported"), QStringLiteral("calculation"));
 }
 
 void SessionPage::printReport() {

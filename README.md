@@ -23,8 +23,9 @@ docs/         architecture, formulas, remaining work, report/session formats
 
 * **Study hub** — the opening screen: the eleven course chapters in textbook order (Walpole 9e)
   with objectives, one-statement sections and formulas, a searchable chapter list, a formula
-  solver that substitutes known values and evaluates the expression, and a *Tables* tab with the
-  chapter 8 critical values (t beside z, chi-square, F) computed from the engine.
+  solver that substitutes known values and evaluates the expression, a *Tables* tab with the
+  chapter 8 critical values (t beside z, chi-square, F) computed from the engine, and a study sheet
+  per chapter that exports as Markdown (**SHEET .MD**) or prints as plain text (**PRINT / PDF**).
 
 **Probability Lab** — nine families: Normal, Binomial, Poisson, Exponential, Uniform, Gamma,
 Student t, Chi-square and F:
@@ -63,9 +64,10 @@ LaTeX preview (no web engine), and a scientific calculator with history and `Ans
 mirrors the layout right-to-left and keeps numbers, formulas and charts left-to-right; the choice
 is stored and restored on the next start. Textbook content stays in the language of the book.
 
-**Reports and sessions** — Markdown results, CSV export, a printable plain-text session report
-painted through `QPrinter`/`QPdfWriter` (never HTML), and `.sigmos` session files
-(`run` / `equation` / `notes` entries) written atomically by `src/data`.
+**Reports and sessions** — Markdown results, CSV export, the activity log as an RFC 4180 CSV (one
+row per saved run), a printable plain-text session report painted through `QPrinter`/`QPdfWriter`
+(never HTML), and `.sigmos` session files (`run` / `equation` / `notes` entries) written atomically
+by `src/data`.
 
 **One database for the data and the course** — `src/data/Database` keeps the session (runs,
 equations, notes, title, last export) and the course content (the formula sheet with its forms and
@@ -167,7 +169,7 @@ or defaults to the most populated numeric column.
 
 ## Tests
 
-`ctest` runs sixteen dependency-free binaries:
+`ctest` runs sixteen dependency-free binaries, plus `gui_smoke` when Qt is available:
 
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
 * **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
@@ -187,6 +189,9 @@ or defaults to the most populated numeric column.
   both directions, and the language tags.
 * **test_estimation** — one-sided and two-sided intervals, a proportion interval, sample sizes.
 * **test_sampling** — the chapter 8 table: t beside z, chi-square and F critical values.
+* **gui_smoke** — `Sigmos --smoke` under the offscreen platform: every page builds, each page's
+  reset computes, the interface survives a switch to Arabic and back, the widgets added by name are
+  present, and the three painted canvases carry accessible names.
 * **test_inference** — two-sample pooled and Welch, paired, chi-square goodness-of-fit and
   independence, the chi-square and F CDF/quantile tables, one-way ANOVA and the regression line,
   all against reference values computed independently.

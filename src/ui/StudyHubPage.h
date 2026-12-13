@@ -52,6 +52,14 @@ public:
     /// Recomputes the chapter 8 table from the alpha, the F denominator and the row count.
     void refreshTables();
 
+    /// Puts the keyboard in the chapter search box (Ctrl+F from anywhere in the window).
+    void focusSearch();
+
+    /// Writes the selected chapter to a Markdown study sheet.
+    void exportChapter();
+    /// Prints the selected chapter through QPainter (plain text, no HTML).
+    void printChapter();
+
 signals:
     void navigateRequested(int pageIndex);
     void statusChanged(const QString& text, const QString& state);
@@ -87,6 +95,7 @@ private:
     std::vector<Formula> formulas_;
     std::vector<std::pair<std::string, QLineEdit*>> inputs_;
     std::vector<std::string> formulaIds_;   // parallel to formulaCombo rows
+    int currentChapter_ = -1;               // row in `visibleChapters_`, -1 when the list is empty
 };
 
 } // namespace sigmos::ui

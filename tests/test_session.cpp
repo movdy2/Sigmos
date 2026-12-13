@@ -138,12 +138,29 @@ void testReports() {
 
 } // namespace
 
+void testRunsCsv() {
+    sigmos::Session session;
+    session.setTitle("Lab 04");
+    session.addRun("Hypothesis test", "n = 36 \u00b7 t-test", "p = 0.0095 \u00b7 REJECT H0", true);
+    session.addRun("Analysis", "x = 1,2,3", "quotes \"inside\"", false);
+
+    const std::string csv = sigmos::runsCsv(session);
+    CHECK(csv.rfind("id,area,input,result,valid", 0) == 0);
+    CHECK(csv.find("Hypothesis test,n = 36") != std::string::npos);
+    CHECK(csv.find("true") != std::string::npos && csv.find("false") != std::string::npos);
+    // A field with a comma and one with quotes are both quoted the RFC 4180 way.
+    CHECK(csv.find("\"x = 1,2,3\"") != std::string::npos);
+    CHECK(csv.find("\"quotes \"\"inside\"\"\"") != std::string::npos);
+    CHECK(sigmos::runsCsv(sigmos::Session{}) == "id,area,input,result,valid\n");
+}
+
 int main() {
     testRuns();
     testRoundTrip();
     testBadInput();
     testSlug();
     testReports();
+    testRunsCsv();
 
     if (failures == 0) {
         std::cout << "test_session: all checks passed\n";

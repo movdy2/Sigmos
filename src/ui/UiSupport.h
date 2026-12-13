@@ -1,6 +1,10 @@
 #pragma once
 // Small helpers shared by the Qt pages: string conversion, badge/state styling, file dialogs.
 #include <QFileDialog>
+#include <QFontMetricsF>
+#include <QPainter>
+#include <QPrintDialog>
+#include <QPrinter>
 #include <QLabel>
 #include <QString>
 #include <QStyle>
@@ -9,6 +13,41 @@
 #include <string>
 
 namespace sigmos::ui {
+
+/// Minimal plain-text print target: the report is drawn with QPainter, never HTML.
+/// Returns false when the dialog was cancelled or the printer could not be opened.
+inline bool printPlainText(QWidget* parent, const QString& title, const QString& text) {
+    QPrinter printer;
+    printer.setDocName(title);
+    QPrintDialog dialog(&printer, parent);
+    dialog.setWindowTitle(QStringLiteral("Print report"));
+    if (dialog.exec() != QDialog::Accepted) {
+        return false;
+    }
+    QPainter painter;
+    if (!painter.begin(&printer)) {
+        return false;
+    }
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+    const QRectF page = printer.pageRect(QPrinter::DevicePixel);
+    const QFont body(QStringLiteral("DejaVu Sans Mono"), 9);
+    painter.setFont(body);
+    QFontMetricsF metrics(body);
+    const qreal lineHeight = metrics.lineSpacing();
+    const qreal margin = 36.0;
+    qreal y = margin;
+    const QStringList lines = text.split(QChar('\n'));
+    for (const QString& line : lines) {
+        if (y + lineHeight > page.height() - margin) {
+            printer.newPage();
+            y = margin;
+        }
+        painter.drawText(QPointF(margin, y + metrics.ascent()), line);
+        y += lineHeight;
+    }
+    painter.end();
+    return true;
+}
 
 inline QString qstr(const std::string& text) {
     return QString::fromStdString(text);

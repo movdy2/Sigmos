@@ -255,6 +255,151 @@ std::vector<Formula> formulaSheet() {
     }
     {
         Formula formula;
+        formula.id = "sample-mean";
+        formula.chapter = "Descriptive";
+        formula.title = "Sample mean";
+        formula.note = "The arithmetic centre: the total divided by the count.";
+        formula.variables = {variable("xbar", "sample mean", "score", 82.4166667),
+                             variable("sumx", "sum of the observations", "score", 2967.0),
+                             variable("n", "sample size", "count", 36.0)};
+        formula.forms = {{"xbar", "sumx/n"}, {"sumx", "xbar*n"}, {"n", "sumx/xbar"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "addition-rule";
+        formula.chapter = "Probability";
+        formula.title = "Addition rule";
+        formula.note = "Subtract the overlap once; only for two events.";
+        formula.variables = {variable("union", "P(A or B)", "", 0.7),
+                             variable("pa", "P(A)", "", 0.5),
+                             variable("pb", "P(B)", "", 0.4),
+                             variable("both", "P(A and B)", "", 0.2)};
+        formula.forms = {{"union", "pa + pb - both"},
+                         {"pa", "union + both - pb"},
+                         {"pb", "union + both - pa"},
+                         {"both", "pa + pb - union"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "conditional-probability";
+        formula.chapter = "Probability";
+        formula.title = "Conditional probability";
+        formula.note = "The sample space shrinks to B, so divide by P(B).";
+        formula.variables = {variable("given", "P(A | B)", "", 0.4),
+                             variable("both", "P(A and B)", "", 0.2),
+                             variable("pb", "P(B)", "", 0.5)};
+        formula.forms = {{"given", "both/pb"}, {"both", "given*pb"}, {"pb", "both/given"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "total-probability";
+        formula.chapter = "Probability";
+        formula.title = "Total probability (two groups)";
+        formula.note = "Weight each conditional by the group's own probability.";
+        formula.variables = {variable("pa", "P(A)", "", 0.38),
+                             variable("a1", "P(A | B1)", "", 0.2),
+                             variable("pb1", "P(B1)", "", 0.3),
+                             variable("a2", "P(A | B2)", "", 0.4571428571),
+                             variable("pb2", "P(B2)", "", 0.7)};
+        formula.forms = {{"pa", "a1*pb1 + a2*pb2"},
+                         {"a1", "(pa - a2*pb2)/pb1"},
+                         {"a2", "(pa - a1*pb1)/pb2"},
+                         {"pb1", "(pa - a2*pb2)/a1"},
+                         {"pb2", "(pa - a1*pb1)/a2"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "bayes-rule";
+        formula.chapter = "Probability";
+        formula.title = "Bayes' rule";
+        formula.note = "Posterior = likelihood x prior / evidence, with the evidence from the total-probability rule.";
+        formula.variables = {variable("post", "P(B | A)", "", 0.5601503759),
+                             variable("like", "P(A | B)", "", 0.2),
+                             variable("prior", "P(B)", "", 0.3),
+                             variable("evidence", "P(A)", "", 0.1071428571)};
+        formula.forms = {{"post", "like*prior/evidence"},
+                         {"like", "post*evidence/prior"},
+                         {"prior", "post*evidence/like"},
+                         {"evidence", "like*prior/post"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "cdf-interval";
+        formula.chapter = "Probability";
+        formula.title = "Probability over an interval";
+        formula.note = "For a continuous variable the endpoints carry no probability, so < and <= agree.";
+        formula.variables = {variable("p", "P(a < X < b)", "", 0.2417303371),
+                             variable("fb", "F(b)", "", 0.8413447461),
+                             variable("fa", "F(a)", "", 0.5996144090)};
+        formula.forms = {{"p", "fb - fa"}, {"fb", "p + fa"}, {"fa", "fb - p"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "variance-shift";
+        formula.chapter = "Probability";
+        formula.title = "Variance from the second moment";
+        formula.note = "E(X^2) is not the variance: subtract the square of the mean.";
+        formula.variables = {variable("var", "variance", "", 4.0),
+                             variable("ex2", "E(X^2)", "", 13.0),
+                             variable("mu", "mean", "", 3.0)};
+        formula.forms = {{"var", "ex2 - mu^2"}, {"ex2", "var + mu^2"},
+                         {"mu", "sqrt(ex2 - var)"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "mean-variance";
+        formula.chapter = "Inference";
+        formula.title = "Variance of the sample mean";
+        formula.note = "Averaging n observations divides the variance by n, not by sqrt(n).";
+        formula.variables = {variable("varxbar", "variance of xbar", "", 2.5878730159),
+                             variable("sigma", "population SD", "score", 9.6521648),
+                             variable("n", "sample size", "count", 36.0)};
+        formula.forms = {{"varxbar", "sigma^2/n"}, {"sigma", "sqrt(varxbar*n)"},
+                         {"n", "sigma^2/varxbar"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "least-squares";
+        formula.chapter = "Regression";
+        formula.title = "Least-squares line";
+        formula.note = "The line passes through the point of means.";
+        formula.variables = {variable("b1", "slope", "", 2.0171428571),
+                             variable("sxy", "S_xy", "score", 33.7),
+                             variable("sxx", "S_xx", "score", 16.7069),
+                             variable("b0", "intercept", "", 0.0066666667),
+                             variable("ybar", "mean of y", "score", 7.0666666667),
+                             variable("xbar", "mean of x", "score", 3.5)};
+        formula.forms = {{"b0", "ybar - b1*xbar"}, {"b1", "sxy/sxx"},
+                         {"sxy", "b1*sxx"}, {"sxx", "sxy/b1"},
+                         {"ybar", "b0 + b1*xbar"}, {"xbar", "(ybar - b0)/b1"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "correlation-coefficient";
+        formula.chapter = "Regression";
+        formula.title = "Correlation coefficient";
+        formula.note = "Between -1 and 1; r^2 is the share of the variation the line explains.";
+        formula.variables = {variable("r", "correlation", "", 0.9988210605),
+                             variable("sxy", "S_xy", "score", 33.7),
+                             variable("sxx", "S_xx", "score", 16.7069),
+                             variable("syy", "S_yy", "score", 68.2533)};
+        formula.forms = {{"r", "sxy/sqrt(sxx*syy)"},
+                         {"sxy", "r*sqrt(sxx*syy)"},
+                         {"sxx", "(sxy/r)^2/syy"},
+                         {"syy", "(sxy/r)^2/sxx"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
         formula.id = "coefficient-of-variation";
         formula.chapter = "Descriptive";
         formula.title = "Coefficient of variation";

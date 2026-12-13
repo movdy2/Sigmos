@@ -27,11 +27,15 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       (`Qt::PlainText`), and add the two references and the `kVersion` / `kBuildCommit` line.
       Done when `grep -n "<" src/ui/MainWindow.cpp` finds no markup in the dialog and the
       references are on screen. Implemented: plain text, both books cited.
-- [ ] **Formula sheet completeness.** `src/core/FormulaSheet.cpp` holds 12 formulas for 11
-      chapters; some chapter formulas have no solver form at all. Either give each one its forms,
-      or give `StudyFormula` an explicit `displayOnly` flag so the UI can say why it cannot be
-      solved. Done when every formula block is either solvable or marked display-only, and the
-      test rejects an id without forms.
+- [x] **Formula sheet completeness.** `src/core/FormulaSheet.cpp` held 12 formulas for 11
+      chapters; some chapter formulas had no solver form at all. It now holds 25: the mean, the
+      addition rule, conditional probability, total probability, Bayes, the CDF interval, the
+      variance identity, the variance of the mean, the least-squares line and the correlation
+      coefficient were added with every symbol they can be solved for. The blocks that cannot be
+      solved carry `StudyFormula::displayOnly` with the reason (a definition, a density, a
+      factorial or a normal CDF the calculator has no function for), the chapter row prints that
+      reason with a REFERENCE chip instead of a dead SOLVE button, and `test_study_content` fails
+      unless every block is exactly one of the two.
 - [x] **Bibliography in `docs/FORMULAS.md`.** The sheet cites no source today. Add the two
       references and the chapter each formula comes from (`Walpole 9e, §9.5`), the same way
       `docs/ARCHITECTURE.md` already does for the content.
@@ -80,23 +84,37 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
-- [x] **Arabic interface and RTL.** `src/core/Localization` (283 strings, bidirectional) plus
+- [x] **Arabic interface and RTL.** `src/core/Localization` (289 strings, bidirectional) plus
       `src/ui/I18n`, switched from Help ▸ العربية, persisted in `QSettings`, mirrored layout with
       inputs and canvases left-to-right. `tools/check_translations.lua` keeps the table honest.
       Textbook content stays in the language of the book by design.
-- [ ] **Print or export a chapter.** Plain-text and Markdown through `Report::` and a PDF through
-      `QPrinter`/`QPdfWriter`, never HTML — a study sheet per chapter with its formulas.
-- [ ] **Keyboard and accessibility pass.** Hub tab and search shortcuts, accessible names on
-      `ProbabilityChart`, `DistributionChart` and `LatexPreview` (custom-painted widgets expose
-      nothing to screen readers today), and a focus order per form.
-- [ ] **Session polish.** Export the activity log to CSV/Markdown and make a log entry reload its
-      run into the page that produced it.
+- [x] **Print or export a chapter.** `Report::chapterMarkdown` writes the reference, the
+      objectives, one statement per line and every formula with its condition (and the reason a
+      reference row cannot be solved); `Report::chapterPlainText` is the same sheet without the
+      Markdown markers, which `printPlainText` draws through `QPainter`/`QPrinter` — still no HTML.
+      The Study Hub chapter panel gained **SHEET .MD** and **PRINT / PDF**, and `sigmos_cli
+      --chapter <n>` prints the sheet. `test_study_content` checks the sheet against the chapter.
+- [x] **Keyboard and accessibility pass.** The three painted canvases now carry an accessible name
+      and a description that follows their data (`ProbabilityChart` reports the curve range, peak
+      and marker, or the stem range and the highlighted mass; `DistributionChart` reports the
+      statistic and the axis; `LatexPreview` reports the formula), Ctrl+F reaches the hub search
+      from any page and Ctrl+Shift+E exports the active page, and `--smoke` asserts that every
+      canvas has both strings so the check runs in CI. Tab order follows the Designer forms.
+- [x] **Export the activity log.** `Report::runsCsv` writes one RFC 4180 row per saved run (id,
+      area, input, result, valid), the Session page exports it from **LOG .CSV**, and
+      `test_session` checks the header, both booleans and the quoting of a comma and a quote.
+- [ ] **Reload a run into its page.** A log entry currently opens the page that produced it; the
+      inputs themselves are not stored, so the form still holds whatever was typed last. This needs
+      a `RunRecord` payload (a `key=value;` line per page, migrated into the `runs` table and the
+      `.sigmos` format) plus a `loadPayload` per page — a schema change, so it is filed on its own.
 
 ## P3 — engineering
 
-- [ ] **Headless GUI smoke test.** `Sigmos --smoke` that constructs the window with
-      `QT_QPA_PLATFORM=offscreen`, visits all five pages and exits 0; run it in CI so a broken
-      form fails the build instead of shipping.
+- [x] **Headless GUI smoke test.** `Sigmos --smoke` sets `QT_QPA_PLATFORM=offscreen`, constructs
+      the window, visits all six pages, runs each page's reset (so the forms actually compute) and
+      switches the interface to Arabic and back, then exits 0. `ctest` registers it as `gui_smoke`
+      whenever the GUI is part of the build, with `XDG_DATA_HOME` and `XDG_CONFIG_HOME` pointed at
+      the build tree, so CI checks the interface itself and not just the compiler.
 - [ ] **CI matrix.** GCC and Clang on Qt 6.5 LTS and 6.10, plus an ASan/UBSan job on the core-only
       build.
 - [ ] **Packaging.** Install rules, `.desktop` entry, icon and an AppImage or `.deb` preset.
