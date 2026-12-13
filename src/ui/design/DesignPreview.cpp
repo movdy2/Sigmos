@@ -1,5 +1,6 @@
 #include "DesignPreview.h"
 
+#include "I18n.h"
 #include "UiSupport.h"
 
 #include "ui_MainShell.h"
@@ -103,6 +104,15 @@ int DesignPreview::checkAllForms() {
         }
         delete page;
     }
+    // The dialog is the only part of the design that is interface rather than reference, so its Arabic
+    // path is checked too: a missing table entry would leave the English title in an Arabic window.
+    DesignPreview arabic(sigmos::Language::Arabic);
+    const bool titled = arabic.windowTitle() == localized("Design preview", sigmos::Language::Arabic);
+    std::cout << (titled ? "design form ok: Arabic dialog" : "design form broken: Arabic dialog")
+              << '\n';
+    if (!titled) {
+        ++failures;
+    }
     return failures == 0 ? 0 : 1;
 }
 
@@ -180,7 +190,7 @@ bool DesignPreview::compareForms(const QString& directory) {
     return ok;
 }
 
-DesignPreview::DesignPreview(QWidget* parent) : QDialog(parent) {
+DesignPreview::DesignPreview(sigmos::Language language, QWidget* parent) : QDialog(parent) {
     setWindowTitle(QStringLiteral("Design preview"));
     resize(1120, 820);
     loadDesignFonts();
@@ -207,6 +217,9 @@ DesignPreview::DesignPreview(QWidget* parent) : QDialog(parent) {
 
     connect(screenBox_, &QComboBox::currentIndexChanged, this, &DesignPreview::showScreen);
     showScreen(0);
+    // The dialog is built when it is opened, so it takes the language it is opened in: the title and
+    // the one label go through the same table as the rest of the interface, and Arabic mirrors it.
+    applyLanguage(*this, language);
 }
 
 void DesignPreview::showScreen(int index) {

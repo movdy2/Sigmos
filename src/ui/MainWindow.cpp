@@ -589,7 +589,7 @@ void MainWindow::showNotice(const QString& text) {
 }
 
 void MainWindow::showDesignPreview() {
-    DesignPreview dialog(this);
+    DesignPreview dialog(language_, this);
     dialog.exec();
 }
 
