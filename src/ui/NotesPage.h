@@ -34,6 +34,9 @@ public:
     void insertKey(const QString& token);
     void evaluateCalculator();
     void clearCalculator();
+    /// Puts a stored expression back in the calculator and evaluates it. False when the payload
+    /// is not a calculator run.
+    bool loadPayload(const std::string& payload);
 
 signals:
     void statusChanged(const QString& text, const QString& state);
@@ -49,6 +52,8 @@ private:
     Ui::NotesPage* ui_ = nullptr;
     sigmos::Session* session_ = nullptr;
     sigmos::Calculator calculator_;
+    /// Set while loadPayload() replays an expression, so the replay is not logged again.
+    bool replaying_ = false;
 };
 
 } // namespace sigmos::ui

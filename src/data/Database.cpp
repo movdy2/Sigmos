@@ -130,7 +130,8 @@ const char* kSchema =
     "  PRIMARY KEY (section, ordinal));"
 
     "CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, area TEXT NOT NULL,"
-    "  description TEXT NOT NULL, result TEXT NOT NULL, valid INTEGER NOT NULL);"
+    "  description TEXT NOT NULL, result TEXT NOT NULL, valid INTEGER NOT NULL,"
+    "  payload TEXT NOT NULL DEFAULT '');"
     "CREATE TABLE IF NOT EXISTS equations (id INTEGER PRIMARY KEY AUTOINCREMENT,"
     "  title TEXT NOT NULL, latex TEXT NOT NULL);"
     "CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY CHECK (id = 1), body TEXT NOT NULL);"
@@ -422,6 +423,19 @@ bool Database::open(const std::string& path, std::string* error) {
             return false;
         }
     }
+    if (schemaVersion() < 3) {
+        // v3 added `runs.payload`: the inputs a run came from, so it can be reloaded.
+        if (!hasColumn(impl_->db, "runs", "payload") &&
+            !exec(impl_->db,
+                  "ALTER TABLE runs ADD COLUMN payload TEXT NOT NULL DEFAULT '';", error)) {
+            close();
+            return false;
+        }
+        if (!writeMeta(impl_->db, "schema_version", std::to_string(kSchemaVersion), error)) {
+            close();
+            return false;
+        }
+    }
     return true;
 }
 
@@ -646,8 +660,8 @@ bool Database::saveSession(const Session& session, std::string* error) {
     Stmt run;
     if (ok) {
         ok = run.prepare(impl_->db,
-                         "INSERT INTO runs (id, area, description, result, valid)"
-                         " VALUES (?1, ?2, ?3, ?4, ?5);",
+                         "INSERT INTO runs (id, area, description, result, valid, payload)"
+                         " VALUES (?1, ?2, ?3, ?4, ?5, ?6);",
                          &failure);
     }
     for (const RunRecord& record : session.runs()) {
@@ -659,6 +673,7 @@ bool Database::saveSession(const Session& session, std::string* error) {
         run.bindText(3, record.description);
         run.bindText(4, record.result);
         run.bindInt(5, record.valid ? 1 : 0);
+        run.bindText(6, record.payload);
         ok = step(impl_->db, run, &failure) && sqlite3_reset(run.get()) == SQLITE_OK;
     }
 
@@ -712,11 +727,13 @@ bool Database::loadSession(Session& session, std::string* error) const {
 
     Stmt runs;
     if (!runs.prepare(impl_->db,
-                      "SELECT area, description, result, valid FROM runs ORDER BY id;", error)) {
+                      "SELECT area, description, result, valid, payload FROM runs ORDER BY id;",
+                      error)) {
         return false;
     }
     while (sqlite3_step(runs.get()) == SQLITE_ROW) {
-        session.addRun(runs.text(0), runs.text(1), runs.text(2), runs.integer(3) != 0);
+        session.addRun(runs.text(0), runs.text(1), runs.text(2), runs.integer(3) != 0,
+                       runs.text(4));
     }
 
     Stmt equations;

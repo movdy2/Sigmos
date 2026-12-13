@@ -103,10 +103,16 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 - [x] **Export the activity log.** `Report::runsCsv` writes one RFC 4180 row per saved run (id,
       area, input, result, valid), the Session page exports it from **LOG .CSV**, and
       `test_session` checks the header, both booleans and the quoting of a comma and a quote.
-- [ ] **Reload a run into its page.** A log entry currently opens the page that produced it; the
-      inputs themselves are not stored, so the form still holds whatever was typed last. This needs
-      a `RunRecord` payload (a `key=value;` line per page, migrated into the `runs` table and the
-      `.sigmos` format) plus a `loadPayload` per page — a schema change, so it is filed on its own.
+- [x] **Reload a run into its page.** Every page that records a run also records the inputs
+      that produced it, as a `key=value;` payload on `RunRecord` (`runs.payload`, schema v3, with
+      `%`, `;` and `=` escaped). The Study Hub activity list hands the payload to
+      `MainWindow::runRecallRequested`, which reopens the page, refills the form and recalculates:
+      the hypothesis page stores its one-sample inputs by name, the Probability Lab its
+      distribution and query point, Analysis the whole form (`captureForm`/`restoreForm` in
+      `UiSupport.h`, plus the model row), the calculator its expression and the formula solver its
+      formula id, unknown and every value typed. A replay is not logged a second time. Done when
+      `--smoke` replays one run per page, refuses a payload that belongs elsewhere, and the run
+      count is unchanged afterwards.
 
 ## P3 — engineering
 
@@ -115,10 +121,27 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       switches the interface to Arabic and back, then exits 0. `ctest` registers it as `gui_smoke`
       whenever the GUI is part of the build, with `XDG_DATA_HOME` and `XDG_CONFIG_HOME` pointed at
       the build tree, so CI checks the interface itself and not just the compiler.
-- [ ] **CI matrix.** GCC and Clang on Qt 6.5 LTS and 6.10, plus an ASan/UBSan job on the core-only
-      build.
-- [ ] **Packaging.** Install rules, `.desktop` entry, icon and an AppImage or `.deb` preset.
-- [ ] **Coverage.** A gcov/llvm-cov job over `src/core` with the report posted per pull request.
+- [x] **CI matrix.** Three jobs: the Qt workbench on GCC, a `compilers` matrix that builds the
+      core-only tree with GCC and Clang, and a `sanitizers` job that runs the same tests under
+      AddressSanitizer and UndefinedBehaviorSanitizer (`-fno-sanitize-recover=all`, leak detection
+      on). The core is clean under both locally as well.
+- [x] **Qt version axis.** A `workbench (Qt 6.5 LTS)` job installs Qt 6.5.3 next to the
+      distribution Qt and builds, tests and smoke-tests the same tree against it, so an API newer
+      than the LTS line fails on the pull request instead of on a course machine.
+- [x] **Packaging, first stage.** `GNUInstallDirs` install rules for the binary, the stylesheet,
+      the `data/` folder, `packaging/sigmos.desktop` and `packaging/sigmos.svg` (also compiled into
+      the resource bundle and used as the window icon); CI installs into `$PWD/stage` and asserts
+      every file lands.
+- [x] **Packaging, second stage.** `cpack -G DEB` builds `sigmos_<version>_<arch>.deb` from the
+      install rules already in place (section `education`, `Depends:` on glibc, libstdc++ and the
+      Qt 6 widgets, PrintSupport and SVG packages, a SHA256 file next to the package). `.github/workflows/release.yml` builds
+      it on a `v*` tag, unpacks the package with `dpkg-deb --contents` and fails unless the binary,
+      `bin/data`, the desktop entry, the icon and the stylesheet are all inside, then attaches the
+      `.deb` and its checksum to the GitHub release; a manual run keeps it as an artifact.
+- [x] **Coverage.** The `core (coverage)` job rebuilds the core-only tree with `--coverage`,
+      runs the same `ctest` suite through `gcovr` filtered to `src/core`, writes the line summary
+      to `$GITHUB_STEP_SUMMARY` (it sits on the run page, so a pull request shows what its tests
+      reached) and keeps `coverage.txt` / `coverage.xml` as artifacts.
 
 ## Deliberately out of scope
 

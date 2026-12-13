@@ -110,6 +110,48 @@ bool MainWindow::smokeVisitPages() {
             return false;
         }
     }
+
+    // A logged run replays: the payload refills its page, the page recalculates, and the replay
+    // neither fails nor writes a second copy of the run into the activity log.
+    const auto runsBefore = session_.runs().size();
+    if (!hypothesisPage_->loadPayload(
+            "kind=t;tail=two;n=36;mean=82.4167;spread=9.6522;mu0=78;conf=95;alpha=0.05")) {
+        std::cerr << "sigmos smoke: the hypothesis run did not replay\n";
+        return false;
+    }
+    if (!probabilityPage_->loadPayload("dist=norm;x=115;mu=100;sigma=15")) {
+        std::cerr << "sigmos smoke: the probability run did not replay\n";
+        return false;
+    }
+    if (!analysisPage_->loadPayload("mode=3;f.estConfEdit=95")) {
+        std::cerr << "sigmos smoke: the analysis run did not replay\n";
+        return false;
+    }
+    if (!notesPage_->loadPayload("expr=2+3*4")) {
+        std::cerr << "sigmos smoke: the calculator run did not replay\n";
+        return false;
+    }
+    if (!studyHubPage_->loadPayload("formula=standard-error;unknown=n;v.SE=2;v.s=9.6")) {
+        std::cerr << "sigmos smoke: the formula-solver run did not replay\n";
+        return false;
+    }
+    QCoreApplication::processEvents();
+    if (session_.runs().size() != runsBefore) {
+        std::cerr << "sigmos smoke: replaying a run logged a duplicate\n";
+        return false;
+    }
+    if (!probabilityPage_->loadPayload("sim=clt;n=30;trials=400")) {
+        std::cerr << "sigmos smoke: the CLT run did not replay\n";
+        return false;
+    }
+    if (hypothesisPage_->loadPayload("nonsense=1") ||
+        probabilityPage_->loadPayload("kind=t;n=36") ||
+        analysisPage_->loadPayload("mode=9") ||
+        notesPage_->loadPayload("note=hello") ||
+        studyHubPage_->loadPayload("formula=no-such-formula")) {
+        std::cerr << "sigmos smoke: a foreign payload was accepted\n";
+        return false;
+    }
     return true;
 }
 
@@ -208,8 +250,38 @@ void MainWindow::connectSignals() {
 
     connect(studyHubPage_, &StudyHubPage::navigateRequested, this, [this](int index) { showPage(index); });
     connect(studyHubPage_, &StudyHubPage::statusChanged, this, &MainWindow::showStatus);
-    connect(studyHubPage_, &StudyHubPage::noticeRequested, this, &MainWindow::showNotice);
-
+    // A logged run that carries its inputs reopens the page that produced it and runs again.
+    connect(studyHubPage_, &StudyHubPage::runRecallRequested, this,
+            [this](const QString& area, const QString& payload) {
+                const std::string text = sstr(payload);
+                bool replayed = false;
+                if (area == QStringLiteral("Formula solver")) {
+                    showPage(0);
+                    replayed = studyHubPage_->loadPayload(text);
+                } else if (area == QStringLiteral("Hypothesis test")) {
+                    showPage(1);
+                    replayed = hypothesisPage_->loadPayload(text);
+                } else if (area == QStringLiteral("Two-sample t-test") ||
+                           area == QStringLiteral("Chi-square test") ||
+                           area == QStringLiteral("Linear regression") ||
+                           area == QStringLiteral("Estimation")) {
+                    showPage(2);
+                    replayed = analysisPage_->loadPayload(text);
+                } else if (area == QStringLiteral("Probability Lab") ||
+                           area == QStringLiteral("Sampling / CLT")) {
+                    showPage(3);
+                    replayed = probabilityPage_->loadPayload(text);
+                } else if (area == QStringLiteral("Calculator")) {
+                    showPage(4);
+                    replayed = notesPage_->loadPayload(text);
+                } else {
+                    showNotice(QStringLiteral("%1 keeps no inputs to replay.").arg(area));
+                    return;
+                }
+                if (!replayed) {
+                    showNotice(QStringLiteral("This run's inputs could not be restored."));
+                }
+            });
     connect(hypothesisPage_, &HypothesisPage::statusChanged, this, &MainWindow::showStatus);
     connect(hypothesisPage_, &HypothesisPage::datasetChanged, this, [this](const QString& label) {
         ui_->statusDataset->setText(label);
@@ -383,19 +455,29 @@ void MainWindow::refreshWorkspace() {
 }
 
 void MainWindow::exportActivePage() {
+    // Each page exports its own report. The Session page exports the whole session, the hub the
+    // chapter on screen; the notes page has nothing to export, and says so instead of quietly
+    // exporting whichever page the default branch used to jump to.
     switch (ui_->pages->currentIndex()) {
+    case 0:
+        studyHubPage_->exportChapter();
+        break;
+    case 1:
+        hypothesisPage_->exportMarkdown();
+        break;
     case 2:
         analysisPage_->exportMarkdown();
         break;
     case 3:
         probabilityPage_->exportMarkdown();
         break;
+    case 4:
+        showNotice(QStringLiteral("The notes have no export; the report and the log are on Session."));
+        break;
     case 5:
         sessionPage_->exportCurrentSession();
         break;
     default:
-        showPage(1);
-        hypothesisPage_->exportMarkdown();
         break;
     }
 }
@@ -404,6 +486,9 @@ void MainWindow::resetActivePage() {
     switch (ui_->pages->currentIndex()) {
     case 0:
         studyHubPage_->resetSolver();
+        break;
+    case 1:
+        hypothesisPage_->resetInputs();
         break;
     case 2:
         analysisPage_->reset();
@@ -414,9 +499,10 @@ void MainWindow::resetActivePage() {
     case 4:
         notesPage_->clearCalculator();
         break;
+    case 5:
+        showNotice(QStringLiteral("The session page keeps no inputs to reset."));
+        break;
     default:
-        showPage(1);
-        hypothesisPage_->resetInputs();
         break;
     }
 }

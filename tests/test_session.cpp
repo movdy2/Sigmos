@@ -2,6 +2,8 @@
 #include "Report.h"
 #include "Session.h"
 
+#include <map>
+
 #include <iostream>
 #include <string>
 
@@ -154,6 +156,36 @@ void testRunsCsv() {
     CHECK(sigmos::runsCsv(sigmos::Session{}) == "id,area,input,result,valid\n");
 }
 
+void testPayload() {
+    // Encoding survives the punctuation the payload itself uses.
+    const std::string encoded = sigmos::encodePayload(
+        {{"kind", "t"}, {"n", "36"}, {"note", "a;b=c%d"}, {"empty", ""}});
+    CHECK(encoded == "kind=t;n=36;note=a%3Bb%3Dc%25d;empty=");
+
+    std::map<std::string, std::string> fields;
+    CHECK(sigmos::decodePayload(encoded, fields));
+    CHECK(fields.at("kind") == "t");
+    CHECK(fields.at("note") == "a;b=c%d");
+    CHECK(fields.at("empty").empty());
+    CHECK(sigmos::payloadValue(fields, "n", "?") == "36");
+    CHECK(sigmos::payloadValue(fields, "missing", "?") == "?");
+
+    CHECK(!sigmos::decodePayload("", fields));
+    CHECK(!sigmos::decodePayload("no-equals-here", fields));
+
+    // A run keeps its payload through the session file, and a payload-free run still round-trips.
+    sigmos::Session session;
+    session.addRun("Hypothesis test", "n = 36", "p = 0.0095", true, encoded);
+    session.addRun("Calculator", "1 + 1", "2");
+    sigmos::Session loaded;
+    std::string error;
+    CHECK(sigmos::Session::fromText(session.toText(), loaded, &error));
+    CHECK(loaded.runs().size() == 2);
+    CHECK(loaded.runs()[0].payload == encoded);
+    CHECK(loaded.runs()[1].payload.empty());
+    CHECK(loaded.toText() == session.toText());
+}
+
 int main() {
     testRuns();
     testRoundTrip();
@@ -161,6 +193,7 @@ int main() {
     testSlug();
     testReports();
     testRunsCsv();
+    testPayload();
 
     if (failures == 0) {
         std::cout << "test_session: all checks passed\n";

@@ -12,6 +12,8 @@
 namespace sigmos::ui {
 
 class ProbabilityChart : public QWidget {
+    Q_OBJECT
+
 public:
     explicit ProbabilityChart(QWidget* parent = nullptr);
 
