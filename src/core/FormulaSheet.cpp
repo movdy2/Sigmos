@@ -384,22 +384,6 @@ std::vector<Formula> formulaSheet() {
     }
     {
         Formula formula;
-        formula.id = "correlation-coefficient";
-        formula.chapter = "Regression";
-        formula.title = "Correlation coefficient";
-        formula.note = "Between -1 and 1; r^2 is the share of the variation the line explains.";
-        formula.variables = {variable("r", "correlation", "", 0.9988210605),
-                             variable("sxy", "S_xy", "score", 33.7),
-                             variable("sxx", "S_xx", "score", 16.7069),
-                             variable("syy", "S_yy", "score", 68.2533)};
-        formula.forms = {{"r", "sxy/sqrt(sxx*syy)"},
-                         {"sxy", "r*sqrt(sxx*syy)"},
-                         {"sxx", "(sxy/r)^2/syy"},
-                         {"syy", "(sxy/r)^2/sxx"}};
-        formulas.push_back(formula);
-    }
-    {
-        Formula formula;
         formula.id = "coefficient-of-variation";
         formula.chapter = "Descriptive";
         formula.title = "Coefficient of variation";
