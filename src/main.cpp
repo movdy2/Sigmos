@@ -3,6 +3,8 @@
 #include "version.h"
 
 #include <QApplication>
+#include <QCoreApplication>
+#include <QDir>
 #include <QIcon>
 #include <QString>
 
@@ -34,6 +36,16 @@ int main(int argc, char* argv[]) {
     }
     if (headless) {
         qputenv("QT_QPA_PLATFORM", "offscreen");
+    }
+    if (!screenshots.isEmpty() || !checkScreenshots.isEmpty()) {
+        // A screen that shows the stored session is a screen that changes when the store does — the
+        // last job's smoke test had already written a session file, and the comparison against the
+        // baselines failed on that page alone. Each side renders from its own empty store.
+        const QString store = QDir::tempPath() + QStringLiteral("/sigmos-screens-%1")
+                                  .arg(QCoreApplication::applicationPid());
+        QDir().mkpath(store);
+        qputenv("XDG_DATA_HOME", store.toUtf8());
+        qputenv("XDG_CONFIG_HOME", store.toUtf8());
     }
 
     QApplication app(argc, argv);
