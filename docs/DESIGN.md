@@ -17,7 +17,7 @@ part that exists nowhere else:
 |---|---|---|
 | screen QML files | 7 | the design itself |
 | `Untitled.qmlproject` | 1 | lists the screens; the converter reads it instead of globbing |
-| images (`figma/assets/…`) | 51 | bitmaps and vectors the screens draw |
+| images (`figma/assets/…`) | 48 | bitmaps and vectors the screens draw |
 | fonts (`figma/fonts/…`) | 4 | Inter Regular/SemiBold, JetBrains Mono Regular/Medium |
 | generated shapes (`figma/assets/shapes/…`) | 182 | one SVG per `Shape` item, written by the converter |
 | `figma/design.qrc` | 1 | resource bundle compiled into the application |
