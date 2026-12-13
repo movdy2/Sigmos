@@ -22,6 +22,7 @@
 #include "version.h"
 
 #include <QAbstractButton>
+#include <QCloseEvent>
 #include <QButtonGroup>
 #include <QMessageBox>
 #include <QPushButton>
@@ -53,8 +54,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainW
     connectActions();
     refreshSidebar();
 
-    showPage(0);
-    ui_->btnNavStudyHub->setChecked(true);
+    restoreUiState();
     showStatus(engineCaption_, QStringLiteral("ready"));
     ui_->appDocument->setText(QStringLiteral("\u2014 %1").arg(QString::fromStdString(session_.title())));
     ui_->statusRight->setText(QStringLiteral("%1 %2")
@@ -290,6 +290,38 @@ void MainWindow::openDatabase() {
     if (!database_->prepare(sigmos::formulaSheet(), sigmos::studyChapters(), &error)) {
         database_.reset();
     }
+}
+
+void MainWindow::restoreUiState() {
+    int page = 0;
+    std::string value;
+    if (database_ != nullptr && database_->isOpen() && database_->setting("ui.lastPage", value)) {
+        bool ok = false;
+        const int stored = QString::fromStdString(value).toInt(&ok);
+        const int pages = static_cast<int>(navGroup_->buttons().size());
+        if (ok && stored >= 0 && stored < pages) {
+            page = stored;
+        }
+    }
+    showPage(page);
+
+    if (database_ != nullptr && database_->isOpen() && database_->setting("ui.geometry", value) &&
+        !value.empty()) {
+        restoreGeometry(QByteArray::fromBase64(QByteArray::fromStdString(value)));
+    }
+}
+
+void MainWindow::saveUiState() {
+    if (database_ == nullptr || !database_->isOpen()) {
+        return;
+    }
+    database_->setSetting("ui.lastPage", std::to_string(ui_->pages->currentIndex()));
+    database_->setSetting("ui.geometry", saveGeometry().toBase64().toStdString());
+}
+
+void MainWindow::closeEvent(QCloseEvent* event) {
+    saveUiState();
+    QMainWindow::closeEvent(event);
 }
 
 void MainWindow::persistSession() {
