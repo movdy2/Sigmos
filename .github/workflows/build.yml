@@ -68,6 +68,26 @@ jobs:
       - name: Core tests
         run: ctest --test-dir build-core --output-on-failure
 
+      # Screenshots of the six pages in both languages: the artifact is what a reviewer looks at,
+      # and copying it to tests/screenshots/baseline turns the pixel check on (tests/CMakeLists).
+      - name: Screenshots
+        env:
+          XDG_DATA_HOME: ${{ github.workspace }}/smoke-data
+          XDG_CONFIG_HOME: ${{ github.workspace }}/smoke-config
+        run: |
+          ./build/src/ui/Sigmos --screenshots shots
+          if [ -d tests/screenshots/baseline ]; then
+            echo "baselines present: gui_screenshots ran in ctest"
+          else
+            echo "::notice::no baselines yet: download the 'screenshots' artifact and copy it to tests/screenshots/baseline"
+          fi
+
+      - name: Keep the screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+
       - name: Install tree
         # Packaging: the binary, the desktop entry, the icon and the stylesheet must all land.
         run: |
