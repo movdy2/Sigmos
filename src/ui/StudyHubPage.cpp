@@ -281,6 +281,12 @@ void StudyHubPage::clearActivity() {
     emit statusChanged(QStringLiteral("activity log cleared"), QStringLiteral("ready"));
 }
 
+void StudyHubPage::focusSearch() {
+    ui_->hubTabs->setCurrentIndex(0);
+    ui_->searchEdit->setFocus(Qt::ShortcutFocusReason);
+    ui_->searchEdit->selectAll();
+}
+
 void StudyHubPage::exportChapter() {
     if (currentChapter_ < 0 || currentChapter_ >= static_cast<int>(visibleChapters_.size())) {
         emit noticeRequested(QStringLiteral("Pick a chapter first."));

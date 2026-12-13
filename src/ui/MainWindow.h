@@ -37,9 +37,10 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
-    /// Headless check (`Sigmos --smoke`): visits every page, runs each page's reset, and switches
-    /// the interface to Arabic and back. Used by ctest under the offscreen platform plugin.
-    void smokeVisitPages();
+    /// Headless check (`Sigmos --smoke`): visits every page, runs each page's reset, switches the
+    /// interface to Arabic and back, and asserts that the painted canvases carry accessible names.
+    /// Returns false (and names the first missing widget) when the window is not whole.
+    bool smokeVisitPages();
 
 private:
     void buildPages();

@@ -31,8 +31,10 @@ int main(int argc, char* argv[]) {
     window.show();
 
     if (smoke) {
-        window.smokeVisitPages();
-        std::cout << "sigmos smoke: every page built, both languages applied\n";
+        if (!window.smokeVisitPages()) {
+            return 1;
+        }
+        std::cout << "sigmos smoke: every page built, both languages applied, canvases described\n";
         return 0;
     }
     return QApplication::exec();

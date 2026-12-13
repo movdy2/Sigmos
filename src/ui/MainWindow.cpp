@@ -23,6 +23,11 @@
 #include <QPushButton>
 #include <QPushButton>
 #include <QCoreApplication>
+#include <QKeySequence>
+#include <QShortcut>
+#include <QStringList>
+
+#include <iostream>
 #include <QTimer>
 #include <QtGlobal>
 
@@ -50,7 +55,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainW
     setLanguage(language_);
 }
 
-void MainWindow::smokeVisitPages() {
+bool MainWindow::smokeVisitPages() {
     const sigmos::Language saved = language_;
     const int pages = static_cast<int>(navGroup_->buttons().size());
     for (int index = 0; index < pages; ++index) {
@@ -70,6 +75,33 @@ void MainWindow::smokeVisitPages() {
 
     showPage(0);
     QCoreApplication::processEvents();
+
+    // The widgets the last few batches added: a renamed field or a dropped form shows up here.
+    const QStringList widgets = {
+        QStringLiteral("expRateEdit"),   QStringLiteral("fDf2Edit"),
+        QStringLiteral("estKindCombo"),  QStringLiteral("estMarginEdit"),
+        QStringLiteral("residualTable"), QStringLiteral("tablesText"),
+        QStringLiteral("btnExportChapter"), QStringLiteral("btnExportRunsCsv")};
+    for (const QString& name : widgets) {
+        if (findChild<QWidget*>(name) == nullptr) {
+            std::cerr << "sigmos smoke: missing widget " << name.toStdString() << '\n';
+            return false;
+        }
+    }
+
+    // Painted canvases expose nothing on their own, so they must carry a description.
+    const QStringList canvases = {QStringLiteral("probabilityChart"), QStringLiteral("chartCanvas"),
+                                  QStringLiteral("latexPreview")};
+    for (const QString& name : canvases) {
+        const QWidget* canvas = findChild<QWidget*>(name);
+        if (canvas == nullptr || canvas->accessibleName().isEmpty() ||
+            canvas->accessibleDescription().isEmpty()) {
+            std::cerr << "sigmos smoke: " << name.toStdString()
+                      << " has no accessible name or description\n";
+            return false;
+        }
+    }
+    return true;
 }
 
 void MainWindow::openDatabase() {
@@ -241,6 +273,14 @@ void MainWindow::connectActions() {
         }
     });
     connect(ui_->actionResetInputs, &QAction::triggered, this, &MainWindow::resetActivePage);
+    // Keyboard: Ctrl+F reaches the hub search from any page, Ctrl+Shift+E exports the active page.
+    auto* find = new QShortcut(QKeySequence::Find, this);
+    connect(find, &QShortcut::activated, this, [this] {
+        showPage(0);
+        studyHubPage_->focusSearch();
+    });
+    auto* exportShortcut = new QShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+E")), this);
+    connect(exportShortcut, &QShortcut::activated, this, &MainWindow::exportActivePage);
     connect(ui_->actionShowStudyHub, &QAction::triggered, this, [this] { showPage(0); });
     connect(ui_->actionShowHypothesis, &QAction::triggered, this, [this] { showPage(1); });
     connect(ui_->actionShowAnalysis, &QAction::triggered, this, [this] { showPage(2); });

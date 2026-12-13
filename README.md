@@ -190,7 +190,8 @@ or defaults to the most populated numeric column.
 * **test_estimation** — one-sided and two-sided intervals, a proportion interval, sample sizes.
 * **test_sampling** — the chapter 8 table: t beside z, chi-square and F critical values.
 * **gui_smoke** — `Sigmos --smoke` under the offscreen platform: every page builds, each page's
-  reset computes, and the interface survives a switch to Arabic and back.
+  reset computes, the interface survives a switch to Arabic and back, the widgets added by name are
+  present, and the three painted canvases carry accessible names.
 * **test_inference** — two-sample pooled and Welch, paired, chi-square goodness-of-fit and
   independence, the chi-square and F CDF/quantile tables, one-way ANOVA and the regression line,
   all against reference values computed independently.

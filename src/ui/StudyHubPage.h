@@ -52,6 +52,9 @@ public:
     /// Recomputes the chapter 8 table from the alpha, the F denominator and the row count.
     void refreshTables();
 
+    /// Puts the keyboard in the chapter search box (Ctrl+F from anywhere in the window).
+    void focusSearch();
+
     /// Writes the selected chapter to a Markdown study sheet.
     void exportChapter();
     /// Prints the selected chapter through QPainter (plain text, no HTML).
