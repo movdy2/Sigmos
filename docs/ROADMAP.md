@@ -257,3 +257,7 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 - A server or a web view. Storage is a local SQLite file (`src/data/Database`); the course text
   stays compiled-in C++ so a chapter edit is a code review.
 - Reusing the PHY104 `ReportDocument.cpp`; it emits HTML.
+
+- [x] **A cheat sheet for the seven lectures.** `docs/CHEAT_SHEET.md` gathers every formula the
+  course asks for, lecture by lecture, in the notation the workbench uses — the sheet a student
+  prints before the exam rather than reading `FORMULAS.md` to find the same equations.

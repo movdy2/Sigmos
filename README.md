@@ -34,7 +34,7 @@ tests/        ctest suites: statistics, CSV, chart geometry, distributions, calc
               session model, session store, layering guard
 assets/       QSS theme + Qt resource file
 data/         lab04_scores.csv (36 exam scores: the lab_04 dataset)
-docs/         architecture, formulas, remaining work, report/session formats
+docs/         architecture, the cheat sheet and formulas, remaining work, report/session formats
 ```
 
 ## Features
