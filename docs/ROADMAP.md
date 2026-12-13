@@ -84,6 +84,14 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
+- [x] **The solver shows its working.** `SolveResult` carries `steps` (the formula, the same
+      formula with the numbers in, the answer) and a `check`: the answer is put back through
+      another form of the same relation and has to reproduce the value the student typed, to the
+      0.01% the round numbers on screen justify. The panel prints the four lines and ends with
+      `✓ s = 9.65216` (or `✗` with both values, which would mean the catalogue's algebra disagrees
+      with itself). `test_formulas` solves every form of all 22 formulas and fails on a `✗`, and
+      `--smoke` asserts the panel really shows four lines with a tick.
+
 - [x] **Arabic interface and RTL.** `src/core/Localization` (289 strings, bidirectional) plus
       `src/ui/I18n`, switched from Help ▸ العربية, persisted in `QSettings`, mirrored layout with
       inputs and canvases left-to-right. `tools/check_translations.lua` keeps the table honest.
@@ -116,6 +124,29 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P3 — engineering
 
+- [x] **Compiler warnings are annotated.** `tools/annotate_warnings.lua` reads the build log and
+      turns every distinct warning into a GitHub annotation pointing at its file and line, because a
+      warning nobody reads is a warning nobody fixes. It has a `--self-test` that `ctest` runs
+      (`lua_annotation_tool`), and both Qt jobs run it after the build, pass or fail.
+- [x] **Arabic glossary, enforced.** `docs/ARABIC_GLOSSARY.md` fixes the term for each recurring
+      concept and the spellings that were retired; `check_translations.lua` now fails when a label
+      that is exactly a glossary term carries a different Arabic, when a retired spelling appears
+      anywhere in the catalogue, or when a term the file claims is used by no label at all. It
+      found and fixed six real inconsistencies on the first run (`مربع كاي`, `العينة` twice,
+      `عينتان`, and the χ² label).
+- [ ] **Golden screenshots.** `Sigmos --screenshots <dir>` writes one PNG per page in English and
+      in Arabic at a fixed 1360×860, and `--check-screenshots <dir>` re-renders the same screens and
+      compares them with the baselines (per-channel tolerance 12, at most 0.05% of the pixels may
+      move). `tests/CMakeLists.txt` registers `gui_screenshots` as soon as
+      `tests/screenshots/baseline` exists, and the workbench job uploads the candidates as the
+      `screenshots` artifact. **Open:** the baselines themselves. Two ways to write them — run
+      `./build/src/ui/Sigmos --screenshots tests/screenshots/baseline` once on a machine with Qt 6,
+      or dispatch `.github/workflows/screenshots.yml`, which renders them in CI and commits them.
+      Review the PNGs once; after that the check gates every build.
+- [x] **Citations are checked.** `tools/check_citations.lua` (ctest `lua_citation_guard`) reads the
+      eleven `chapter.reference` lines in `src/core/StudyContent.cpp` and fails unless every chapter
+      has one, it names a book the bibliography in `docs/FORMULAS.md` introduces, and it carries a
+      `ch. <n>` or `§<n>` locator — so a new chapter cannot arrive uncited.
 - [x] **Headless GUI smoke test.** `Sigmos --smoke` sets `QT_QPA_PLATFORM=offscreen`, constructs
       the window, visits all six pages, runs each page's reset (so the forms actually compute) and
       switches the interface to Arabic and back, then exits 0. `ctest` registers it as `gui_smoke`

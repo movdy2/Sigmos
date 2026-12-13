@@ -493,6 +493,51 @@ SolveResult solveFormula(const Formula& formula, const std::string& unknown,
         result.formatted = Calculator::formatResult(value);
     } catch (const std::exception& error) {
         result.error = error.what();
+        return result;
+    }
+
+    result.steps.push_back(result.expression);
+    result.steps.push_back(result.substitution);
+    result.steps.push_back(unknown + " = " + result.formatted);
+
+    // Put the answer back through another form of the same relation: if the catalogue's algebra
+    // agrees with itself, the value the student typed comes back. It is a real check on the forms,
+    // not a restatement of the answer.
+    for (const FormulaForm& other : formula.forms) {
+        if (other.symbol == unknown) {
+            continue;
+        }
+        const auto expected = known.find(other.symbol);
+        if (expected == known.end()) {
+            continue;
+        }
+        std::map<std::string, double> values = known;
+        values[unknown] = result.value;
+        std::string otherFilled;
+        std::string otherMissing;
+        if (!substitute(other.expression, values, otherFilled, otherMissing)) {
+            continue;
+        }
+        double roundTrip = 0.0;
+        try {
+            roundTrip = Calculator::evaluate(otherFilled);
+        } catch (const std::exception&) {
+            continue;
+        }
+        if (!std::isfinite(roundTrip)) {
+            continue;
+        }
+        // The values a student types are rounded to the digits on screen, and the default worked
+        // example is rounded once already; a round trip through another form of the same relation
+        // therefore agrees to about the precision typed in, not to the last bit.
+        const double tolerance = 1e-4 * std::max(1.0, std::abs(expected->second));
+        result.checkOk = std::abs(roundTrip - expected->second) <= tolerance;
+        result.check = std::string(result.checkOk ? "\u2713 " : "\u2717 ") + other.symbol +
+                       " = " + Calculator::formatResult(roundTrip);
+        if (!result.checkOk) {
+            result.check += " \u2260 " + Calculator::formatResult(expected->second);
+        }
+        break;
     }
     return result;
 }

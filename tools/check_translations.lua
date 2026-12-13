@@ -10,6 +10,8 @@
 --      coverage.
 --   3. An entry whose Arabic equals its English is rejected, and so is Arabic without Arabic
 --      letters.
+--   4. The glossary in docs/ARABIC_GLOSSARY.md holds: a label that is exactly one of its terms
+--      carries that Arabic, no rejected spelling appears anywhere, and every term is used.
 --
 -- Data placeholders are listed in `allowed` with the reason they stay as they are: worked-example
 -- values, keypad glyphs, shortcuts, file masks, product and course names, and mathematical
@@ -221,6 +223,36 @@ local function looksLikeLanguage(text)
     return text:find("%a") ~= nil
 end
 
+-- The glossary: `| English | Arabic |` rows under "## Terms", and `| write instead | ... |`
+-- under "## Rejected variants". Parsed by hand so the file stays readable for a person.
+local function glossarySection(text, heading)
+    local start = text:find(heading, 1, true)
+    if start == nil then
+        return nil
+    end
+    local stop = text:find("\n## ", start + #heading, true) or #text
+    return text:sub(start, stop)
+end
+
+local function glossaryRows(section, columns)
+    local rows = {}
+    for line in section:gmatch("[^\n]+") do
+        local body = line:match("^%s*|(.-)|%s*$")
+        if body then
+            local cells = {}
+            for cell in (body .. "|"):gmatch("([^|]*)|") do
+                cells[#cells + 1] = trim(cell)
+            end
+            local header = cells[1] == "English" or cells[1] == "Do not write" or
+                           cells[1]:sub(1, 3) == "---"
+            if #cells == columns and not header then
+                rows[#rows + 1] = cells
+            end
+        end
+    end
+    return rows
+end
+
 local violations = 0
 local function violation(message)
     violations = violations + 1
@@ -228,6 +260,7 @@ local function violation(message)
 end
 
 -- The table.
+local glossaryTerms = 0
 local translations = {}
 local source = readFile(root .. "/src/core/Localization.cpp")
 if not source then
@@ -290,10 +323,68 @@ for english in pairs(translations) do
     end
 end
 
+-- Pass 3: the glossary. docs/ARABIC_GLOSSARY.md is the authority for the terms that recur, so a
+-- label that is exactly one of them must carry its Arabic, and no rejected spelling may appear.
+local glossarySource = readFile(root .. "/docs/ARABIC_GLOSSARY.md")
+if not glossarySource then
+    violation("cannot read docs/ARABIC_GLOSSARY.md")
+else
+    local termsSection = glossarySection(glossarySource, "## Terms")
+    local rejectedSection = glossarySection(glossarySource, "## Rejected variants")
+    if not termsSection or not rejectedSection then
+        violation("docs/ARABIC_GLOSSARY.md needs a '## Terms' and a '## Rejected variants' table")
+    else
+        local terms = glossaryRows(termsSection, 3)
+        local rejected = glossaryRows(rejectedSection, 3)
+        if #terms == 0 then
+            violation("the glossary lists no terms")
+        end
+
+        -- Rule 1: a label that is exactly a term carries that term's Arabic.
+        for _, row in ipairs(terms) do
+            local english, arabic = row[1], row[2]
+            for source, translation in pairs(translations) do
+                if source:lower() == english:lower() and not translation:find(arabic, 1, true) then
+                    violation(("glossary term %q must read %q, found %q"):format(
+                        english, arabic, translation))
+                end
+            end
+        end
+
+        -- Rule 1b: a term the interface never renders is a claim about it that it cannot keep.
+        -- The Arabic is what the student reads, so that is what is counted.
+        local arabicCorpus = {}
+        for _, translation in pairs(translations) do
+            arabicCorpus[#arabicCorpus + 1] = translation
+        end
+        arabicCorpus = table.concat(arabicCorpus, "\n")
+        local used = 0
+        for _, row in ipairs(terms) do
+            if arabicCorpus:find(row[2], 1, true) then
+                used = used + 1
+            else
+                violation(("glossary term %q (%q) appears in no translation"):format(row[1], row[2]))
+            end
+        end
+
+        -- Rule 2: a rejected spelling is rejected wherever it appears.
+        for _, row in ipairs(rejected) do
+            local bad, good = row[1], row[2]
+            for source, translation in pairs(translations) do
+                if translation:find(bad, 1, true) then
+                    violation(("rejected spelling %q in %q, use %q"):format(bad, source, good))
+                end
+            end
+        end
+        glossaryTerms = used
+    end
+end
+
 if violations > 0 then
     print(("check_translations.lua: %d violation(s), %d translations"):format(violations,
                                                                              translated))
     os.exit(1)
 end
 
-print(("check_translations.lua: Arabic OK (%d strings, %d forms)"):format(translated, forms))
+print(("check_translations.lua: Arabic OK (%d strings, %d forms, %d glossary terms)")
+          :format(translated, forms, glossaryTerms or 0))

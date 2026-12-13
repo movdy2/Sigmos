@@ -27,6 +27,17 @@ sigmos_add_test(test_layering)
 # instead of shipping. Only when the GUI is part of the build.
 if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
     add_test(NAME gui_smoke COMMAND Sigmos --smoke)
+
+    # Screenshot regression: the baselines are PNGs a person reviews and commits, so the check
+    # turns itself on the moment they are there. `Sigmos --screenshots <dir>` writes the candidates.
+    if(EXISTS ${CMAKE_SOURCE_DIR}/tests/screenshots/baseline)
+        add_test(NAME gui_screenshots
+                 COMMAND Sigmos --check-screenshots ${CMAKE_SOURCE_DIR}/tests/screenshots/baseline)
+        set_tests_properties(gui_screenshots PROPERTIES
+            ENVIRONMENT
+                "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
+            TIMEOUT 180)
+    endif()
     set_tests_properties(gui_smoke PROPERTIES
         ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
@@ -40,6 +51,10 @@ if(SIGMOS_LUA_EXECUTABLE)
     add_test(NAME lua_reference_values
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reference_values.lua --check
              WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+    # The warning annotator parses build logs; its self-test pins that parser.
+    add_test(NAME lua_annotation_tool
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/annotate_warnings.lua --self-test)
+
     add_test(NAME lua_session_fixture
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/session_fixture.lua --check
              WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -58,6 +73,12 @@ if(SIGMOS_LUA_EXECUTABLE)
     add_test(NAME lua_translation_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_translations.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_TRANSLATION_FILES})
+
+    # Every chapter says which textbook section it follows, and the book has to be one of the
+    # bibliography's.
+    add_test(NAME lua_citation_guard
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_citations.lua
+                     --root ${CMAKE_SOURCE_DIR})
 
     add_test(NAME lua_layering_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_layering.lua
