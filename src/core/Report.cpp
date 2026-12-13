@@ -167,6 +167,71 @@ std::string csvField(const std::string& value) {
 
 } // namespace
 
+namespace {
+
+std::string chapterTitleLine(const StudyChapter& chapter) {
+    std::ostringstream out;
+    out << "Chapter " << chapter.number << " \u00b7 " << chapter.title;
+    return out.str();
+}
+
+} // namespace
+
+std::string chapterMarkdown(const StudyChapter& chapter) {
+    std::ostringstream out;
+    out << "# " << chapterTitleLine(chapter) << "\n\n";
+    out << "**Reference:** " << orDash(chapter.reference) << "  \n";
+    out << "**Sections:** " << chapter.sections.size() << "  \n";
+    out << "**Formulas:** " << chapterFormulas(chapter).size() << "\n\n";
+    if (!chapter.summary.empty()) {
+        out << chapter.summary << "\n\n";
+    }
+    if (!chapter.objectives.empty()) {
+        out << "## Objectives\n\n";
+        for (const std::string& objective : chapter.objectives) {
+            out << "- " << objective << "\n";
+        }
+        out << "\n";
+    }
+    for (const StudySection& section : chapter.sections) {
+        out << "## " << section.title << "\n\n";
+        for (const std::string& point : section.points) {
+            out << "- " << point << "\n";
+        }
+        if (!section.points.empty()) {
+            out << "\n";
+        }
+        for (const StudyFormula& formula : section.formulas) {
+            out << "**" << formula.display << "**  \n";
+            if (!formula.condition.empty()) {
+                out << formula.condition << "  \n";
+            }
+            if (!formula.displayOnly.empty()) {
+                out << "_Reference: " << formula.displayOnly << "_  \n";
+            }
+            out << "\n";
+        }
+    }
+    return out.str();
+}
+
+std::string chapterPlainText(const StudyChapter& chapter) {
+    const std::string markdown = chapterMarkdown(chapter);
+    std::string text;
+    text.reserve(markdown.size());
+    for (std::size_t index = 0; index < markdown.size(); ++index) {
+        const char character = markdown[index];
+        if (character == '#' || character == '*') {
+            continue;  // the print path draws plain text, so the markers are dropped
+        }
+        if (character == '_' && index + 1 < markdown.size() && markdown[index + 1] == ' ') {
+            continue;
+        }
+        text += character;
+    }
+    return text;
+}
+
 std::string runsCsv(const Session& session) {
     std::ostringstream out;
     out << "id,area,input,result,valid\n";

@@ -23,8 +23,9 @@ docs/         architecture, formulas, remaining work, report/session formats
 
 * **Study hub** — the opening screen: the eleven course chapters in textbook order (Walpole 9e)
   with objectives, one-statement sections and formulas, a searchable chapter list, a formula
-  solver that substitutes known values and evaluates the expression, and a *Tables* tab with the
-  chapter 8 critical values (t beside z, chi-square, F) computed from the engine.
+  solver that substitutes known values and evaluates the expression, a *Tables* tab with the
+  chapter 8 critical values (t beside z, chi-square, F) computed from the engine, and a study sheet
+  per chapter that exports as Markdown (**SHEET .MD**) or prints as plain text (**PRINT / PDF**).
 
 **Probability Lab** — nine families: Normal, Binomial, Poisson, Exponential, Uniform, Gamma,
 Student t, Chi-square and F:

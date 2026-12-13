@@ -6,6 +6,7 @@
 #include "Inference.h"
 #include "Report.h"
 #include "Sampling.h"
+#include "StudyContent.h"
 #include "Stats.h"
 #include "version.h"
 
@@ -65,6 +66,8 @@ void printUsage() {
         << "  --alpha <value>                  level for the table (default: 0.05)\n"
         << "  --df2 <value>                    F denominator df (default: 6)\n"
         << "  --rows <count>                   table rows, df = 1..rows (default: 15)\n"
+        << "\nStudy sheets:\n"
+        << "  --chapter <n>                    print the Markdown study sheet of chapter n\n"
         << "  --help                 show this help\n";
 }
 
@@ -143,6 +146,7 @@ int runInferenceCli(int argc, char** argv) {
     bool welch = false;
     bool estimation = false;
     bool tables = false;
+    double chapterNumber = 0.0;
     double tableDf2 = 6.0;
     double tableRows = 15.0;
     bool proportion = false;
@@ -185,6 +189,8 @@ int runInferenceCli(int argc, char** argv) {
             listB = value();
         } else if (arg == "--tables") {
             tables = true;
+        } else if (arg == "--chapter") {
+            parseDouble(value(), chapterNumber);
         } else if (arg == "--rows") {
             parseDouble(value(), tableRows);
         } else if (arg == "--df2") {
@@ -243,11 +249,23 @@ int runInferenceCli(int argc, char** argv) {
         }
     }
 
-    if (!twoSample && !paired && !gof && !regression && !estimation && !tables) {
+    if (!twoSample && !paired && !gof && !regression && !estimation && !tables &&
+        chapterNumber <= 0.0) {
         return -1;
     }
 
     std::cout << "Sigmos CLI " << sigmos::kVersion << '\n';
+
+    if (chapterNumber > 0.0) {
+        for (const sigmos::StudyChapter& chapter : sigmos::studyChapters()) {
+            if (static_cast<double>(chapter.number) == chapterNumber) {
+                std::cout << sigmos::chapterMarkdown(chapter);
+                return 0;
+            }
+        }
+        std::cout << "INPUT ERROR  there is no chapter " << chapterNumber << '\n';
+        return 1;
+    }
 
     if (tables) {
         const sigmos::SamplingTable table =
