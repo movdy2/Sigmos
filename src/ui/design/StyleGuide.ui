@@ -11,18 +11,18 @@
 <property name="styleSheet"><string notr="true">border-radius: 6px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="sigma"><property name="geometry"><rect><x>15</x><y>4</y><width>19</width><height>40</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 30px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 30px; font-weight: 400</string></property>
 <property name="text"><string>Σ</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QFrame" name="guide_title"><property name="geometry"><rect><x>64</x><y>0</y><width>364</width><height>51</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title"><property name="geometry"><rect><x>0</x><y>0</y><width>331</width><height>31</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 26px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 26px; font-weight: 600</string></property>
 <property name="text"><string>Blue Gruvbox / Desktop UI</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="description"><property name="geometry"><rect><x>0</x><y>38</y><width>365</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>MATH 105 Probability &amp; Statistics Assistant · Component &amp; style guide</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -30,11 +30,11 @@
 <widget class="QFrame" name="guide_metadata"><property name="geometry"><rect><x>1005</x><y>16</y><width>211</width><height>31</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="version"><property name="geometry"><rect><x>61</x><y>0</y><width>151</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>UI SPECIFICATION  /  v1.0</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="scope"><property name="geometry"><rect><x>0</x><y>19</y><width>212</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>C++ / Qt Widgets · 1280 × 800 workspace</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -44,11 +44,11 @@
 <widget class="QFrame" name="section_heading"><property name="geometry"><rect><x>0</x><y>0</y><width>1216</width><height>16</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title_1"><property name="geometry"><rect><x>0</x><y>0</y><width>111</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
 <property name="text"><string>01 / Color system</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="specification"><property name="geometry"><rect><x>1113</x><y>4</y><width>104</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>BLUE GRUVBOX · DARK</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -65,16 +65,16 @@
 <widget class="QFrame" name="color_name"><property name="geometry"><rect><x>9</x><y>9</y><width>145</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="name"><property name="geometry"><rect><x>0</x><y>0</y><width>37</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 600</string></property>
 <property name="text"><string>Canvas</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="hex_value"><property name="geometry"><rect><x>9</x><y>25</y><width>48</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>#282828</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="usage"><property name="geometry"><rect><x>9</x><y>44</y><width>147</width><height>10</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: 400</string></property>
 <property name="text"><string>Application background</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -90,16 +90,16 @@
 <widget class="QFrame" name="color_name_1"><property name="geometry"><rect><x>9</x><y>9</y><width>145</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="name_1"><property name="geometry"><rect><x>0</x><y>0</y><width>39</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 600</string></property>
 <property name="text"><string>Surface</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="hex_value_1"><property name="geometry"><rect><x>9</x><y>25</y><width>48</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>#3c3836</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="usage_1"><property name="geometry"><rect><x>9</x><y>44</y><width>147</width><height>10</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: 400</string></property>
 <property name="text"><string>Cards &amp; panels</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -115,16 +115,16 @@
 <widget class="QFrame" name="color_name_2"><property name="geometry"><rect><x>9</x><y>9</y><width>145</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="name_2"><property name="geometry"><rect><x>0</x><y>0</y><width>61</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 600</string></property>
 <property name="text"><string>Primary text</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="hex_value_2"><property name="geometry"><rect><x>9</x><y>25</y><width>48</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>#ebdbb2</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="usage_2"><property name="geometry"><rect><x>9</x><y>44</y><width>147</width><height>10</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: 400</string></property>
 <property name="text"><string>Titles &amp; numeric values</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -140,16 +140,16 @@
 <widget class="QFrame" name="color_name_3"><property name="geometry"><rect><x>9</x><y>9</y><width>145</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="name_3"><property name="geometry"><rect><x>0</x><y>0</y><width>34</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 600</string></property>
 <property name="text"><string>Border</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="hex_value_3"><property name="geometry"><rect><x>9</x><y>25</y><width>48</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>#504945</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="usage_3"><property name="geometry"><rect><x>9</x><y>44</y><width>147</width><height>10</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: 400</string></property>
 <property name="text"><string>Dividers &amp; controls</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -165,16 +165,16 @@
 <widget class="QFrame" name="color_name_4"><property name="geometry"><rect><x>9</x><y>9</y><width>145</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="name_4"><property name="geometry"><rect><x>0</x><y>0</y><width>58</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 600</string></property>
 <property name="text"><string>Blue accent</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="hex_value_4"><property name="geometry"><rect><x>9</x><y>25</y><width>48</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>#458588</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="usage_4"><property name="geometry"><rect><x>9</x><y>44</y><width>147</width><height>10</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: 400</string></property>
 <property name="text"><string>Primary actions</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -190,16 +190,16 @@
 <widget class="QFrame" name="color_name_5"><property name="geometry"><rect><x>9</x><y>9</y><width>145</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="name_5"><property name="geometry"><rect><x>0</x><y>0</y><width>38</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 600</string></property>
 <property name="text"><string>LCD ink</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="hex_value_5"><property name="geometry"><rect><x>9</x><y>25</y><width>48</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>#83a598</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="usage_5"><property name="geometry"><rect><x>9</x><y>44</y><width>147</width><height>10</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: 400</string></property>
 <property name="text"><string>Focus, charts &amp; readouts</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -215,16 +215,16 @@
 <widget class="QFrame" name="color_name_6"><property name="geometry"><rect><x>9</x><y>9</y><width>145</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="name_6"><property name="geometry"><rect><x>0</x><y>0</y><width>61</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 600</string></property>
 <property name="text"><string>LCD surface</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="hex_value_6"><property name="geometry"><rect><x>9</x><y>25</y><width>48</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>#20333b</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="usage_6"><property name="geometry"><rect><x>9</x><y>44</y><width>147</width><height>10</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 8px; font-weight: 400</string></property>
 <property name="text"><string>Calculation register</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -239,26 +239,26 @@
 <widget class="QFrame" name="section_heading_1"><property name="geometry"><rect><x>20</x><y>20</y><width>560</width><height>16</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title_2"><property name="geometry"><rect><x>0</x><y>0</y><width>79</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
 <property name="text"><string>02 / Buttons</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="specification_1"><property name="geometry"><rect><x>462</x><y>4</y><width>99</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>H 34 · R 4 · PX 12</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QFrame" name="state_labels"><property name="geometry"><rect><x>20</x><y>52</y><width>560</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="_state"><property name="geometry"><rect><x>0</x><y>0</y><width>181</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>DEFAULT</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QLabel" name="_state_1"><property name="geometry"><rect><x>190</x><y>0</y><width>181</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>HOVER</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QLabel" name="_state_2"><property name="geometry"><rect><x>380</x><y>0</y><width>181</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>DISABLED</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -268,7 +268,7 @@
 <property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label"><property name="geometry"><rect><x>32</x><y>10</y><width>117</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
 <property name="text"><string>Calculate &amp; Analyze</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -276,7 +276,7 @@
 <property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_1"><property name="geometry"><rect><x>32</x><y>10</y><width>117</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
 <property name="text"><string>Calculate &amp; Analyze</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -284,7 +284,7 @@
 <property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_2"><property name="geometry"><rect><x>32</x><y>10</y><width>117</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
 <property name="text"><string>Calculate &amp; Analyze</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -301,7 +301,7 @@
 </widget>
 </widget>
 <widget class="QLabel" name="label_3"><property name="geometry"><rect><x>68</x><y>10</y><width>68</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
 <property name="text"><string>Import CSV</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -315,7 +315,7 @@
 </widget>
 </widget>
 <widget class="QLabel" name="label_4"><property name="geometry"><rect><x>68</x><y>10</y><width>68</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
 <property name="text"><string>Import CSV</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -329,7 +329,7 @@
 </widget>
 </widget>
 <widget class="QLabel" name="label_5"><property name="geometry"><rect><x>68</x><y>10</y><width>68</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
 <property name="text"><string>Import CSV</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -349,7 +349,7 @@
 </widget>
 </widget>
 <widget class="QLabel" name="label_6"><property name="geometry"><rect><x>34</x><y>7</y><width>52</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
 <property name="text"><string>Save run</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -363,21 +363,21 @@
 </widget>
 </widget>
 <widget class="QLabel" name="label_7"><property name="geometry"><rect><x>34</x><y>7</y><width>40</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 600</string></property>
 <property name="text"><string>Export</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="text_action"><property name="geometry"><rect><x>202</x><y>8</y><width>93</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Reset parameters</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="shortcut"><property name="geometry"><rect><x>304</x><y>8</y><width>66</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>Ctrl + Enter</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="action_guidance"><property name="geometry"><rect><x>20</x><y>241</y><width>561</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>One primary action per panel. Compact toolbar actions use 28 px height.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -387,11 +387,11 @@
 <widget class="QFrame" name="section_heading_2"><property name="geometry"><rect><x>20</x><y>20</y><width>560</width><height>16</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title_3"><property name="geometry"><rect><x>0</x><y>0</y><width>143</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
 <property name="text"><string>03 / Inputs &amp; selectors</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="specification_2"><property name="geometry"><rect><x>462</x><y>4</y><width>99</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>H 32 · R 4 · PX 10</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -400,57 +400,57 @@
 <widget class="QFrame" name="input_field"><property name="geometry"><rect><x>0</x><y>0</y><width>179</width><height>69</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_8"><property name="geometry"><rect><x>0</x><y>0</y><width>180</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Default · Sample size n</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QFrame" name="control"><property name="geometry"><rect><x>0</x><y>19</y><width>179</width><height>32</height></rect></property>
 <property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="value"><property name="geometry"><rect><x>10</x><y>8</y><width>16</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
 <property name="text"><string>25</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="helper"><property name="geometry"><rect><x>0</x><y>57</y><width>180</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Integer · n ≥ 1</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
 <widget class="QFrame" name="input_field_1"><property name="geometry"><rect><x>191</x><y>0</y><width>179</width><height>69</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_9"><property name="geometry"><rect><x>0</x><y>0</y><width>180</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Focused · Sample mean x̄</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QFrame" name="control_1"><property name="geometry"><rect><x>0</x><y>19</y><width>179</width><height>32</height></rect></property>
 <property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="value_1"><property name="geometry"><rect><x>10</x><y>8</y><width>37</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
 <property name="text"><string>52.00</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="helper_1"><property name="geometry"><rect><x>0</x><y>57</y><width>180</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Editable numeric value</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
 <widget class="QFrame" name="input_field_2"><property name="geometry"><rect><x>381</x><y>0</y><width>179</width><height>69</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_10"><property name="geometry"><rect><x>0</x><y>0</y><width>180</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Invalid · Known σ</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QFrame" name="control_2"><property name="geometry"><rect><x>0</x><y>19</y><width>179</width><height>32</height></rect></property>
 <property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="value_2"><property name="geometry"><rect><x>10</x><y>8</y><width>37</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
 <property name="text"><string>−2.00</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="helper_2"><property name="geometry"><rect><x>0</x><y>57</y><width>180</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Must be greater than 0</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -460,14 +460,14 @@
 <widget class="QFrame" name="input_field_3"><property name="geometry"><rect><x>0</x><y>0</y><width>274</width><height>51</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_11"><property name="geometry"><rect><x>0</x><y>0</y><width>275</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Distribution selector</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QFrame" name="control_3"><property name="geometry"><rect><x>0</x><y>19</y><width>274</width><height>32</height></rect></property>
 <property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="value_3"><property name="geometry"><rect><x>10</x><y>9</y><width>106</width><height>15</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 400</string></property>
 <property name="text"><string>Normal (Gaussian)</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QFrame" name="chevron_down"><property name="geometry"><rect><x>251</x><y>10</y><width>13</width><height>13</height></rect></property>
@@ -481,14 +481,14 @@
 <widget class="QFrame" name="input_field_4"><property name="geometry"><rect><x>286</x><y>0</y><width>274</width><height>51</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_12"><property name="geometry"><rect><x>0</x><y>0</y><width>275</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Disabled · Significance α</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QFrame" name="control_4"><property name="geometry"><rect><x>0</x><y>19</y><width>274</width><height>32</height></rect></property>
 <property name="styleSheet"><string notr="true">border-radius: 4px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="value_4"><property name="geometry"><rect><x>10</x><y>8</y><width>30</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
 <property name="text"><string>0.05</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -512,7 +512,7 @@
 </widget>
 </widget>
 <widget class="QLabel" name="label_13"><property name="geometry"><rect><x>21</x><y>1</y><width>57</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Two-tailed</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -523,12 +523,12 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="label_14"><property name="geometry"><rect><x>21</x><y>1</y><width>54</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Show grid</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QLabel" name="focus_guidance"><property name="geometry"><rect><x>195</x><y>1</y><width>99</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>1 px focus outline</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -542,11 +542,11 @@
 <widget class="QFrame" name="section_heading_3"><property name="geometry"><rect><x>16</x><y>16</y><width>372</width><height>16</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title_4"><property name="geometry"><rect><x>0</x><y>0</y><width>139</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
 <property name="text"><string>04 / Blue LCD register</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="specification_3"><property name="geometry"><rect><x>285</x><y>4</y><width>88</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>R 4 · MONOSPACED</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -555,7 +555,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="display_guidance"><property name="geometry"><rect><x>16</x><y>329</y><width>373</width><height>11</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>Inset bezel · fixed precision · explicit error register</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -567,11 +567,11 @@
 <widget class="QFrame" name="section_heading_4"><property name="geometry"><rect><x>20</x><y>20</y><width>756</width><height>16</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title_5"><property name="geometry"><rect><x>0</x><y>0</y><width>105</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
 <property name="text"><string>05 / Typography</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="specification_4"><property name="geometry"><rect><x>637</x><y>4</y><width>120</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>INTER + JETBRAINS MONO</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -580,44 +580,44 @@
 <widget class="QFrame" name="interface_type"><property name="geometry"><rect><x>0</x><y>0</y><width>500</width><height>96</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="heading_specimen"><property name="geometry"><rect><x>0</x><y>0</y><width>208</width><height>27</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 22px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 22px; font-weight: 600</string></property>
 <property name="text"><string>Normal Distribution</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="heading_specification"><property name="geometry"><rect><x>0</x><y>36</y><width>142</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>22 / 600 · Workspace title</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="body_specimen"><property name="geometry"><rect><x>0</x><y>57</y><width>501</width><height>18</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 12px; font-weight: 400</string></property>
 <property name="text"><string>Independent sample. Known population σ.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QLabel" name="body_specification"><property name="geometry"><rect><x>0</x><y>84</y><width>142</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>12 / 400 · Body &amp; controls</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 <widget class="QFrame" name="technical_type"><property name="geometry"><rect><x>524</x><y>0</y><width>232</width><height>98</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="numeric_specimen"><property name="geometry"><rect><x>0</x><y>0</y><width>102</width><height>37</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 28px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 28px; font-weight: 400</string></property>
 <property name="text"><string>0.3173</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="numeric_specification"><property name="geometry"><rect><x>0</x><y>44</y><width>109</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>28 / 400 · LCD value</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="formula_specimen"><property name="geometry"><rect><x>0</x><y>63</y><width>153</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 12px; font-weight: 400</string></property>
 <property name="text"><string>Z = (x̄ − μ₀) / (σ/√n)</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="formula_specification"><property name="geometry"><rect><x>0</x><y>86</y><width>136</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>12 / 400 · Formula &amp; data</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 </widget>
 <widget class="QLabel" name="type_guidance"><property name="geometry"><rect><x>20</x><y>162</y><width>757</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Tabular numerals for data. Sentence case for labels. No decorative display fonts.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 </widget>
@@ -627,11 +627,11 @@
 <widget class="QFrame" name="section_heading_5"><property name="geometry"><rect><x>20</x><y>20</y><width>756</width><height>16</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title_6"><property name="geometry"><rect><x>0</x><y>0</y><width>181</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
 <property name="text"><string>06 / Status &amp; chart language</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="specification_5"><property name="geometry"><rect><x>637</x><y>4</y><width>120</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>COLOR + EXPLICIT LABEL</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -645,7 +645,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="status"><property name="geometry"><rect><x>16</x><y>4</y><width>55</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 600</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 500</string></property>
 <property name="text"><string>CALCULATED</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -657,7 +657,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="status_1"><property name="geometry"><rect><x>16</x><y>4</y><width>34</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 600</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 500</string></property>
 <property name="text"><string>EDITED</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -669,7 +669,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="status_2"><property name="geometry"><rect><x>16</x><y>4</y><width>61</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 600</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 500</string></property>
 <property name="text"><string>INPUT ERROR</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -681,7 +681,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="status_3"><property name="geometry"><rect><x>16</x><y>4</y><width>28</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 600</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 500</string></property>
 <property name="text"><string>READY</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -694,7 +694,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="label_15"><property name="geometry"><rect><x>35</x><y>0</y><width>74</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Density · 2.5 px</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -704,7 +704,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="label_16"><property name="geometry"><rect><x>27</x><y>0</y><width>70</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Tail area · 40%</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -714,13 +714,13 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="label_17"><property name="geometry"><rect><x>27</x><y>0</y><width>48</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Grid · 1 px</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 </widget>
 <widget class="QLabel" name="status_palette"><property name="geometry"><rect><x>20</x><y>110</y><width>293</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>SUCCESS #b8bb26   /   ERROR #fb4934   /   GRID #3c4241</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -734,7 +734,7 @@
 <widget class="QFrame" name="section_heading_6"><property name="geometry"><rect><x>16</x><y>16</y><width>306</width><height>16</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title_7"><property name="geometry"><rect><x>0</x><y>0</y><width>146</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
 <property name="text"><string>07 / Expanded selector</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -745,7 +745,7 @@
 <property name="styleSheet"><string notr="true">border-radius: 3px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_18"><property name="geometry"><rect><x>8</x><y>8</y><width>97</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Normal (Gaussian)</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QFrame" name="check_1"><property name="geometry"><rect><x>280</x><y>8</y><width>12</width><height>12</height></rect></property>
@@ -759,7 +759,7 @@
 <property name="styleSheet"><string notr="true">border-radius: 3px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_19"><property name="geometry"><rect><x>8</x><y>8</y><width>45</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Binomial</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -767,7 +767,7 @@
 <property name="styleSheet"><string notr="true">border-radius: 3px</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="label_20"><property name="geometry"><rect><x>8</x><y>8</y><width>42</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
 <property name="text"><string>Poisson</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -779,11 +779,11 @@
 <widget class="QFrame" name="section_heading_7"><property name="geometry"><rect><x>16</x><y>16</y><width>830</width><height>16</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="title_8"><property name="geometry"><rect><x>0</x><y>0</y><width>165</width><height>16</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: bold</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 13px; font-weight: 600</string></property>
 <property name="text"><string>08 / Qt Widgets geometry</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="specification_6"><property name="geometry"><rect><x>732</x><y>4</y><width>99</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>DENSE, NOT CRAMPED</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -796,7 +796,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_5"><property name="geometry"><rect><x>0</x><y>26</y><width>7</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>4</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -807,7 +807,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_6"><property name="geometry"><rect><x>1</x><y>26</y><width>7</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>8</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -818,7 +818,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_7"><property name="geometry"><rect><x>0</x><y>26</y><width>13</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>12</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -829,7 +829,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_8"><property name="geometry"><rect><x>2</x><y>26</y><width>13</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>16</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -840,7 +840,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_9"><property name="geometry"><rect><x>6</x><y>26</y><width>13</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>24</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -851,7 +851,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_10"><property name="geometry"><rect><x>10</x><y>26</y><width>13</width><height>13</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>32</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -865,7 +865,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_11"><property name="geometry"><rect><x>12</x><y>30</y><width>12</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>R4</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -876,7 +876,7 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_12"><property name="geometry"><rect><x>12</x><y>30</y><width>12</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>R6</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
@@ -887,13 +887,13 @@
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="value_13"><property name="geometry"><rect><x>12</x><y>30</y><width>12</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>R8</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>
 </widget>
 <widget class="QLabel" name="geometry_guidance"><property name="geometry"><rect><x>16</x><y>102</y><width>831</width><height>32</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Panel inset 12–16 px · Section gap 12 px · Label gap 6 px · Borders 1 px
 Use 4 px controls, 6 px panels and 8 px grouped surfaces. No oversized pills.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
@@ -903,11 +903,11 @@ Use 4 px controls, 6 px panels and 8 px grouped surfaces. No oversized pills.</s
 <property name="styleSheet"><string notr="true">background-image: url(:/design/assets/guide_footer.svg); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="artifact_note"><property name="geometry"><rect><x>0</x><y>12</y><width>366</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>
 <property name="text"><string>Editable UI examples · Scientific-instrument clarity, familiar desktop behavior.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 <widget class="QLabel" name="product_signature"><property name="geometry"><rect><x>1091</x><y>12</y><width>126</width><height>12</height></rect></property>
-<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: normal</string></property>
+<property name="styleSheet"><string notr="true">font-family: "JetBrains Mono"; font-size: 9px; font-weight: 400</string></property>
 <property name="text"><string>MATH 105 / BLUE GRUVBOX</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>false</bool></property>
 </widget>
 </widget>

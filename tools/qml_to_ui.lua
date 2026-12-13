@@ -202,7 +202,14 @@ local function alignmentOf(item)
     return table.concat(parts, '|')
 end
 
-local WEIGHTS = { ['Font.Normal'] = 'normal', ['Font.Medium'] = '600', ['Font.DemiBold'] = 'bold', ['Font.Bold'] = 'bold' }
+-- Qt Quick names a weight, Qt Designer takes the number: Medium is 500, DemiBold 600, Bold 700.
+local WEIGHTS = {
+    ['Font.Light'] = '300',
+    ['Font.Normal'] = '400',
+    ['Font.Medium'] = '500',
+    ['Font.DemiBold'] = '600',
+    ['Font.Bold'] = '700',
+}
 
 -- The font and colour of a Text item, as one stylesheet.
 local function textStyle(item)
