@@ -365,6 +365,48 @@
          </item>
         </layout>
        </widget>
+       <widget class="QWidget" name="tabTables">
+        <attribute name="title"><string>TABLES</string></attribute>
+        <layout class="QHBoxLayout" name="tablesTabLayout">
+         <property name="spacing"><number>12</number></property>
+         <property name="leftMargin"><number>0</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>0</number></property>
+         <property name="bottomMargin"><number>0</number></property>
+         <item>
+          <widget class="QFrame" name="tablesPanel">
+           <layout class="QVBoxLayout" name="tablesPanelLayout">
+            <property name="spacing"><number>8</number></property>
+            <property name="leftMargin"><number>14</number></property>
+            <property name="topMargin"><number>12</number></property>
+            <property name="rightMargin"><number>14</number></property>
+            <property name="bottomMargin"><number>12</number></property>
+            <item><widget class="QLabel" name="tablesTitle"><property name="text"><string>SAMPLING DISTRIBUTIONS</string></property></widget></item>
+            <item><widget class="QLabel" name="tablesHint"><property name="text"><string>Critical values computed from the engine, so the t, chi-square and F columns always agree with the tests.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            <item>
+             <layout class="QHBoxLayout" name="tablesHeaderLayout">
+              <property name="spacing"><number>8</number></property>
+              <item><widget class="QLabel" name="tablesAlphaCaption"><property name="text"><string>ALPHA</string></property></widget></item>
+              <item>
+               <widget class="QComboBox" name="tablesAlphaCombo">
+                <item><property name="text"><string>0.10</string></property></item>
+                <item><property name="text"><string>0.05</string></property></item>
+                <item><property name="text"><string>0.01</string></property></item>
+               </widget>
+              </item>
+              <item><widget class="QLabel" name="tablesDf2Caption"><property name="text"><string>F df2</string></property></widget></item>
+              <item><widget class="QLineEdit" name="tablesDf2Edit"><property name="text"><string>6</string></property><property name="alignment"><set>Qt::AlignRight</set></property></widget></item>
+              <item><widget class="QLabel" name="tablesRowsCaption"><property name="text"><string>ROWS</string></property></widget></item>
+              <item><widget class="QLineEdit" name="tablesRowsEdit"><property name="text"><string>15</string></property><property name="alignment"><set>Qt::AlignRight</set></property></widget></item>
+              <item><spacer name="tablesHeaderSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item>
+             </layout>
+            </item>
+            <item><widget class="QPlainTextEdit" name="tablesText"><property name="readOnly"><bool>true</bool></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
       </widget>
      </item>
     </layout>
