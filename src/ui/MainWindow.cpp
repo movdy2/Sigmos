@@ -99,13 +99,18 @@ bool MainWindow::smokeVisitPages() {
     // the letter after it, which is how "Notes & calculator" once rendered as "Notes calculator".
     for (QAbstractButton* button : navGroup_->buttons()) {
         const QString label = button->text();
-        for (int index = 0; index < label.size(); ++index) {
-            if (label[index] == QLatin1Char('&') &&
-                (index + 1 >= label.size() || label[index + 1] != QLatin1Char('&'))) {
-                std::cerr << "sigmos smoke: the nav label '" << label.toStdString()
-                          << "' carries a mnemonic marker instead of an ampersand\n";
-                return false;
+        for (int index = 0; index < label.size();) {
+            if (label[index] != QLatin1Char('&')) {
+                ++index;
+                continue;
             }
+            if (index + 1 < label.size() && label[index + 1] == QLatin1Char('&')) {
+                index += 2;   // a doubled ampersand is how a literal one is written
+                continue;
+            }
+            std::cerr << "sigmos smoke: the nav label '" << label.toStdString()
+                      << "' carries a mnemonic marker instead of an ampersand\n";
+            return false;
         }
     }
 
