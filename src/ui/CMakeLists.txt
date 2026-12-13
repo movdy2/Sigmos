@@ -18,14 +18,15 @@ set(SIGMOS_FORMS
 
 # The screens exported from Figma and converted by `tools/qml_to_ui.lua`. They are reference forms:
 # the dialog shows them beside the workbench, and the text inside them is the design's own English.
+# Full paths: AUTOUIC resolves a relative form against the build directory, not the source one.
 set(SIGMOS_DESIGN_FORMS
-    design/MainShell.ui
-    design/StyleGuide.ui
-    design/OneSampleTTest.ui
-    design/TwoSampleTTest.ui
-    design/OneSampleReady.ui
-    design/OneSampleEdited.ui
-    design/OneSampleInputError.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/design/MainShell.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/design/StyleGuide.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/design/OneSampleTTest.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/design/TwoSampleTTest.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/design/OneSampleReady.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/design/OneSampleEdited.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/design/OneSampleInputError.ui
 )
 
 add_library(sigmos_ui STATIC

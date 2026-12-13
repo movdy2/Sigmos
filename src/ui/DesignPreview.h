@@ -3,6 +3,7 @@
 // side by side with the workbench. The forms are fixed-size reproductions of the design: no layout
 // management, no logic, one widget per drawn box, and the design's own stylesheets.
 #include <QDialog>
+#include <QStringList>
 
 class QComboBox;
 class QLabel;
