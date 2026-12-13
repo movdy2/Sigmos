@@ -10,6 +10,7 @@ add_library(sigmos_core STATIC
     Session.cpp
     FormulaSheet.cpp
     StudyContent.cpp
+    Localization.cpp
 )
 target_include_directories(sigmos_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}

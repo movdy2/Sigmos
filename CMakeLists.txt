@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Sigmos VERSION 0.2.0 LANGUAGES CXX)
+project(Sigmos VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -44,6 +44,9 @@ function(sigmos_enable_warnings target)
         endif()
     endif()
 endfunction()
+
+# Vendored SQLite amalgamation (third_party/sqlite): the persistence layer links it.
+add_subdirectory(third_party/sqlite)
 
 # Business layer: pure C++20, no Qt -> fast tests without a GUI toolkit.
 add_subdirectory(src/core)

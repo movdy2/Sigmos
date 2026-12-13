@@ -21,6 +21,7 @@ add_library(sigmos_ui STATIC
     DistributionChart.cpp
     ProbabilityChart.cpp
     LatexPreview.cpp
+    I18n.cpp
     StudyHubPage.cpp
     HypothesisPage.cpp
     ProbabilityLabPage.cpp

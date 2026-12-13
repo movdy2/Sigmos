@@ -140,6 +140,7 @@
    <widget class="QMenu" name="menuHelp">
     <property name="title"><string>Help</string></property>
     <addaction name="actionAbout"/>
+    <addaction name="actionLanguage"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuEdit"/>
@@ -197,6 +198,11 @@
   </action>
   <action name="actionShowSession">
    <property name="text"><string>Session &amp; export</string></property>
+  </action>
+  <action name="actionLanguage">
+   <property name="text">
+    <string>العربية</string>
+   </property>
   </action>
   <action name="actionAbout">
    <property name="text"><string>About Sigmos</string></property>
