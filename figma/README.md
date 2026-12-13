@@ -1,0 +1,251 @@
+# Sigmos — Math 105 Probability & Statistics workbench
+
+
+المشروع كان اهداء الى 🦤🧢 ولكنه انقرض في ظروف غامضه ونمتنه له كل خير
+
+
+**Sigmos** is a native C++20 + Qt 6 desktop workbench for the Math 105 (Probability & Statistics)
+project. It follows the layered architecture of the PHY104 *Physics Optical Assistant* and keeps
+none of its optics: the physics engine is replaced by a probability / inference engine, the
+optics canvases by distribution charts, and the PHY104 study-notes and calculator ideas by a
+LaTeX notes editor + scientific calculator.
+
+## Download
+
+Every tag builds three artefacts and publishes them on the [releases page](https://github.com/movdy2/Sigmos/releases/latest):
+
+| Platform | File | How |
+| --- | --- | --- |
+| Debian / Ubuntu | `sigmos_<version>_amd64.deb` | `sudo apt install ./sigmos_0.2.0_amd64.deb` |
+| Any x86-64 Linux | `Sigmos-x86_64.AppImage` | `chmod +x Sigmos-x86_64.AppImage && ./Sigmos-x86_64.AppImage` |
+| Windows 10/11 | `sigmos-<version>-windows-x64.zip` | unpack, run `Sigmos.exe` (the Qt libraries are inside) |
+
+Each file has a `.sha256` beside it, and each one was started headlessly with `--smoke` by the
+release workflow before it was published — the packaged build has to build its pages, find its own
+`data/` folder and apply both languages.
+
+```
+src/core/     pure C++20: distributions, inference, CSV, calculator, LaTeX writer, session model,
+              report text — builds and tests with no GUI toolkit at all
+src/data/     persistence: the SQLite database (session + course content) and `.sigmos` files
+src/ui/       Qt 6 Widgets: Designer `.ui` forms (AUTOUIC) + custom-painted chart / LaTeX preview
+tools/        sigmos_cli (Qt-free runner) and Lua helper/verification scripts
+tests/        ctest suites: statistics, CSV, chart geometry, distributions, calculator, LaTeX,
+              session model, session store, layering guard
+assets/       QSS theme + Qt resource file
+data/         lab04_scores.csv (36 exam scores: the lab_04 dataset)
+docs/         architecture, formulas, remaining work, report/session formats
+```
+
+## Features
+
+* **Study hub** — the opening screen: the eleven course chapters in textbook order (Walpole 9e)
+  with objectives, one-statement sections and formulas, a searchable chapter list, a formula
+  solver that substitutes known values and evaluates the expression, a *Tables* tab with the
+  chapter 8 critical values (t beside z, chi-square, F) computed from the engine, and a study sheet
+  per chapter that exports as Markdown (**SHEET .MD**) or prints as plain text (**PRINT / PDF**).
+
+**Probability Lab** — nine families: Normal, Binomial, Poisson, Exponential, Uniform, Gamma,
+Student t, Chi-square and F:
+
+* density / mass at a query point, `P(X ≤ x)`, `P(X < x)`, `P(X > x)`;
+* closed-form mean, variance and standard deviation (undefined ones say so);
+* shaded pdf curve or PMF stems drawn by a custom `QPainter` widget, chosen by
+  `sigmos::isDiscrete`;
+* CLT simulation: draws `trials` samples of size `n` with a deterministic xorshift RNG and reports
+  the mean / standard deviation of the sample means against `σ/√n`.
+
+**Hypothesis testing & CSV analysis** — one-sample Z-test (known `σ`) or t-test (sample `s`) from
+a CSV or from a manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one/two-tailed):
+`SE`, statistic, `p`-value, critical value, CI, margin of error, difference, Cohen's `d`, decision.
+The Analysis page adds two-sample t (pooled and Welch), chi-square (fit, independence, ANOVA), a
+least-squares fit with its residuals table, and the chapter 9 estimation extras: a mean interval
+(z or t, two-sided or one-sided), a large-sample proportion interval, and the sample size for a
+target margin.
+
+**Notes, LaTeX writer and calculator** — notes with `$…$` maths, the LaTeX writer
+(`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\sigma / \sqrt{n}`), a `QPainter`-based
+LaTeX preview (no web engine), and a scientific calculator with history and `Ans`.
+
+**Analysis page** — the inference beyond one sample:
+
+* two-sample t-test, pooled or Welch, with the difference, SE, df, CI, Cohen's d and the decision;
+* chi-square goodness-of-fit and independence, with expected counts, standardised residuals and
+  the critical value from the chi-square CDF;
+* simple linear regression: slope, intercept, `r`, `r²`, slope SE, slope test and interval, plus
+  the fitted line for a prediction;
+* one-way ANOVA over two or more samples (between/within sums of squares, F, p, decision), with the
+  F distribution behind the p-value;
+* every run lands in the session, and the page exports its own Markdown report.
+
+**Arabic interface** — the chrome is bilingual: Help ▸ العربية switches the workbench to Arabic,
+mirrors the layout right-to-left and keeps numbers, formulas and charts left-to-right; the choice
+is stored and restored on the next start. Textbook content stays in the language of the book.
+
+**Reports and sessions** — Markdown results, CSV export, the activity log as an RFC 4180 CSV (one
+row per saved run) or as an Excel workbook (`.xlsx`, written by `src/core/XlsWriter` with no third-
+party library: the log as numbers, a summary sheet, the report line by line), a printable plain-text
+session report painted through `QPrinter`/`QPdfWriter` (never HTML), and `.sigmos` session files
+(`run` / `equation` / `notes` entries) written atomically by `src/data`.
+
+**One database for the data and the course** — `src/data/Database` keeps the session (runs,
+equations, notes, title, last export) and the course content (the formula sheet with its forms and
+variables, the chapters with their objectives, sections, points and formula links) in a single
+SQLite file, `$XDG_DATA_HOME/sigmos/sigmos.db`. The compiled catalogue seeds it; the signature of
+the catalogue decides when the stored copy is rewritten, so a corrected chapter reaches the
+database without touching the student's runs. A `settings` table holds what the interface should
+remember (the page the last session ended on and the window size), and an older file is copied to
+`<name>.v<old>.bak` before a schema migration touches it. SQLite 3.38.2 is vendored in
+`third_party/`, so the build needs no system package.
+
+## Build
+
+Prerequisites: CMake ≥ 3.21, Ninja, a C++20 compiler. Qt 6 (Widgets + PrintSupport) is only needed
+for the GUI; Lua 5.4 is only needed for the helper tools.
+
+```bash
+sudo apt install cmake ninja-build g++ qt6-base-dev libgl1-mesa-dev lua5.4
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+./build/src/ui/Sigmos
+```
+
+Fast core-only loop (no Qt, this is what the numeric tests run against):
+
+```bash
+cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DSIGMOS_BUILD_GUI=OFF
+cmake --build build-core --parallel && ctest --test-dir build-core --output-on-failure
+```
+
+Install into a prefix (the desktop entry and the scalable icon go with it, so Sigmos appears in the
+application menu):
+
+```bash
+cmake --install build --prefix /usr/local    # or DESTDIR=... for a package
+```
+
+A Debian package, built from those same install rules (the `.github/workflows/release.yml` job
+does this on a `v*` tag and attaches the result to the release):
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+cd build && cpack -G DEB          # sigmos_<version>_<arch>.deb + .sha256
+```
+
+Presets: `cmake --preset release`, `cmake --preset core-only`.
+If Qt 6 is missing and `SIGMOS_BUILD_GUI` is on, configuration prints a warning and builds the
+core, the store, the CLI and the tests instead of failing.
+
+## Command line
+
+```bash
+# Hypothesis test from the sample dataset
+./build/tools/sigmos_cli --csv data/lab04_scores.csv --mu0 78 --alpha 0.05
+
+# Manual summary, Z-test, right tail
+./build/tools/sigmos_cli --kind z --n 36 --mean 82.417 --sd 9.65 --mu0 78 --tail right
+
+# Two samples, chi-square and regression
+./build/tools/sigmos_cli --two-sample --n1 12 --mean1 85 --sd1 4 --n2 10 --mean2 81 --sd2 5
+./build/tools/sigmos_cli --welch --n1 12 --mean1 85 --sd1 4 --n2 10 --mean2 81 --sd2 5
+./build/tools/sigmos_cli --gof 4,6,17,16,8,9 10,10,10,10,10,10
+./build/tools/sigmos_cli --regression 1,2,3,4,5,6 2.1,3.9,6.2,8.1,9.8,12.3
+
+# Probability Lab
+./build/tools/sigmos_cli --dist normal --mu 100 --sigma 15 --x 115 --clt 30
+./build/tools/sigmos_cli --dist binomial --trials 10 --p 0.5 --x 5
+./build/tools/sigmos_cli --dist poisson --lambda 3 --x 2 --markdown
+```
+
+## Lua helper tools (`tools/*.lua`, standard library only)
+
+| Tool | Purpose |
+|---|---|
+| `reference_values.lua` | recomputes lab_04 from the CSV with an independent implementation (Lanczos gamma + regularised incomplete beta) and compares 16 values; `--check` for ctest |
+| `check_layering.lua` | architecture guard: Qt-free core/data, no optics leftovers, no HTML/JS, Lua-only tools, AUTOUIC enabled |
+| `session_fixture.lua` | writes / round-trips a demo `.sigmos` session for UI testing |
+
+They run as ctest checks when a Lua interpreter is found (`cmake` reports `Lua: …` at configure
+time); otherwise the C++ tests remain the source of truth.
+
+## Input rules
+
+| Field | Rule |
+|---|---|
+| `n` | whole number ≥ 1; a t-test additionally needs `n ≥ 2` (df = n − 1) |
+| `x̄`, `μ0` | finite numbers |
+| `σ` / `s` | finite and **> 0** |
+| confidence | strictly between 0 % and 100 % |
+| `α` | strictly between 0 and 1 |
+| normal `σ` | finite and > 0 |
+| binomial `n`, `p` | `n` whole ≥ 1, `0 < p < 1` |
+| Poisson `λ`, exponential `λ` | > 0 |
+| uniform `a`, `b` | finite, `a < b` |
+| gamma `α`, `β` | > 0 |
+| t / χ² `df`, F `df1`, `df2` | > 0 (an integer is typical, not required) |
+| discrete query `k` | whole, ≥ 0, ≤ `n` for binomial |
+
+Violations highlight the field, fill the error banner and set the toolbar badge to **INPUT ERROR**.
+
+## Data format
+
+`data/lab04_scores.csv`:
+
+```csv
+student_id,section,score
+2401,A,74
+...
+```
+
+The parser accepts `,`, `;` and tab delimiters, quoted fields, a UTF-8 BOM, `#` comments and
+missing/non-numeric cells (skipped). The score column is chosen by name (`score`, case-insensitive)
+or defaults to the most populated numeric column.
+
+## Tests
+
+`ctest` runs sixteen dependency-free binaries, plus `gui_smoke` when Qt is available:
+
+* **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
+* **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
+* **test_curve** — chart geometry shared by the widget and the CLI.
+* **test_distributions** — all nine PDF-PMF-CDF-quantile tables, validation, CLT sampler.
+* **test_calculator** — precedence, implicit multiplication, functions, errors, `Ans`/history.
+* **test_latex** — plain maths → LaTeX, validation, plain-text mirror, number formatting.
+* **test_session** — run bookkeeping, `.sigmos` round-trip, rejected files, report text.
+* **test_session_store** — atomic save, listing, reload, deletion, error paths.
+* **test_formulas** — the MATH 105 formula sheet: every formula has solver forms, substitution
+  evaluates to the documented value, missing inputs and non-positive scales are refused.
+* **test_study_content** — the course catalogue: book order, search, house style of the entries,
+  and the two-way link between chapters and the formula sheet.
+* **test_database** — the SQLite store: both catalogues round-trip, the seed is idempotent and
+  refreshes edited content, the session save/load cycle keeps every row, and the failure paths.
+* **test_localization** — the Arabic table: unique keys, Arabic text in every entry, reversible in
+  both directions, and the language tags.
+* **test_estimation** — one-sided and two-sided intervals, a proportion interval, sample sizes.
+* **test_sampling** — the chapter 8 table: t beside z, chi-square and F critical values.
+* **gui_smoke** — `Sigmos --smoke` under the offscreen platform: every page builds, each page's
+  reset computes, the interface survives a switch to Arabic and back, the widgets added by name are
+  present, and the three painted canvases carry accessible names.
+* **test_inference** — two-sample pooled and Welch, paired, chi-square goodness-of-fit and
+  independence, the chi-square and F CDF/quantile tables, one-way ANOVA and the regression line,
+  all against reference values computed independently.
+* **test_layering** — core/data stay Qt-free, no HTML, no optics, AUTOUIC enabled.
+
+With Lua installed, `lua_reference_values`, `lua_session_fixture`, `lua_layering_guard` and
+`lua_translation_guard` join them — the last one fails when a form label has no Arabic entry or an
+entry is never shown.
+
+## Status
+
+All five screens of the workbench are in place on Designer `.ui` forms — Study hub (chapters,
+formula solver, overview), Hypothesis test, Probability Lab, Notes and Session — on top of a
+Qt-free engine, a SQLite store, a bilingual interface, the CLI and five Lua guards. What is still
+open is tracked in `docs/ROADMAP.md`:
+
+* the lecture notes themselves, which the hub's chapter text still has to be reconciled with;
+* the continuous distributions beyond the normal (exponential, uniform, gamma, t, chi-square, F)
+  in the Probability Lab — the statistics exist, the distribution browser does not;
+* sample-size and one-sided-interval extras for a proportion (chapter 9).
