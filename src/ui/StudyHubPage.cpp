@@ -9,6 +9,7 @@
 
 #include <QComboBox>
 #include <QHBoxLayout>
+#include <QPushButton>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidgetItem>
@@ -88,6 +89,42 @@ StudyHubPage::~StudyHubPage() {
 void StudyHubPage::attachSession(sigmos::Session* session) {
     session_ = session;
     refresh();
+}
+
+void StudyHubPage::setCatalogue(std::vector<Formula> formulas,
+                                std::vector<StudyChapter> chapters) {
+    if (formulas.empty() || chapters.empty()) {
+        return;
+    }
+    formulas_ = std::move(formulas);
+    chapters_ = std::move(chapters);
+    ui_->tileFormulasValue->setText(QString::number(static_cast<int>(formulas_.size())));
+    ui_->tileAreasValue->setText(QString::number(static_cast<int>(chapters_.size())));
+    ui_->hubChip->setText(QStringLiteral("MATH 105 \u00b7 %1 CH").arg(chapters_.size()));
+    refreshFormulaChapters();
+    populateChapters();
+    refresh();
+}
+
+void StudyHubPage::selectFormula(const std::string& id) {
+    const Formula* formula = findFormula(formulas_, id);
+    if (formula == nullptr) {
+        return;
+    }
+    ui_->hubTabs->setCurrentIndex(2);
+    ui_->formulaChapterCombo->setCurrentIndex(0);
+    refreshFormulas();
+    for (std::size_t row = 0; row < formulaIds_.size(); ++row) {
+        if (formulaIds_[row] != id) {
+            continue;
+        }
+        ui_->formulaCombo->setCurrentIndex(static_cast<int>(row));
+        ui_->unknownCombo->setFocus();
+        emit statusChanged(QStringLiteral("%1 \u00b7 %2").arg(fmt(formula->title),
+                                                              fmt(formula->chapter)),
+                           QStringLiteral("ready"));
+        return;
+    }
 }
 
 void StudyHubPage::connectSignals() {
@@ -224,6 +261,30 @@ void StudyHubPage::addChapterLabel(const QString& text, const char* objectName, 
     ui_->chapterContentLayout->addWidget(label);
 }
 
+void StudyHubPage::addChapterFormula(const StudyFormula& formula) {
+    auto* row = new QWidget(ui_->chapterScrollContents);
+    auto* layout = new QHBoxLayout(row);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(8);
+
+    auto* label = new QLabel(prettyExpression(formula.display), row);
+    label->setObjectName(QStringLiteral("chapterFormula"));
+    label->setWordWrap(true);
+    label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    layout->addWidget(label, 1);
+
+    if (!formula.formulaId.empty()) {
+        const std::string id = formula.formulaId;
+        auto* solve = new QPushButton(QStringLiteral("SOLVE \u2192"), row);
+        solve->setObjectName(QStringLiteral("btnChapterSolve"));
+        solve->setCursor(Qt::PointingHandCursor);
+        solve->setToolTip(QStringLiteral("Open this formula in the solver"));
+        connect(solve, &QPushButton::clicked, this, [this, id] { selectFormula(id); });
+        layout->addWidget(solve, 0, Qt::AlignTop);
+    }
+    ui_->chapterContentLayout->addWidget(row);
+}
+
 void StudyHubPage::addChapterStretch() {
     ui_->chapterContentLayout->addStretch(1);
 }
@@ -256,7 +317,7 @@ void StudyHubPage::showChapter(int row) {
             addChapterLabel(QStringLiteral("\u2022  %1").arg(fmt(point)), "chapterPoint");
         }
         for (const StudyFormula& formula : section.formulas) {
-            addChapterLabel(prettyExpression(formula.display), "chapterFormula");
+            addChapterFormula(formula);
             if (!formula.condition.empty()) {
                 addChapterLabel(fmt(formula.condition), "chapterFormulaCondition");
             }

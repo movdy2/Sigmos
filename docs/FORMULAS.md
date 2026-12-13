@@ -163,3 +163,19 @@ shaded p-value regions sum to the reported p and the rejection regions to α to 
 - The Z-test is only valid when σ is known from the population, not estimated from the same
   sample.
 - Scores are treated as a continuous measurement on the exam scale.
+
+## Bibliography
+
+The sheet follows the course textbooks; chapter numbers in `src/core/StudyContent` and the notes
+below use the first of them.
+
+* Walpole, R. E., Myers, R. H., Myers, S. L. & Ye, K. *Probability & Statistics for Engineers &
+  Scientists*, 9th ed., Pearson/Prentice Hall, 2012. Chapter 9 (estimation) and chapter 10
+  (hypothesis tests) carry the standard error, the statistic, the interval and the sample size
+  formulas.
+* Montgomery, D. C. & Runger, G. C. *Applied Statistics and Probability for Engineers*, 6th ed.,
+  Wiley, 2013, ISBN-13 978-1118539712. Used for the same ordering and for the effect-size and
+  coefficient-of-variation conventions.
+
+Symbols follow the books: `x̄` sample mean, `s` sample standard deviation, `σ` population standard
+deviation, `μ₀` null mean, `α` significance level, `n` sample size, `d` Cohen's effect size.

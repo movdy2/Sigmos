@@ -2,6 +2,7 @@
 #include "CsvData.h"
 #include "Distributions.h"
 #include "Format.h"
+#include "Inference.h"
 #include "Report.h"
 #include "Stats.h"
 #include "version.h"
@@ -38,6 +39,13 @@ void printUsage() {
         << "  --lambda <value>       poisson rate (default: 3)\n"
         << "  --x <value>            query point (default: mean / 5 / 2)\n"
         << "  --clt <n>              also simulate the CLT with samples of size n\n"
+        << "\nTwo samples, chi-square and regression:\n"
+        << "  --two-sample           two-sample t-test (pooled; add --welch for unequal spreads)\n"
+        << "  --n1/--mean1/--sd1     first sample (default: 12, 85, 4)\n"
+        << "  --n2/--mean2/--sd2     second sample (default: 10, 81, 5)\n"
+        << "  --paired <a,b,..> <c,d,..>   paired t-test on two comma-separated lists\n"
+        << "  --gof <counts> <expected>    chi-square goodness of fit\n"
+        << "  --regression <x,..> <y,..>   least-squares line, r, r², slope test\n"
         << "  --help                 show this help\n";
 }
 
@@ -53,7 +61,240 @@ bool parseDouble(const std::string& text, double& value) {
 
 } // namespace
 
+
+namespace {
+
+/// Comma-separated numbers: "1,2,3" (spaces are ignored).
+std::vector<double> parseList(const std::string& text, bool& ok) {
+    std::vector<double> values;
+    std::stringstream stream(text);
+    std::string item;
+    ok = true;
+    while (std::getline(stream, item, ',')) {
+        while (!item.empty() && (item.front() == ' ' || item.front() == '\t')) {
+            item.erase(item.begin());
+        }
+        while (!item.empty() && (item.back() == ' ' || item.back() == '\t')) {
+            item.pop_back();
+        }
+        if (item.empty()) {
+            continue;
+        }
+        try {
+            std::size_t used = 0;
+            const double value = std::stod(item, &used);
+            if (used != item.size()) {
+                ok = false;
+                return {};
+            }
+            values.push_back(value);
+        } catch (const std::exception&) {
+            ok = false;
+            return {};
+        }
+    }
+    return values;
+}
+
+const char* tailToken(sigmos::Tail tail) {
+    switch (tail) {
+    case sigmos::Tail::LeftTailed:
+        return "left-tailed";
+    case sigmos::Tail::RightTailed:
+        return "right-tailed";
+    case sigmos::Tail::TwoTailed:
+    default:
+        return "two-tailed";
+    }
+}
+
+/// Two-sample, chi-square and regression modes. Returns -1 when none of their flags is present,
+/// so the one-sample / Probability Lab paths below keep their behaviour.
+int runInferenceCli(int argc, char** argv) {
+    bool twoSample = false;
+    bool paired = false;
+    bool gof = false;
+    bool regression = false;
+    bool welch = false;
+    double alpha = 0.05;
+    sigmos::Tail tail = sigmos::Tail::TwoTailed;
+    double n1 = 12.0, mean1 = 85.0, sd1 = 4.0;
+    double n2 = 10.0, mean2 = 81.0, sd2 = 5.0;
+    std::string listA, listB;
+
+    for (int i = 1; i < argc; ++i) {
+        const std::string arg = argv[i];
+        const auto value = [&]() -> std::string { return i + 1 < argc ? argv[++i] : ""; };
+        if (arg == "--two-sample") {
+            twoSample = true;
+        } else if (arg == "--welch") {
+            welch = true;
+        } else if (arg == "--paired") {
+            paired = true;
+            listA = value();
+            listB = value();
+        } else if (arg == "--gof") {
+            gof = true;
+            listA = value();
+            listB = value();
+        } else if (arg == "--regression") {
+            regression = true;
+            listA = value();
+            listB = value();
+        } else if (arg == "--n1") {
+            parseDouble(value(), n1);
+        } else if (arg == "--mean1") {
+            parseDouble(value(), mean1);
+        } else if (arg == "--sd1") {
+            parseDouble(value(), sd1);
+        } else if (arg == "--n2") {
+            parseDouble(value(), n2);
+        } else if (arg == "--mean2") {
+            parseDouble(value(), mean2);
+        } else if (arg == "--sd2") {
+            parseDouble(value(), sd2);
+        } else if (arg == "--alpha") {
+            parseDouble(value(), alpha);
+        } else if (arg == "--tail") {
+            const std::string direction = value();
+            tail = direction == "left"   ? sigmos::Tail::LeftTailed
+                   : direction == "right" ? sigmos::Tail::RightTailed
+                                          : sigmos::Tail::TwoTailed;
+        }
+    }
+
+    if (!twoSample && !paired && !gof && !regression) {
+        return -1;
+    }
+
+    std::cout << "Sigmos CLI " << sigmos::kVersion << '\n';
+
+    if (twoSample) {
+        sigmos::TwoSampleSettings settings;
+        settings.n1 = n1;
+        settings.mean1 = mean1;
+        settings.spread1 = sd1;
+        settings.n2 = n2;
+        settings.mean2 = mean2;
+        settings.spread2 = sd2;
+        settings.alpha = alpha;
+        settings.tail = tail;
+        settings.pooled = !welch;
+        const sigmos::TwoSampleResult result = sigmos::runTwoSampleTest(settings);
+        if (!result.ok) {
+            for (const auto& issue : result.issues) {
+                std::cout << "INPUT ERROR  " << issue.field << ": " << issue.message << '\n';
+            }
+            return 1;
+        }
+        std::cout << "two-sample t-test (" << (result.pooled ? "pooled" : "Welch") << ", "
+                  << tailToken(result.tail) << ") on n1 = " << n1 << ", n2 = " << n2 << '\n'
+                  << "difference = " << sigmos::Format::fixed(result.difference)
+                  << " · SE = " << sigmos::Format::fixed(result.standardError)
+                  << " · t = " << sigmos::Format::fixed(result.statistic)
+                  << " · df = " << sigmos::Format::fixed(result.df) << '\n'
+                  << "p = " << sigmos::Format::pValue(result.pValue)
+                  << " · critical = " << sigmos::Format::fixed(result.criticalValue)
+                  << " · CI [" << sigmos::Format::fixed(result.ciLower) << ", "
+                  << sigmos::Format::fixed(result.ciUpper) << "]\n"
+                  << "Cohen's d = " << sigmos::Format::fixed(result.effectSize) << " → "
+                  << sigmos::decisionLabel(result.rejectNull) << '\n';
+        return 0;
+    }
+
+    if (paired) {
+        bool okA = false;
+        bool okB = false;
+        const auto before = parseList(listA, okA);
+        const auto after = parseList(listB, okB);
+        if (!okA || !okB) {
+            std::cout << "INPUT ERROR  --paired takes two comma-separated lists of numbers\n";
+            return 2;
+        }
+        const sigmos::TwoSampleResult result = sigmos::runPairedTest(before, after, alpha, tail);
+        if (!result.ok) {
+            for (const auto& issue : result.issues) {
+                std::cout << "INPUT ERROR  " << issue.field << ": " << issue.message << '\n';
+            }
+            return 1;
+        }
+        std::cout << "paired t-test (" << tailToken(result.tail) << ") on " << result.n1
+                  << " pairs\n"
+                  << "mean difference = " << sigmos::Format::fixed(result.difference)
+                  << " · SD = " << sigmos::Format::fixed(result.spread1)
+                  << " · SE = " << sigmos::Format::fixed(result.standardError)
+                  << " · t = " << sigmos::Format::fixed(result.statistic)
+                  << " · df = " << sigmos::Format::fixed(result.df) << '\n'
+                  << "p = " << sigmos::Format::pValue(result.pValue)
+                  << " · CI [" << sigmos::Format::fixed(result.ciLower) << ", "
+                  << sigmos::Format::fixed(result.ciUpper) << "] → "
+                  << sigmos::decisionLabel(result.rejectNull) << '\n';
+        return 0;
+    }
+
+    if (gof) {
+        bool okA = false;
+        bool okB = false;
+        const auto observed = parseList(listA, okA);
+        const auto expected = parseList(listB, okB);
+        if (!okA || !okB || observed.empty() || expected.empty()) {
+            std::cout << "INPUT ERROR  --gof takes two comma-separated lists of counts\n";
+            return 2;
+        }
+        const sigmos::ChiSquareResult result =
+            sigmos::chiSquareGoodnessOfFit(observed, expected, alpha);
+        if (!result.ok) {
+            for (const auto& issue : result.issues) {
+                std::cout << "INPUT ERROR  " << issue.field << ": " << issue.message << '\n';
+            }
+            return 1;
+        }
+        std::cout << "chi-square goodness of fit, df = " << result.df << '\n'
+                  << "chi2 = " << sigmos::Format::fixed(result.statistic)
+                  << " · p = " << sigmos::Format::pValue(result.pValue)
+                  << " · critical = " << sigmos::Format::fixed(result.criticalValue) << " → "
+                  << sigmos::decisionLabel(result.rejectNull) << '\n';
+        return 0;
+    }
+
+    bool okA = false;
+    bool okB = false;
+    const auto xs = parseList(listA, okA);
+    const auto ys = parseList(listB, okB);
+    if (!okA || !okB || xs.empty() || ys.empty()) {
+        std::cout << "INPUT ERROR  --regression takes two comma-separated lists of numbers\n";
+        return 2;
+    }
+    const sigmos::RegressionResult result = sigmos::linearRegression(xs, ys, alpha);
+    if (!result.ok) {
+        for (const auto& issue : result.issues) {
+            std::cout << "INPUT ERROR  " << issue.field << ": " << issue.message << '\n';
+        }
+        return 1;
+    }
+    std::cout << "simple linear regression on " << result.n << " points\n"
+              << "y = " << sigmos::Format::fixed(result.intercept) << " + "
+              << sigmos::Format::fixed(result.slope) << " x · r = "
+              << sigmos::Format::fixed(result.r) << " · r² = "
+              << sigmos::Format::fixed(result.rSquared) << '\n'
+              << "slope SE = " << sigmos::Format::fixed(result.slopeStandardError)
+              << " · t = " << sigmos::Format::fixed(result.tStatistic)
+              << " · p = " << sigmos::Format::pValue(result.pValue)
+              << " · CI [" << sigmos::Format::fixed(result.slopeCiLower) << ", "
+              << sigmos::Format::fixed(result.slopeCiUpper) << "]\n"
+              << (result.slopeSignificant ? "the slope is significant at alpha = "
+                                          : "the slope is not significant at alpha = ")
+              << alpha << '\n';
+    return 0;
+}
+
+} // namespace
+
 int main(int argc, char** argv) {
+    if (const int inference = runInferenceCli(argc, argv); inference >= 0) {
+        return inference;
+    }
+
     sigmos::TestSettings settings;
     std::string csvPath;
     std::string columnName = "score";
