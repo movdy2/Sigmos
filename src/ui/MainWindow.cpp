@@ -110,6 +110,7 @@ bool MainWindow::smokeVisitPages() {
     }
 
     const sigmos::Language saved = language_;
+    const int pages = static_cast<int>(navGroup_->buttons().size());
     for (int index = 0; index < pages; ++index) {
         showPage(index);
         QCoreApplication::processEvents();
