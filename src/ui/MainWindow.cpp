@@ -157,7 +157,7 @@ void MainWindow::showPage(int index) {
     if (QAbstractButton* button = navGroup_->button(index)) {
         button->setChecked(true);
     }
-    const int count = navGroup_->buttons().size();
+    const int count = static_cast<int>(navGroup_->buttons().size());
     for (int position = 0; position < count; ++position) {
         QPushButton* button = qobject_cast<QPushButton*>(navGroup_->button(position));
         if (button == nullptr) {

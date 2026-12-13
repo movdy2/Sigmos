@@ -101,7 +101,6 @@ void ProbabilityLabPage::resetInputs() {
 
 bool ProbabilityLabPage::collectSpec(DistributionSpec& spec, double& query) {
     QStringList problems;
-    bool ok = true;
 
     const int index = ui_->distCombo->currentIndex();
     if (index == 1) {
