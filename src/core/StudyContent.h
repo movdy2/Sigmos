@@ -36,6 +36,9 @@ struct StudyChapter {
     std::string summary;                   // two sentences, no filler
     std::vector<std::string> objectives;   // what the student must be able to do
     std::vector<StudySection> sections;
+    /// Where the lecture notes cover this chapter ("Slides 4-7"), when they have been seen. Empty
+    /// until the notes arrive: the sheet then shows the textbook reference alone.
+    std::string notesRef;
 };
 
 /// The course as taught for MATH 105, chapters 1-11 of the textbook.
