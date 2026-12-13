@@ -208,7 +208,8 @@ void StudyHubPage::refreshTables() {
     // The alpha combo carries the literal levels, so the table and the readout cannot disagree.
     const QStringList levels = {QStringLiteral("0.10"), QStringLiteral("0.05"),
                                 QStringLiteral("0.01")};
-    const int index = std::clamp(ui_->tablesAlphaCombo->currentIndex(), 0, levels.size() - 1);
+    const int lastLevel = static_cast<int>(levels.size()) - 1;
+    const int index = std::clamp(ui_->tablesAlphaCombo->currentIndex(), 0, lastLevel);
     bool df2Ok = false;
     bool rowsOk = false;
     const double df2 = ui_->tablesDf2Edit->text().trimmed().toDouble(&df2Ok);
