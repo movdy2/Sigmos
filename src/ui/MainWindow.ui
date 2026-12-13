@@ -142,6 +142,7 @@
    <widget class="QMenu" name="menuHelp">
     <property name="title"><string>Help</string></property>
     <addaction name="actionDesignPreview"/>
+    <addaction name="actionFormulaSheet"/>
     <addaction name="actionAbout"/>
     <addaction name="actionLanguage"/>
    </widget>
@@ -218,6 +219,10 @@
   <action name="actionDesignPreview">
    <property name="text"><string>Design preview…</string></property>
    <property name="shortcut"><string>Ctrl+Shift+D</string></property>
+  </action>
+  <action name="actionFormulaSheet">
+   <property name="text"><string>Formula sheet</string></property>
+   <property name="shortcut"><string>Ctrl+Shift+F</string></property>
   </action>
   <action name="actionAbout">
    <property name="text"><string>About Sigmos</string></property>
