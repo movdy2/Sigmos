@@ -448,6 +448,38 @@ std::vector<FormulaVariable> requiredInputs(const Formula& formula, const std::s
     return inputs;
 }
 
+std::string formulaSheetMarkdown(const std::vector<Formula>& formulas) {
+    std::string out = "# Formula sheet \u2014 Math 105\n\n";
+    out += "Every formula the workbench can solve, in teaching order. Each entry names the symbols it "
+           "needs, the value the worked example starts from, and the forms it can be solved for.\n";
+    for (const std::string& chapter : formulaChapters(formulas)) {
+        out += "\n## " + chapter + "\n";
+        for (const Formula& formula : formulas) {
+            if (formula.chapter != chapter) {
+                continue;
+            }
+            out += "\n### " + formula.title + "\n";
+            if (!formula.note.empty()) {
+                out += formula.note + "\n";
+            }
+            for (const FormulaForm& form : formula.forms) {
+                out += "\n    " + form.symbol + " = " + form.expression + "\n";
+            }
+            if (!formula.variables.empty()) {
+                out += "\n";
+                for (const FormulaVariable& variable : formula.variables) {
+                    out += "- `" + variable.symbol + "` \u2014 " + variable.name;
+                    if (!variable.unit.empty()) {
+                        out += " (" + variable.unit + ")";
+                    }
+                    out += ", e.g. " + Calculator::formatResult(variable.value) + "\n";
+                }
+            }
+        }
+    }
+    return out;
+}
+
 std::string substitutionPreview(const Formula& formula, const std::string& unknown,
                                 const std::map<std::string, double>& known) {
     const FormulaForm* form = findForm(formula, unknown);
