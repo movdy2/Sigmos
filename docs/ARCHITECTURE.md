@@ -132,6 +132,7 @@ package.
 |---|---|---|
 | `assets/assets.qrc` | `/styles` | `sigmos.qss`, the one stylesheet the window loads |
 | `assets/assets.qrc` | `/icons` | `sigmos.svg`, the window and desktop icon |
+| `assets/assets.qrc` | `/icons/nav` | the six sidebar glyphs, from Lucide 1.91.0 (ISC), recoloured to `#ebdbb2`; the licence sits beside them in `assets/icons/nav/LICENSE` |
 | `assets/design.qrc` | `/design` | the design's 47 pictures, 182 diagrams (`shapes/`) and four fonts (`fonts/`) |
 
 `assets/design` and `assets/fonts` came from the Figma export; the screens that paint them are the
