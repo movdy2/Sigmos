@@ -21,11 +21,11 @@
        <layout class="QVBoxLayout" name="analysisTitleLayout">
         <property name="spacing"><number>2</number></property>
         <item><widget class="QLabel" name="analysisTitle"><property name="text"><string>ANALYSIS</string></property></widget></item>
-        <item><widget class="QLabel" name="analysisSubtitle"><property name="text"><string>two samples &#183; chi-square &#183; regression</string></property></widget></item>
+        <item><widget class="QLabel" name="analysisSubtitle"><property name="text"><string>two samples &#183; chi-square &#183; regression &#183; estimation</string></property></widget></item>
        </layout>
       </item>
       <item><spacer name="analysisToolbarSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
-      <item><widget class="QLabel" name="analysisChip"><property name="text"><string>WALPOLE 10&#8211;11</string></property></widget></item>
+      <item><widget class="QLabel" name="analysisChip"><property name="text"><string>WALPOLE 9&#8211;11</string></property></widget></item>
       <item><widget class="QLabel" name="statusBadge"><property name="text"><string>READY</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
      </layout>
     </widget>
@@ -53,6 +53,7 @@
           <item><property name="text"><string>Two-sample t-test</string></property></item>
           <item><property name="text"><string>Chi-square test</string></property></item>
           <item><property name="text"><string>Linear regression</string></property></item>
+          <item><property name="text"><string>Estimation</string></property></item>
          </widget>
         </item>
         <item>
@@ -163,6 +164,45 @@
             <item><widget class="QLabel" name="yCaption"><property name="text"><string>Y VALUES</string></property></widget></item>
             <item><widget class="QLineEdit" name="yEdit"><property name="text"><string>2.1,3.9,6.2,8.1,9.8,12.3</string></property></widget></item>
             <item><widget class="QLabel" name="regressionHint"><property name="text"><string>Comma-separated numbers, the same count in both lists.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="estimationPage">
+           <layout class="QVBoxLayout" name="estimationLayout">
+            <property name="spacing"><number>6</number></property>
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+            <item>
+             <widget class="QComboBox" name="estKindCombo">
+              <item><property name="text"><string>Interval for a mean</string></property></item>
+              <item><property name="text"><string>Interval for a proportion</string></property></item>
+              <item><property name="text"><string>Sample size for a mean</string></property></item>
+              <item><property name="text"><string>Sample size for a proportion</string></property></item>
+             </widget>
+            </item>
+            <item><widget class="QLabel" name="estNCaption"><property name="text"><string>SAMPLE SIZE n</string></property></widget></item>
+            <item><widget class="QLineEdit" name="estNEdit"><property name="text"><string>36</string></property></widget></item>
+            <item><widget class="QLabel" name="estMeanCaption"><property name="text"><string>MEAN x-bar</string></property></widget></item>
+            <item><widget class="QLineEdit" name="estMeanEdit"><property name="text"><string>82.4</string></property></widget></item>
+            <item><widget class="QLabel" name="estSdCaption"><property name="text"><string>SPREAD s</string></property></widget></item>
+            <item><widget class="QLineEdit" name="estSdEdit"><property name="text"><string>9.6</string></property></widget></item>
+            <item><widget class="QLabel" name="estGuessCaption"><property name="text"><string>GUESS p</string></property></widget></item>
+            <item><widget class="QLineEdit" name="estGuessEdit"><property name="text"><string>0.3</string></property></widget></item>
+            <item><widget class="QLabel" name="estMarginCaption"><property name="text"><string>TARGET MARGIN e</string></property></widget></item>
+            <item><widget class="QLineEdit" name="estMarginEdit"><property name="text"><string>4.9</string></property></widget></item>
+            <item><widget class="QLabel" name="estConfCaption"><property name="text"><string>CONFIDENCE %</string></property></widget></item>
+            <item><widget class="QLineEdit" name="estConfEdit"><property name="text"><string>95</string></property></widget></item>
+            <item><widget class="QLabel" name="estSideCaption"><property name="text"><string>INTERVAL</string></property></widget></item>
+            <item>
+             <widget class="QComboBox" name="estSideCombo">
+              <item><property name="text"><string>Two-sided</string></property></item>
+              <item><property name="text"><string>Lower bound</string></property></item>
+              <item><property name="text"><string>Upper bound</string></property></item>
+             </widget>
+            </item>
+            <item><widget class="QCheckBox" name="estZBox"><property name="text"><string>sigma known (z)</string></property></widget></item>
+            <item><widget class="QLabel" name="estHint"><property name="text"><string>A mean interval reads n, x-bar and the spread; a proportion reads trials and successes. Sizing reads the target margin instead of a sample.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
            </layout>
           </widget>
          </widget>

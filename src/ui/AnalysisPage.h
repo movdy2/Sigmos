@@ -1,7 +1,10 @@
 #pragma once
 // Analysis page: the inference the one-sample screen does not cover — two-sample t (pooled and
-// Welch), chi-square (goodness of fit and independence) and simple linear regression.
+// Welch), chi-square (goodness of fit, independence and ANOVA), simple linear regression with its
+// residuals table, and the chapter 9 estimation extras (one-sided intervals, a proportion interval
+// and the sample size for a target margin).
 // The maths lives in sigmos_core/Inference.h; this file only reads fields and prints them.
+#include "Estimation.h"
 #include "Inference.h"
 #include "Session.h"
 
@@ -56,7 +59,9 @@ private:
     bool readTable(QLineEdit* edit, std::vector<std::vector<double>>& rows);
     bool readAlpha(double& alpha);
 
+    void showEstimateKind(int kind);
     void runTwoSample();
+    void runEstimation();
     void runChiSquare();
     void runRegression();
 

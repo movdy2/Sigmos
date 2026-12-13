@@ -146,6 +146,19 @@ Box–Muller normals, Bernoulli sums for the binomial, Knuth's method for the Po
 transform (bisection on the CDF) for the continuous kinds, so the panel and
 `tests/test_distributions.cpp` see the same draws for the same seed.
 
+## Estimation (chapter 9)
+
+| Quantity | Formula | Notes |
+|---|---|---|
+| Mean interval | `x̄ ± t_{α/2, n−1} · s/√n` (or `z` when σ is known) | one-sided: `x̄ + t_α s/√n` for a lower bound |
+| Proportion interval | `p̂ ± z_{α/2} √(p̂(1 − p̂)/n)` | large sample; `p̂ = k/n` |
+| Size for a mean | `n = (z σ / e)²` rounded up | `e` is the target margin |
+| Size for a proportion | `n = z² p(1 − p) / e²` rounded up | `p = 1/2` is the conservative choice |
+
+Worked values (`--proportion 45 --trials 120`): `p̂ = 0.3750`, `SE = 0.0442`, `z = 1.9600`,
+`MOE = 0.0866`, interval `[0.2884, 0.4616]`; the one-sided lower bound at 95 % is `0.3023`.
+`--size proportion --prop 0.3 --margin 0.04` gives `504.19` before rounding, so `n = 505`.
+
 **LaTeX writer.** `Latex::fromPlainMath` maps `σ`, `μ`, `α`, `√`, `≤`, `±`, `·`, `²`, subscripts and
 combining macrons (`x̄` → `\bar{x}`) to LaTeX; `Latex::toPlainText` maps the report back to readable
 text so the printed session never depends on a TeX installation.
