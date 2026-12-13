@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Sigmos mark: a density curve over a bracketed baseline, on the workbench panel colour. -->
+  <rect x="4" y="4" width="120" height="120" rx="18" fill="#282828" stroke="#504945" stroke-width="3"/>
+  <path d="M16 92 C 34 92, 38 36, 64 36 C 90 36, 94 92, 112 92"
+        fill="none" stroke="#458588" stroke-width="7" stroke-linecap="round"/>
+  <line x1="16" y1="98" x2="112" y2="98" stroke="#504945" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="64" cy="36" r="7" fill="#83a598"/>
+  <circle cx="86" cy="60" r="5" fill="#d79921"/>
+  <circle cx="42" cy="60" r="5" fill="#b8bb26"/>
+</svg>

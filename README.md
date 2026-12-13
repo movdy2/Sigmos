@@ -98,6 +98,13 @@ cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DSIGMOS_BUILD_GUI=
 cmake --build build-core --parallel && ctest --test-dir build-core --output-on-failure
 ```
 
+Install into a prefix (the desktop entry and the scalable icon go with it, so Sigmos appears in the
+application menu):
+
+```bash
+cmake --install build --prefix /usr/local    # or DESTDIR=... for a package
+```
+
 Presets: `cmake --preset release`, `cmake --preset core-only`.
 If Qt 6 is missing and `SIGMOS_BUILD_GUI` is on, configuration prints a warning and builds the
 core, the store, the CLI and the tests instead of failing.
