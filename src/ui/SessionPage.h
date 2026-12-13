@@ -36,6 +36,7 @@ public:
     void openSelectedSession();
     void deleteSelectedSession();
     void exportCurrentSession();
+    void exportRunsCsv();
     void printReport();
 
 signals:

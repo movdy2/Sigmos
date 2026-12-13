@@ -84,7 +84,7 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
-- [x] **Arabic interface and RTL.** `src/core/Localization` (284 strings, bidirectional) plus
+- [x] **Arabic interface and RTL.** `src/core/Localization` (286 strings, bidirectional) plus
       `src/ui/I18n`, switched from Help ▸ العربية, persisted in `QSettings`, mirrored layout with
       inputs and canvases left-to-right. `tools/check_translations.lua` keeps the table honest.
       Textbook content stays in the language of the book by design.
@@ -93,8 +93,13 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 - [ ] **Keyboard and accessibility pass.** Hub tab and search shortcuts, accessible names on
       `ProbabilityChart`, `DistributionChart` and `LatexPreview` (custom-painted widgets expose
       nothing to screen readers today), and a focus order per form.
-- [ ] **Session polish.** Export the activity log to CSV/Markdown and make a log entry reload its
-      run into the page that produced it.
+- [x] **Export the activity log.** `Report::runsCsv` writes one RFC 4180 row per saved run (id,
+      area, input, result, valid), the Session page exports it from **LOG .CSV**, and
+      `test_session` checks the header, both booleans and the quoting of a comma and a quote.
+- [ ] **Reload a run into its page.** A log entry currently opens the page that produced it; the
+      inputs themselves are not stored, so the form still holds whatever was typed last. This needs
+      a `RunRecord` payload (a `key=value;` line per page, migrated into the `runs` table and the
+      `.sigmos` format) plus a `loadPayload` per page — a schema change, so it is filed on its own.
 
 ## P3 — engineering
 

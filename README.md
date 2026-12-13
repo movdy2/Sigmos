@@ -63,9 +63,10 @@ LaTeX preview (no web engine), and a scientific calculator with history and `Ans
 mirrors the layout right-to-left and keeps numbers, formulas and charts left-to-right; the choice
 is stored and restored on the next start. Textbook content stays in the language of the book.
 
-**Reports and sessions** — Markdown results, CSV export, a printable plain-text session report
-painted through `QPrinter`/`QPdfWriter` (never HTML), and `.sigmos` session files
-(`run` / `equation` / `notes` entries) written atomically by `src/data`.
+**Reports and sessions** — Markdown results, CSV export, the activity log as an RFC 4180 CSV (one
+row per saved run), a printable plain-text session report painted through `QPrinter`/`QPdfWriter`
+(never HTML), and `.sigmos` session files (`run` / `equation` / `notes` entries) written atomically
+by `src/data`.
 
 **One database for the data and the course** — `src/data/Database` keeps the session (runs,
 equations, notes, title, last export) and the course content (the formula sheet with its forms and

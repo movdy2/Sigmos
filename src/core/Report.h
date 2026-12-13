@@ -22,6 +22,10 @@ std::string probabilityMarkdown(const DistributionSpec& spec, const ProbabilityR
 /// `generated` is supplied by the caller so the core stays free of clocks and locales.
 std::string sessionMarkdown(const Session& session, const std::string& generated);
 
+/// The activity log as CSV, one row per run, so the log opens in a spreadsheet. Fields that carry
+/// a comma, a quote or a line break are quoted the way RFC 4180 asks.
+std::string runsCsv(const Session& session);
+
 /// Plain-text mirror of sessionMarkdown(), for printing through QPainter (no HTML anywhere).
 std::string sessionPlainText(const Session& session, const std::string& generated);
 
