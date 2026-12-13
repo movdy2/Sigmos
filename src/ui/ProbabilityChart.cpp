@@ -1,5 +1,6 @@
 #include "ProbabilityChart.h"
 
+#include "Format.h"
 #include "Theme.h"
 
 #include <QFont>
@@ -34,6 +35,10 @@ ProbabilityChart::ProbabilityChart(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("probabilityChart"));
     setAttribute(Qt::WA_StyledBackground, true);
     setMinimumHeight(260);
+    // A painted canvas tells a screen reader nothing by itself, so the values it draws are also
+    // carried as the accessible name and description.
+    setAccessibleName(QStringLiteral("Probability chart"));
+    setAccessibleDescription(QStringLiteral("No distribution drawn yet."));
 }
 
 void ProbabilityChart::setCurve(const std::vector<PlotPoint>& curve, double xMin, double xMax,
@@ -41,6 +46,13 @@ void ProbabilityChart::setCurve(const std::vector<PlotPoint>& curve, double xMin
                                 bool hasMarker, double marker) {
     continuous_ = true;
     ready_ = !curve.empty() && xMax > xMin;
+    setAccessibleDescription(
+        ready_ ? QStringLiteral("Density curve from %1 to %2, peak %3, shaded up to %4.")
+                     .arg(QString::fromStdString(Format::fixed(xMin, 3)),
+                          QString::fromStdString(Format::fixed(xMax, 3)),
+                          QString::fromStdString(Format::fixed(yMax, 3)),
+                          QString::fromStdString(Format::fixed(marker, 3)))
+               : QStringLiteral("No distribution drawn yet."));
     curve_ = curve;
     xMin_ = xMin;
     xMax_ = xMax;
@@ -58,6 +70,13 @@ void ProbabilityChart::setStems(const std::vector<BarStem>& stems, int highlight
     stems_ = stems;
     highlightK_ = highlightK;
     ready_ = !stems.empty();
+    setAccessibleDescription(
+        ready_ ? QStringLiteral("Probability mass from %1 to %2, %3 stems, highlighted at %4.")
+                     .arg(QString::fromStdString(Format::integer(stems.front().k)))
+                     .arg(QString::fromStdString(Format::integer(stems.back().k)))
+                     .arg(stems.size())
+                     .arg(QString::fromStdString(Format::integer(highlightK)))
+               : QStringLiteral("No distribution drawn yet."));
     xMin_ = ready_ ? stems.front().k : 0.0;
     xMax_ = ready_ ? stems.back().k : 1.0;
     yMax_ = 0.0;

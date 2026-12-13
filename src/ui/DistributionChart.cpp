@@ -45,10 +45,17 @@ DistributionChart::DistributionChart(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("chartCanvas"));
     setAttribute(Qt::WA_StyledBackground, true);
     setMinimumHeight(280);
+    // Painted canvas: the accessible description carries the numbers it draws.
+    setAccessibleName(QStringLiteral("Test statistic chart"));
+    setAccessibleDescription(QStringLiteral("No test plotted yet."));
 }
 
 void DistributionChart::setPlot(const CurvePlot& plot) {
     plot_ = plot;
+    setAccessibleDescription(
+        QStringLiteral("Statistic %1 against %2, axis from %3 to %4.")
+            .arg(QString::number(plot.statistic, 'f', 4), QString::number(plot.critical, 'f', 4),
+                 QString::number(plot.xMin, 'f', 2), QString::number(plot.xMax, 'f', 2)));
     update();
 }
 

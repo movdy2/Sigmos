@@ -94,9 +94,12 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       Markdown markers, which `printPlainText` draws through `QPainter`/`QPrinter` — still no HTML.
       The Study Hub chapter panel gained **SHEET .MD** and **PRINT / PDF**, and `sigmos_cli
       --chapter <n>` prints the sheet. `test_study_content` checks the sheet against the chapter.
-- [ ] **Keyboard and accessibility pass.** Hub tab and search shortcuts, accessible names on
-      `ProbabilityChart`, `DistributionChart` and `LatexPreview` (custom-painted widgets expose
-      nothing to screen readers today), and a focus order per form.
+- [x] **Keyboard and accessibility pass.** The three painted canvases now carry an accessible name
+      and a description that follows their data (`ProbabilityChart` reports the curve range, peak
+      and marker, or the stem range and the highlighted mass; `DistributionChart` reports the
+      statistic and the axis; `LatexPreview` reports the formula), Ctrl+F reaches the hub search
+      from any page and Ctrl+Shift+E exports the active page, and `--smoke` asserts that every
+      canvas has both strings so the check runs in CI. Tab order follows the Designer forms.
 - [x] **Export the activity log.** `Report::runsCsv` writes one RFC 4180 row per saved run (id,
       area, input, result, valid), the Session page exports it from **LOG .CSV**, and
       `test_session` checks the header, both booleans and the quoting of a comma and a quote.
