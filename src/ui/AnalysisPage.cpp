@@ -1,0 +1,496 @@
+#include "AnalysisPage.h"
+
+#include "ui_AnalysisPage.h"
+
+#include "Format.h"
+#include "Theme.h"
+#include "UiSupport.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QFile>
+#include <QFileInfo>
+#include <QLineEdit>
+#include <QTextStream>
+
+#include <cmath>
+
+namespace sigmos::ui {
+namespace {
+
+QString fmt(const std::string& text) {
+    return QString::fromStdString(text);
+}
+
+QString number(double value) {
+    return QString::fromStdString(Format::fixed(value));
+}
+
+QString pText(double p) {
+    return QString::fromStdString(Format::pValue(p));
+}
+
+QString tailName(int index) {
+    switch (index) {
+    case 1:
+        return QStringLiteral("LEFT");
+    case 2:
+        return QStringLiteral("RIGHT");
+    case 0:
+    default:
+        return QStringLiteral("2-TAIL");
+    }
+}
+
+} // namespace
+
+AnalysisPage::AnalysisPage(QWidget* parent) : QWidget(parent), ui_(new Ui::AnalysisPage) {
+    ui_->setupUi(this);
+    setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
+    connectSignals();
+    showModel(0);
+}
+
+AnalysisPage::~AnalysisPage() {
+    delete ui_;
+}
+
+void AnalysisPage::attachSession(sigmos::Session* session) {
+    session_ = session;
+    refresh();
+}
+
+void AnalysisPage::connectSignals() {
+    connect(ui_->modeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int index) { showModel(index); });
+    connect(ui_->chiKindCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int kind) {
+                // Goodness of fit reads two lists; the contingency table and the ANOVA read rows.
+                ui_->chiExpectedEdit->setEnabled(kind == 0);
+                ui_->chiObservedCaption->setText(
+                    kind == 2 ? QStringLiteral("GROUPS") : QStringLiteral("OBSERVED COUNTS"));
+                ui_->readoutMainCaption->setText(kind == 2 ? QStringLiteral("F")
+                                                           : QStringLiteral("CHI-SQUARE"));
+                setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
+            });
+    connect(ui_->btnRunAnalysis, &QPushButton::clicked, this, &AnalysisPage::run);
+    connect(ui_->btnResetAnalysis, &QPushButton::clicked, this, &AnalysisPage::reset);
+    for (QLineEdit* edit : {ui_->n1Edit, ui_->mean1Edit, ui_->sd1Edit, ui_->n2Edit, ui_->mean2Edit,
+                            ui_->sd2Edit, ui_->alphaEdit, ui_->chiObservedEdit,
+                            ui_->chiExpectedEdit, ui_->xEdit, ui_->yEdit}) {
+        connect(edit, &QLineEdit::returnPressed, this, &AnalysisPage::run);
+    }
+}
+
+void AnalysisPage::showModel(int index) {
+    ui_->inputStack->setCurrentIndex(index);
+    lastValid_ = false;
+    report_.clear();
+    markField(ui_->chiObservedEdit, false);
+    markField(ui_->chiExpectedEdit, false);
+    ui_->analysisError->clear();
+    ui_->readoutMain->setText(QStringLiteral("\u2014"));
+    ui_->pValue->setText(QStringLiteral("\u2014"));
+    ui_->criticalValue->setText(QStringLiteral("\u2014"));
+    ui_->dfValue->setText(QStringLiteral("\u2014"));
+    ui_->intervalValue->setText(QStringLiteral("\u2014"));
+    ui_->effectValue->setText(QStringLiteral("\u2014"));
+    ui_->decisionBadge->setText(QStringLiteral("AWAITING INPUT"));
+    ui_->interpretationText->setText(QStringLiteral("Pick a model, fill its inputs and run it."));
+
+    switch (index) {
+    case 1:
+        modelName_ = QStringLiteral("Chi-square test");
+        ui_->readoutModel->setText(QStringLiteral("Chi-square test"));
+        ui_->readoutMainCaption->setText(QStringLiteral("CHI-SQUARE"));
+        break;
+    case 2:
+        modelName_ = QStringLiteral("Linear regression");
+        ui_->readoutModel->setText(QStringLiteral("Linear regression"));
+        ui_->readoutMainCaption->setText(QStringLiteral("SLOPE"));
+        break;
+    case 0:
+    default:
+        modelName_ = QStringLiteral("Two-sample t-test");
+        ui_->readoutModel->setText(QStringLiteral("Two-sample t-test"));
+        ui_->readoutMainCaption->setText(QStringLiteral("STATISTIC"));
+        break;
+    }
+    setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
+    emit statusChanged(modelName_, QStringLiteral("ready"));
+}
+
+void AnalysisPage::refresh() {
+    setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
+}
+
+void AnalysisPage::showError(const QString& text) {
+    lastValid_ = false;
+    ui_->analysisError->setText(text);
+    setBadge(ui_->statusBadge, QStringLiteral("INPUT ERROR"), QStringLiteral("error"));
+    emit statusChanged(QStringLiteral("INPUT ERROR \u00b7 %1").arg(text), QStringLiteral("error"));
+}
+
+void AnalysisPage::showResult(const QString& model, const QString& statisticCaption,
+                              const QString& statistic, const QString& pValue,
+                              const QString& critical, const QString& df, const QString& interval,
+                              const QString& effect, const QString& interpretation,
+                              bool rejectNull) {
+    lastValid_ = true;
+    ui_->analysisError->clear();
+    ui_->readoutModel->setText(model);
+    ui_->readoutMainCaption->setText(statisticCaption);
+    ui_->readoutMain->setText(statistic);
+    ui_->pValue->setText(pValue);
+    ui_->criticalValue->setText(critical);
+    ui_->dfValue->setText(df);
+    ui_->intervalValue->setText(interval);
+    ui_->effectValue->setText(effect);
+    ui_->decisionBadge->setText(
+        QString::fromStdString(decisionLabel(rejectNull)));
+    setBadge(ui_->statusBadge,
+             rejectNull ? QStringLiteral("REJECT H0") : QStringLiteral("KEEP H0"),
+             rejectNull ? QStringLiteral("error") : QStringLiteral("ready"));
+    ui_->interpretationText->setText(interpretation);
+    decisionText_ = QString::fromStdString(decisionLabel(rejectNull));
+
+    emit statusChanged(QStringLiteral("%1 \u00b7 %2 = %3 \u00b7 p = %4 \u00b7 %5")
+                           .arg(model, statisticCaption, statistic, pValue, decisionText_),
+                       QStringLiteral("calculated"));
+
+    if (session_ != nullptr) {
+        session_->addRun(model.toStdString(),
+                         std::string(statisticCaption.toStdString()) + " = " +
+                             statistic.toStdString(),
+                         "p = " + pValue.toStdString() + " \u00b7 " +
+                             decisionText_.toStdString(),
+                         true);
+        emit runRecorded();
+    }
+}
+
+bool AnalysisPage::readNumber(QLineEdit* edit, double& value) {
+    const QString text = edit->text().trimmed();
+    bool ok = false;
+    const double parsed = text.toDouble(&ok);
+    markField(edit, !ok);
+    if (!ok) {
+        showError(QStringLiteral("Every field needs a number; RESET restores the worked example."));
+        return false;
+    }
+    value = parsed;
+    return true;
+}
+
+bool AnalysisPage::readList(QLineEdit* edit, std::vector<double>& values) {
+    values.clear();
+    const QString text = edit->text();
+    if (text.trimmed().isEmpty()) {
+        markField(edit, true);
+        showError(QStringLiteral("Fill the list first."));
+        return false;
+    }
+    const QStringList parts = text.split(QLatin1Char(','), Qt::SkipEmptyParts);
+    bool ok = true;
+    for (const QString& part : parts) {
+        bool parsed = false;
+        const double value = part.trimmed().toDouble(&parsed);
+        if (!parsed) {
+            ok = false;
+            break;
+        }
+        values.push_back(value);
+    }
+    markField(edit, !ok || values.empty());
+    if (!ok || values.empty()) {
+        showError(QStringLiteral("Every entry must be a number, separated by commas."));
+        return false;
+    }
+    return true;
+}
+
+bool AnalysisPage::readTable(QLineEdit* edit, std::vector<std::vector<double>>& rows) {
+    rows.clear();
+    const QString text = edit->text();
+    const QStringList lines = text.split(QLatin1Char(';'), Qt::SkipEmptyParts);
+    bool ok = true;
+    for (const QString& line : lines) {
+        std::vector<double> row;
+        const QStringList parts = line.split(QLatin1Char(','), Qt::SkipEmptyParts);
+        for (const QString& part : parts) {
+            bool parsed = false;
+            const double value = part.trimmed().toDouble(&parsed);
+            if (!parsed) {
+                ok = false;
+                break;
+            }
+            row.push_back(value);
+        }
+        if (!ok) {
+            break;
+        }
+        if (!row.empty()) {
+            rows.push_back(row);
+        }
+    }
+    markField(edit, !ok || rows.size() < 2);
+    if (!ok) {
+        showError(QStringLiteral("Every cell must be a number."));
+        return false;
+    }
+    if (rows.size() < 2) {
+        showError(QStringLiteral("A table needs at least two rows, separated by semicolons."));
+        return false;
+    }
+    return true;
+}
+
+bool AnalysisPage::readAlpha(double& alpha) {
+    return readNumber(ui_->alphaEdit, alpha);
+}
+
+void AnalysisPage::run() {
+    report_.clear();
+    report_ << QStringLiteral("# Sigmos analysis") << QString();
+    switch (ui_->modeCombo->currentIndex()) {
+    case 1:
+        runChiSquare();
+        break;
+    case 2:
+        runRegression();
+        break;
+    case 0:
+    default:
+        runTwoSample();
+        break;
+    }
+}
+
+void AnalysisPage::runTwoSample() {
+    sigmos::TwoSampleSettings settings;
+    double alpha = 0.05;
+    if (!readNumber(ui_->n1Edit, settings.n1) || !readNumber(ui_->mean1Edit, settings.mean1) ||
+        !readNumber(ui_->sd1Edit, settings.spread1) || !readNumber(ui_->n2Edit, settings.n2) ||
+        !readNumber(ui_->mean2Edit, settings.mean2) || !readNumber(ui_->sd2Edit, settings.spread2) ||
+        !readAlpha(alpha)) {
+        return;
+    }
+    settings.alpha = alpha;
+    settings.pooled = ui_->pooledBox->isChecked();
+    const int tail = ui_->tailCombo->currentIndex();
+    settings.tail = tail == 1   ? sigmos::Tail::LeftTailed
+                    : tail == 2 ? sigmos::Tail::RightTailed
+                                : sigmos::Tail::TwoTailed;
+
+    const sigmos::TwoSampleResult result = sigmos::runTwoSampleTest(settings);
+    if (!result.ok) {
+        showError(fmt(result.issues.empty() ? std::string("The inputs were refused.")
+                                            : result.issues.front().message));
+        return;
+    }
+
+    ui_->intervalCaption->setText(QStringLiteral("CI"));
+    ui_->effectCaption->setText(QStringLiteral("EFFECT d"));
+
+    const QString model = QStringLiteral("Two-sample t-test (%1, %2)")
+                              .arg(result.pooled ? QStringLiteral("pooled")
+                                                 : QStringLiteral("Welch"),
+                                   tailName(ui_->tailCombo->currentIndex()));
+    showResult(model, QStringLiteral("STATISTIC"), number(result.statistic), pText(result.pValue),
+               number(result.criticalValue), number(result.df),
+               QStringLiteral("[%1, %2]").arg(number(result.ciLower), number(result.ciUpper)),
+               QStringLiteral("d = %1").arg(number(result.effectSize)),
+               QStringLiteral("Difference %1 between the sample means, SE %2, df %3.")
+                   .arg(number(result.difference), number(result.standardError),
+                        number(result.df)),
+               result.rejectNull);
+
+    report_ << QStringLiteral("## %1").arg(model)
+            << QStringLiteral("- t = %1").arg(number(result.statistic))
+            << QStringLiteral("- p = %1").arg(pText(result.pValue))
+            << QStringLiteral("- df = %1").arg(number(result.df))
+            << QStringLiteral("- CI [%1, %2]").arg(number(result.ciLower), number(result.ciUpper))
+            << QStringLiteral("- decision: %1").arg(decisionText_);
+}
+
+void AnalysisPage::runChiSquare() {
+    sigmos::ChiSquareResult result;
+    double alpha = 0.05;
+    if (!readAlpha(alpha)) {
+        return;
+    }
+
+    const int kind = ui_->chiKindCombo->currentIndex();
+
+    if (kind == 2) {
+        std::vector<std::vector<double>> groups;
+        if (!readTable(ui_->chiObservedEdit, groups)) {
+            return;
+        }
+        const sigmos::AnovaResult anova = sigmos::anovaOneWay(groups, alpha);
+        if (!anova.ok) {
+            showError(fmt(anova.issues.empty() ? std::string("The inputs were refused.")
+                                               : anova.issues.front().message));
+            return;
+        }
+        ui_->intervalCaption->setText(QStringLiteral("SUM OF SQUARES"));
+        ui_->effectCaption->setText(QStringLiteral("MEAN SQUARES"));
+        showResult(QStringLiteral("One-way ANOVA"), QStringLiteral("F"),
+                   number(anova.f), pText(anova.pValue), number(anova.criticalValue),
+                   QStringLiteral("%1, %2").arg(anova.dfBetween).arg(anova.dfWithin),
+                   QStringLiteral("SS %1 / %2").arg(number(anova.ssBetween), number(anova.ssWithin)),
+                   QStringLiteral("MS %1 / %2").arg(number(anova.msBetween), number(anova.msWithin)),
+                   QStringLiteral("%1 groups, %2 observations: between MS %3 against within MS %4.")
+                       .arg(anova.groups)
+                       .arg(anova.observations)
+                       .arg(number(anova.msBetween), number(anova.msWithin)),
+                   anova.rejectNull);
+        report_ << QStringLiteral("## One-way ANOVA")
+                << QStringLiteral("- F = %1").arg(number(anova.f))
+                << QStringLiteral("- df = %1, %2").arg(anova.dfBetween).arg(anova.dfWithin)
+                << QStringLiteral("- p = %1").arg(pText(anova.pValue))
+                << QStringLiteral("- decision: %1").arg(decisionText_);
+        return;
+    }
+
+    if (kind == 1) {
+        std::vector<std::vector<double>> table;
+        if (!readTable(ui_->chiObservedEdit, table)) {
+            return;
+        }
+        result = sigmos::chiSquareIndependence(table, alpha);
+    } else {
+        std::vector<double> observed;
+        std::vector<double> expected;
+        if (!readList(ui_->chiObservedEdit, observed) ||
+            !readList(ui_->chiExpectedEdit, expected)) {
+            return;
+        }
+        result = sigmos::chiSquareGoodnessOfFit(observed, expected, alpha);
+    }
+
+    if (!result.ok) {
+        showError(fmt(result.issues.empty() ? std::string("The inputs were refused.")
+                                            : result.issues.front().message));
+        return;
+    }
+
+    const bool independence = kind == 1;
+    const QString model = independence ? QStringLiteral("Chi-square test (independence)")
+                                       : QStringLiteral("Chi-square test (goodness of fit)");
+    // The cell with the largest standardised residual is the one that carries the dependence.
+    double worst = 0.0;
+    for (const sigmos::ChiSquareCell& cell : result.cells) {
+        if (std::abs(cell.residual) > std::abs(worst)) {
+            worst = cell.residual;
+        }
+    }
+
+    ui_->intervalCaption->setText(QStringLiteral("CELLS"));
+    ui_->effectCaption->setText(QStringLiteral("MAX R"));
+
+    showResult(model, QStringLiteral("CHI-SQUARE"), number(result.statistic),
+               pText(result.pValue), number(result.criticalValue),
+               QString::number(result.df),
+               QStringLiteral("%1 cells").arg(result.cells.size()),
+               QStringLiteral("max r = %1").arg(number(worst)),
+               QStringLiteral("%1 cells, largest standardised residual %2: that cell departs most "
+                              "from the expected count.")
+                   .arg(result.cells.size())
+                   .arg(number(worst)),
+               result.rejectNull);
+
+    report_ << QStringLiteral("## %1").arg(model)
+            << QStringLiteral("- chi2 = %1").arg(number(result.statistic))
+            << QStringLiteral("- df = %1").arg(result.df)
+            << QStringLiteral("- p = %1").arg(pText(result.pValue))
+            << QStringLiteral("- decision: %1").arg(decisionText_);
+}
+
+void AnalysisPage::runRegression() {
+    std::vector<double> xs;
+    std::vector<double> ys;
+    double alpha = 0.05;
+    if (!readList(ui_->xEdit, xs) || !readList(ui_->yEdit, ys) || !readAlpha(alpha)) {
+        return;
+    }
+
+    const sigmos::RegressionResult result = sigmos::linearRegression(xs, ys, alpha);
+    if (!result.ok) {
+        showError(fmt(result.issues.empty() ? std::string("The inputs were refused.")
+                                            : result.issues.front().message));
+        return;
+    }
+
+    ui_->intervalCaption->setText(QStringLiteral("SLOPE CI"));
+    ui_->effectCaption->setText(QStringLiteral("R\u00b2"));
+
+    showResult(QStringLiteral("Linear regression"), QStringLiteral("SLOPE"), number(result.slope),
+               pText(result.pValue), number(result.criticalValue), number(result.df),
+               QStringLiteral("[%1, %2]")
+                   .arg(number(result.slopeCiLower), number(result.slopeCiUpper)),
+               QStringLiteral("r\u00b2 = %1").arg(number(result.rSquared)),
+               QStringLiteral("y = %1 + %2 x, r = %3, residual s = %4.")
+                   .arg(number(result.intercept), number(result.slope), number(result.r),
+                        number(result.standardError)),
+               result.slopeSignificant);
+
+    report_ << QStringLiteral("## Linear regression")
+            << QStringLiteral("- y = %1 + %2 x").arg(number(result.intercept),
+                                                     number(result.slope))
+            << QStringLiteral("- r = %1, r2 = %2").arg(number(result.r), number(result.rSquared))
+            << QStringLiteral("- slope SE = %1, t = %2, p = %3")
+                   .arg(number(result.slopeStandardError), number(result.tStatistic),
+                        pText(result.pValue))
+            << QStringLiteral("- CI for the slope [%1, %2]")
+                   .arg(number(result.slopeCiLower), number(result.slopeCiUpper));
+}
+
+void AnalysisPage::reset() {
+    ui_->n1Edit->setText(QStringLiteral("12"));
+    ui_->mean1Edit->setText(QStringLiteral("85"));
+    ui_->sd1Edit->setText(QStringLiteral("4"));
+    ui_->n2Edit->setText(QStringLiteral("10"));
+    ui_->mean2Edit->setText(QStringLiteral("81"));
+    ui_->sd2Edit->setText(QStringLiteral("5"));
+    ui_->alphaEdit->setText(QStringLiteral("0.05"));
+    ui_->pooledBox->setChecked(true);
+    ui_->tailCombo->setCurrentIndex(0);
+    ui_->chiKindCombo->setCurrentIndex(0);
+    ui_->chiExpectedEdit->setEnabled(true);
+    ui_->chiObservedCaption->setText(QStringLiteral("OBSERVED COUNTS"));
+    ui_->chiObservedEdit->setText(QStringLiteral("4,6,17,16,8,9"));
+    ui_->chiExpectedEdit->setText(QStringLiteral("10,10,10,10,10,10"));
+    ui_->xEdit->setText(QStringLiteral("1,2,3,4,5,6"));
+    ui_->yEdit->setText(QStringLiteral("2.1,3.9,6.2,8.1,9.8,12.3"));
+    showModel(ui_->modeCombo->currentIndex());
+    emit statusChanged(QStringLiteral("analysis reset"), QStringLiteral("ready"));
+}
+
+void AnalysisPage::exportMarkdown() {
+    if (!lastValid_ || report_.isEmpty()) {
+        emit noticeRequested(QStringLiteral("Run a valid analysis before exporting."));
+        return;
+    }
+    const QString path = askSavePath(this, QStringLiteral("Export analysis"),
+                                     QStringLiteral("Markdown (*.md);;All files (*)"),
+                                     QStringLiteral("sigmos-analysis.md"));
+    if (path.isEmpty()) {
+        return;
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        emit noticeRequested(QStringLiteral("Could not write %1").arg(path));
+        return;
+    }
+    QTextStream stream(&file);
+    stream << report_.join(QLatin1Char('\n')) << QLatin1Char('\n');
+    file.close();
+    if (session_ != nullptr) {
+        session_->setLastExport(path.toStdString());
+    }
+    emit noticeRequested(
+        QStringLiteral("Analysis exported to %1").arg(QFileInfo(path).fileName()));
+}
+
+} // namespace sigmos::ui

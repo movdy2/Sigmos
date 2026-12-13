@@ -23,6 +23,7 @@ class Database;
 
 namespace sigmos::ui {
 
+class AnalysisPage;
 class HypothesisPage;
 class StudyHubPage;
 class ProbabilityLabPage;
@@ -58,6 +59,7 @@ private:
 
     StudyHubPage* studyHubPage_ = nullptr;
     HypothesisPage* hypothesisPage_ = nullptr;
+    AnalysisPage* analysisPage_ = nullptr;
     ProbabilityLabPage* probabilityPage_ = nullptr;
     NotesPage* notesPage_ = nullptr;
     SessionPage* sessionPage_ = nullptr;

@@ -74,11 +74,14 @@ stacked widget:
    (the four workbench areas plus the activity log).
 1. **Hypothesis test** — analysis toolbar (78 px), *Data and parameters* (244 px), *Visualization
    and assumptions* (≥ 454 px), *Results and summary* (308 px, LCD register).
-2. **Probability Lab** — distribution selector, parameters, query point, chart, readout, CLT card.
-3. **Notes** — LaTeX editor, preview, calculator keypad and history.
-4. **Session** — saved runs, session files, report preview and print/export buttons.
+2. **Analysis** — *Model* combo (two samples / chi-square / regression) over a stacked input panel,
+   and a readout: LCD statistic, decision badge, p-value, critical value, df, interval, effect and
+   one paragraph of interpretation. ANOVA runs on the same page in the chi-square/ANOVA family.
+3. **Probability Lab** — distribution selector, parameters, query point, chart, readout, CLT card.
+4. **Notes** — LaTeX editor, preview, calculator keypad and history.
+5. **Session** — saved runs, session files, report preview and print/export buttons.
 
-`MainWindow` owns the single `sigmos::Session` instance and hands it to the five pages; pages never
+`MainWindow` owns the single `sigmos::Session` instance and hands it to the six pages; pages never
 talk to each other, they only emit `statusChanged` / `noticeRequested` / `runRecorded` for the
 window to refresh the status strip and the sidebar counters.
 
@@ -86,7 +89,8 @@ Theme tokens: canvas `#282828`, panel `#3c3836`, border `#504945`, accent `#4585
 accent-soft `#83a598`, LCD `#28333b`, text `#ebdbb2`, dim `#a89984`, amber `#d79921`, red `#fb4934`.
 
 Each screen is a Qt Designer form (`src/ui/MainWindow.ui`, `StudyHubPage.ui`, `HypothesisPage.ui`,
-`ProbabilityLabPage.ui`, `NotesPage.ui`, `SessionPage.ui`) compiled by AUTOUIC; the matching C++
+`AnalysisPage.ui`, `ProbabilityLabPage.ui`, `NotesPage.ui`, `SessionPage.ui`) compiled by AUTOUIC;
+the matching C++
 class only binds the widgets to `sigmos_core`, so no geometry is written by hand and no
 `ui_*.h` is ever edited. Custom widgets promoted from the forms are qualified with their
 namespace in the `.ui` file (`sigmos::ui::DistributionChart`, `sigmos::ui::ProbabilityChart`,
@@ -156,8 +160,8 @@ it, and Arabic without Arabic letters is rejected.
 `src/core/Stats` is the one-sample engine (Z and t, CIs, Cohen's d, the t distribution).
 `src/core/Inference` adds the rest of the syllabus: two-sample tests (pooled and Welch), the paired
 test, chi-square goodness-of-fit and independence with the regularised incomplete gamma behind the
-chi-square CDF and quantile, and simple linear regression (slope, intercept, r, r², slope test and
-interval). Every function returns a result struct with its own validation issues, and each is
+chi-square CDF and quantile, one-way ANOVA with the regularised incomplete beta behind the F CDF and
+quantile, and simple linear regression (slope, intercept, r, r², slope test and interval). Every function returns a result struct with its own validation issues, and each is
 covered by `tests/test_inference` against reference values computed independently. The CLI exposes
 them as `--two-sample`, `--welch`, `--paired`, `--gof` and `--regression`.
 

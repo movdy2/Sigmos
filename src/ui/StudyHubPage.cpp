@@ -42,17 +42,22 @@ QString prettyExpression(const std::string& expression) {
     return text;
 }
 
+/// Page indexes in MainWindow: 0 hub, 1 hypothesis, 2 analysis, 3 probability, 4 notes, 5 session.
 int pageForArea(const std::string& area) {
     if (area == "Hypothesis test") {
         return 1;
     }
-    if (area == "Probability Lab" || area == "Sampling / CLT") {
+    if (area == "Analysis" || area == "Two-sample t-test" || area == "Chi-square test" ||
+        area == "Linear regression") {
         return 2;
     }
-    if (area == "Calculator" || area == "Formula solver") {
+    if (area == "Probability Lab" || area == "Sampling / CLT") {
         return 3;
     }
-    return 4;
+    if (area == "Calculator" || area == "Formula solver") {
+        return 4;
+    }
+    return 5;
 }
 
 QString chapterRowLabel(const StudyChapter& chapter) {
@@ -151,10 +156,10 @@ void StudyHubPage::connectSignals() {
     connect(ui_->btnOpenHypothesis, &QPushButton::clicked, this,
             [this] { emit navigateRequested(1); });
     connect(ui_->btnOpenProbability, &QPushButton::clicked, this,
-            [this] { emit navigateRequested(2); });
-    connect(ui_->btnOpenNotes, &QPushButton::clicked, this, [this] { emit navigateRequested(3); });
-    connect(ui_->btnOpenSession, &QPushButton::clicked, this, [this] { emit navigateRequested(4); });
-    connect(ui_->btnOpenArchive, &QPushButton::clicked, this, [this] { emit navigateRequested(4); });
+            [this] { emit navigateRequested(3); });
+    connect(ui_->btnOpenNotes, &QPushButton::clicked, this, [this] { emit navigateRequested(4); });
+    connect(ui_->btnOpenSession, &QPushButton::clicked, this, [this] { emit navigateRequested(5); });
+    connect(ui_->btnOpenArchive, &QPushButton::clicked, this, [this] { emit navigateRequested(5); });
 }
 
 void StudyHubPage::refresh() {
