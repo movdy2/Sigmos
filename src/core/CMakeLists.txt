@@ -1,6 +1,7 @@
 add_library(sigmos_core STATIC
     Format.cpp
     Stats.cpp
+    Inference.cpp
     CsvData.cpp
     CurvePlot.cpp
     Report.cpp
