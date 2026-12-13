@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Unpacks a .deb built by `cpack -G DEB` and fails unless every installed file is inside it.
-# Usage: packaging/check-deb.sh build/sigmos_0.2.0_amd64.deb
+# Usage: packaging/check-deb.sh build/sigmos_0.3.0_amd64.deb
 set -euo pipefail
 
 deb="${1:?usage: check-deb.sh <package.deb>}"
