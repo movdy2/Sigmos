@@ -262,6 +262,9 @@ const std::vector<Translation>& table() {
      "معاينة التصميم"},
     {"Screen",
      "الشاشة"},
+    {"Formula sheet",
+     "ورقة القوانين"},
+
     {"About Sigmos",
      "عن Sigmos"},
     {"ANALYSIS",
