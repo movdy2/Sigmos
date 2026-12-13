@@ -95,8 +95,21 @@ bool MainWindow::smokeVisitPages() {
         return false;
     }
 
+    // A lone '&' in a button label is a keyboard mnemonic, not text: it disappears and underlines
+    // the letter after it, which is how "Notes & calculator" once rendered as "Notes calculator".
+    for (QAbstractButton* button : navGroup_->buttons()) {
+        const QString label = button->text();
+        for (int index = 0; index < label.size(); ++index) {
+            if (label[index] == QLatin1Char('&') &&
+                (index + 1 >= label.size() || label[index + 1] != QLatin1Char('&'))) {
+                std::cerr << "sigmos smoke: the nav label '" << label.toStdString()
+                          << "' carries a mnemonic marker instead of an ampersand\n";
+                return false;
+            }
+        }
+    }
+
     const sigmos::Language saved = language_;
-    const int pages = static_cast<int>(navGroup_->buttons().size());
     for (int index = 0; index < pages; ++index) {
         showPage(index);
         QCoreApplication::processEvents();
@@ -114,6 +127,11 @@ bool MainWindow::smokeVisitPages() {
 
     showPage(0);
     QCoreApplication::processEvents();
+
+    if (!studyHubPage_->placeholderHidden()) {
+        std::cerr << "sigmos smoke: the chapter help text is still shown behind an open chapter\n";
+        return false;
+    }
 
     // The widgets the last few batches added: a renamed field or a dropped form shows up here.
     const QStringList widgets = {

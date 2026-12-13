@@ -351,6 +351,7 @@ void StudyHubPage::populateChapters() {
         showChapter(0);
     } else {
         clearChapterContent();
+        ui_->chapterPlaceholder->setVisible(false);
         ui_->chapterTitle->setText(QStringLiteral("No chapter matches the search"));
         ui_->chapterMeta->clear();
         ui_->chapterSummary->clear();
@@ -422,14 +423,20 @@ void StudyHubPage::addChapterStretch() {
     ui_->chapterContentLayout->addStretch(1);
 }
 
+bool StudyHubPage::placeholderHidden() const {
+    return ui_->chapterPlaceholder->isHidden();
+}
+
 void StudyHubPage::showChapter(int row) {
     clearChapterContent();
     currentChapter_ = row;
     if (row < 0 || row >= static_cast<int>(visibleChapters_.size())) {
         currentChapter_ = -1;
+        ui_->chapterPlaceholder->setVisible(true);
         addChapterStretch();
         return;
     }
+    ui_->chapterPlaceholder->setVisible(false);
     const StudyChapter& chapter = *visibleChapters_[static_cast<std::size_t>(row)];
 
     ui_->chapterTitle->setText(fmt(chapterHeading(chapter)));
