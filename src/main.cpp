@@ -46,6 +46,9 @@ int main(int argc, char* argv[]) {
         QDir().mkpath(store);
         qputenv("XDG_DATA_HOME", store.toUtf8());
         qputenv("XDG_CONFIG_HOME", store.toUtf8());
+        // The report prints the commit it was built from, and the render and the comparison are two
+        // different commits: pin it as well, or page 5 could never match.
+        qputenv("SIGMOS_BUILD_COMMIT", "screenshots");
     }
 
     QApplication app(argc, argv);
