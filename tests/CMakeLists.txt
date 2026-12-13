@@ -111,6 +111,10 @@ if(SIGMOS_LUA_EXECUTABLE)
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_design_assets.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_DESIGN_FORM_FILES})
 
+    add_test(NAME lua_versions_guard
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_versions.lua
+                     --root ${CMAKE_SOURCE_DIR})
+
     add_test(NAME lua_layering_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_layering.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_GUARD_FILES})

@@ -174,6 +174,7 @@ core, the store, the CLI and the tests instead of failing.
 | `check_layering.lua` | architecture guard: Qt-free core/data, no optics leftovers, no HTML/JS, Lua-only tools, AUTOUIC enabled |
 | `session_fixture.lua` | writes / round-trips a demo `.sigmos` session for UI testing |
 | `check_design_assets.lua` | every `:/design/...` a form paints exists in `assets/design.qrc`; unused aliases are reported, not failed |
+| `check_versions.lua` | README, `packaging/check-deb.sh` and `docs/ARCHITECTURE.md` name the same release as `CMakeLists.txt` |
 
 They run as ctest checks when a Lua interpreter is found (`cmake` reports `Lua: …` at configure
 time); otherwise the C++ tests remain the source of truth.
