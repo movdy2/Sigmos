@@ -1,6 +1,6 @@
 #pragma once
-// The screens exported from Figma, converted to Qt Designer forms by `tools/qml_to_ui.lua` and shown
-// side by side with the workbench. The forms are fixed-size reproductions of the design: no layout
+// The screens exported from Figma, converted to Qt Designer forms and shown side by side with the
+// workbench. The forms are fixed-size reproductions of the design: no layout
 // management, no logic, one widget per drawn box, and the design's own stylesheets.
 #include <QDialog>
 #include <QStringList>

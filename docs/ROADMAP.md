@@ -8,11 +8,12 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P0 — correctness, and the request still open
 
-- [x] **The design export is converted, not copied.** `figma/` kept only what exists nowhere else
-      (108 duplicate files deleted), and `tools/qml_to_ui.lua` turns the seven screen QML files into
-      the Qt Designer forms in `src/ui/design/` plus `figma/design.qrc`. The forms build through
-      AUTOUIC, show up in Help → Design preview…, and `ctest -R lua_design_forms` fails when a source
-      changes without a regeneration. See `docs/DESIGN.md`.
+- [x] **The design export is converted, not copied.** The export arrived with 108 files that were
+      duplicates of repository files; those were deleted, the seven screens were converted into the
+      Qt Designer forms in `src/ui/design/`, and the export itself is gone — its pictures now live in
+      `assets/design`, its fonts in `assets/fonts`, bundled by `assets/design.qrc`. The forms build
+      through AUTOUIC, show up in Help → Design preview…, and `ctest -R gui_design_forms` builds all
+      seven offscreen. See `docs/DESIGN.md`.
 - [x] **SQLite for the data and the course content.** `src/data/Database` keeps the session and the
       catalogue in one file; the hub renders the stored catalogue and the window persists the
       session on every change. Covered by `tests/test_database`.

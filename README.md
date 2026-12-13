@@ -167,21 +167,18 @@ core, the store, the CLI and the tests instead of failing.
 | `reference_values.lua` | recomputes lab_04 from the CSV with an independent implementation (Lanczos gamma + regularised incomplete beta) and compares 16 values; `--check` for ctest |
 | `check_layering.lua` | architecture guard: Qt-free core/data, no optics leftovers, no HTML/JS, Lua-only tools, AUTOUIC enabled |
 | `session_fixture.lua` | writes / round-trips a demo `.sigmos` session for UI testing |
-| `qml_to_ui.lua` | converts the Figma exports in `figma/` into the Qt Designer forms in `src/ui/design/` (plus their SVG shapes and `figma/design.qrc`); `--check` for ctest |
 
 They run as ctest checks when a Lua interpreter is found (`cmake` reports `Lua: …` at configure
 time); otherwise the C++ tests remain the source of truth.
 
 ## Design screens
 
-`figma/` holds the design as it was exported: seven screen QML files, the images they draw and the
-four fonts they use. `tools/qml_to_ui.lua` reads the project file, resolves each item's anchors and
-sizes into absolute geometry and writes one Qt Designer form per screen to `src/ui/design/`, with a
-SVG per `Shape` under `figma/assets/shapes/` and a resource bundle in `figma/design.qrc`. Those forms
-are compiled in (AUTOUIC + AUTORCC) and shown by **Help → Design preview…**; `ctest -R lua_design_forms`
-fails when a source changes and the generated files were not rebuilt, and `ctest -R gui_design_forms`
-builds all seven forms offscreen. `Sigmos --screenshots <dir>` writes the converted screens beside the
-page renders, so the `screenshots` artifact shows both. See `docs/DESIGN.md`.
+The interface was drawn in Figma and exported as QML with its pictures and fonts; the export was
+converted once into the Qt Designer forms in `src/ui/design/` and then deleted, so the forms and the
+pictures under `assets/design` are what the build uses. Those forms are compiled in (AUTOUIC +
+AUTORCC from `assets/design.qrc`) and shown by **Help → Design preview…**; `ctest -R gui_design_forms`
+builds all seven offscreen, and `Sigmos --screenshots <dir>` writes them beside the page renders, so
+the `screenshots` artifact shows both. The fonts are in `assets/fonts`. See `docs/DESIGN.md`.
 
 ## Input rules
 
