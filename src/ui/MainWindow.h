@@ -17,6 +17,7 @@ class QLabel;
 namespace sigmos::ui {
 
 class HypothesisPage;
+class StudyHubPage;
 class ProbabilityLabPage;
 class NotesPage;
 class SessionPage;
@@ -44,6 +45,7 @@ private:
     Ui::MainWindow* ui_ = nullptr;
     QButtonGroup* navGroup_ = nullptr;
 
+    StudyHubPage* studyHubPage_ = nullptr;
     HypothesisPage* hypothesisPage_ = nullptr;
     ProbabilityLabPage* probabilityPage_ = nullptr;
     NotesPage* notesPage_ = nullptr;
