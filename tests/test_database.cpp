@@ -70,7 +70,8 @@ bool sameChapter(const sigmos::StudyChapter& a, const sigmos::StudyChapter& b) {
         for (std::size_t f = 0; f < left.formulas.size(); ++f) {
             if (left.formulas[f].display != right.formulas[f].display ||
                 left.formulas[f].condition != right.formulas[f].condition ||
-                left.formulas[f].formulaId != right.formulas[f].formulaId) {
+                left.formulas[f].formulaId != right.formulas[f].formulaId ||
+                left.formulas[f].displayOnly != right.formulas[f].displayOnly) {
                 return false;
             }
         }

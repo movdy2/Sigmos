@@ -112,16 +112,21 @@ void testFormulaLinks() {
     const auto sheet = sigmos::formulaSheet();
 
     int linked = 0;
+    int reference = 0;
     for (const sigmos::StudyChapter& chapter : chapters) {
         for (const sigmos::StudyFormula& formula : sigmos::chapterFormulas(chapter)) {
+            // Every block is either solvable or says why it is not: no dead text either way.
+            CHECK(formula.formulaId.empty() != formula.displayOnly.empty());
             if (formula.formulaId.empty()) {
+                ++reference;
                 continue;
             }
             ++linked;
             CHECK(sigmos::findFormula(sheet, formula.formulaId) != nullptr);
         }
     }
-    CHECK(linked >= 8);
+    CHECK(linked >= 20);
+    CHECK(reference >= 8);
 
     // Every formula of the sheet is reachable from at least one chapter.
     for (const sigmos::Formula& formula : sheet) {
