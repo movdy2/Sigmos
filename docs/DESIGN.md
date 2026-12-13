@@ -79,6 +79,9 @@ gui_design_forms` runs `Sigmos --check-design-forms`, which builds all seven for
 compares each root with the name and the size above — the screens are proven at run time, not only
 by the compiler.
 
+`Sigmos --screenshots <dir>` writes the twelve page renders and, beside them, `design_<root>.png` for
+each screen, so the artifact the workflow keeps shows both the workbench and the design it came from.
+
 ## Known differences
 
 - Stylesheet values are the QML colours and radii written as CSS; the export uses no gradients or
