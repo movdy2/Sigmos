@@ -62,7 +62,10 @@ the design's fonts registered. It sits beside the forms because AUTOUIC looks fo
 directory of the source that includes its header.
 
 The screens are reference forms, not the running interface: they carry the design's own English text,
-so they are excluded from the Arabic translation guard, and they hold no logic.
+so they are excluded from the Arabic translation guard, and they hold no logic. The dialog around them
+is interface: its title and its one label go through the same translation table as the window and
+mirror for Arabic, which `--check-design-forms` asserts by building the dialog in Arabic and comparing
+its title.
 
 ## Guards
 
