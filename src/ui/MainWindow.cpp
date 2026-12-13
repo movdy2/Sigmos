@@ -425,6 +425,7 @@ void MainWindow::buildPages() {
     const struct { QPushButton* button; const char* icon; } navIcons[] = {
         {ui_->btnNavStudyHub, ":/icons/nav/study-hub.svg"},
         {ui_->btnNavHypothesis, ":/icons/nav/hypothesis.svg"},
+        {ui_->btnNavAnalysis, ":/icons/nav/analysis.svg"},
         {ui_->btnNavProbability, ":/icons/nav/probability.svg"},
         {ui_->btnNavNotes, ":/icons/nav/notes.svg"},
         {ui_->btnNavSession, ":/icons/nav/session.svg"},
