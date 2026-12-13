@@ -28,6 +28,11 @@ int main(int argc, char* argv[]) {
     }
     const bool headless = smoke || !screenshots.isEmpty() || !checkScreenshots.isEmpty();
     if (headless) {
+        // Every headless mode renders the same window twice and compares it: the report preview
+        // prints the time, so the clock is pinned instead of being read.
+        qputenv("SIGMOS_TIMESTAMP", "2026-06-13 12:00");
+    }
+    if (headless) {
         qputenv("QT_QPA_PLATFORM", "offscreen");
     }
 
