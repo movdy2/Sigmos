@@ -45,9 +45,17 @@ if(WIN32)
     set_target_properties(Sigmos PROPERTIES WIN32_EXECUTABLE ON)
 endif()
 
-install(TARGETS Sigmos RUNTIME DESTINATION bin)
+include(GNUInstallDirs)
+
+install(TARGETS Sigmos RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+# The CSV button reads `data/` beside the binary, so the folder stays where it was.
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/data DESTINATION bin)
-install(FILES ${CMAKE_SOURCE_DIR}/assets/styles/sigmos.qss DESTINATION share/sigmos)
+install(FILES ${CMAKE_SOURCE_DIR}/assets/styles/sigmos.qss
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/sigmos)
+install(FILES ${CMAKE_SOURCE_DIR}/packaging/sigmos.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_SOURCE_DIR}/packaging/sigmos.svg
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 
 # Ship the sample dataset beside the binary so the CSV button works from a build tree.
 add_custom_command(TARGET Sigmos POST_BUILD

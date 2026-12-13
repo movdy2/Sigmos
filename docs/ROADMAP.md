@@ -121,7 +121,12 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       on). The core is clean under both locally as well.
 - [ ] **Qt version axis.** The workbench is built against the distribution Qt only; a job that
       also builds 6.5 LTS would catch a newer API before it ships.
-- [ ] **Packaging.** Install rules, `.desktop` entry, icon and an AppImage or `.deb` preset.
+- [x] **Packaging, first stage.** `GNUInstallDirs` install rules for the binary, the stylesheet,
+      the `data/` folder, `packaging/sigmos.desktop` and `packaging/sigmos.svg` (also compiled into
+      the resource bundle and used as the window icon); CI installs into `$PWD/stage` and asserts
+      every file lands.
+- [ ] **Packaging, second stage.** An AppImage or a `.deb` preset, and a release workflow that
+      attaches it.
 - [ ] **Coverage.** A gcov/llvm-cov job over `src/core` with the report posted per pull request.
 
 ## Deliberately out of scope

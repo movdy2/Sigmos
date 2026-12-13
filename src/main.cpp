@@ -3,6 +3,7 @@
 #include "version.h"
 
 #include <QApplication>
+#include <QIcon>
 
 #include <cstring>
 #include <iostream>
@@ -24,6 +25,8 @@ int main(int argc, char* argv[]) {
     QApplication::setApplicationVersion(QString::fromLatin1(sigmos::kVersion));
     QApplication::setOrganizationName(QStringLiteral("Sigmos"));
     QApplication::setOrganizationDomain(QStringLiteral("sigmos.local"));
+
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/sigmos.svg")));
 
     sigmos::ui::applyTheme(app);
 
