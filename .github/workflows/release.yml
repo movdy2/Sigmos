@@ -209,8 +209,14 @@ jobs:
           `--smoke` before it was published, so the pages in it build and both languages apply.
           NOTES
           )
-          files=(artefacts/*.deb artefacts/*.deb.sha256 artefacts/*.AppImage artefacts/*.AppImage.sha256
-                 artefacts/*-windows-x64.zip artefacts/*-windows-x64.zip.sha256)
+          # Every download is published except the text logs that record the smoke run. The layout
+          # is not flat (`build/`, `dist/`), so it is walked rather than globbed.
+          mapfile -t files < <(find artefacts -type f ! -name '*.txt' -print | sort)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::no artefact to publish"
+            exit 1
+          fi
+          printf '%s\n' "${files[@]}"
           # A step that fails silently costs a whole release: say what gh said.
           if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" --notes "$notes" 2>&1); then
             printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
