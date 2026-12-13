@@ -33,6 +33,9 @@ public:
 
     void attachSession(sigmos::Session* session);
 
+    /// Refills the form from a run payload and runs it again. False when the payload is not ours.
+    bool loadPayload(const std::string& payload);
+
     /// Re-applies the language to the labels this page writes itself.
     void refresh();
 
@@ -47,6 +50,8 @@ signals:
 
 private:
     void connectSignals();
+    /// `mode=<row>` plus every named input on the page: the whole form, so any model replays.
+    std::string formPayload() const;
     void showModel(int index);
     void showError(const QString& text);
     void showResult(const QString& model, const QString& statisticCaption,
@@ -72,6 +77,8 @@ private:
     QString modelName_;
     QString decisionText_;
     bool lastValid_ = false;
+    /// Set while loadPayload() refills the form, so a replay does not log itself again.
+    bool replaying_ = false;
 };
 
 } // namespace sigmos::ui

@@ -103,10 +103,16 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 - [x] **Export the activity log.** `Report::runsCsv` writes one RFC 4180 row per saved run (id,
       area, input, result, valid), the Session page exports it from **LOG .CSV**, and
       `test_session` checks the header, both booleans and the quoting of a comma and a quote.
-- [ ] **Reload a run into its page.** A log entry currently opens the page that produced it; the
-      inputs themselves are not stored, so the form still holds whatever was typed last. This needs
-      a `RunRecord` payload (a `key=value;` line per page, migrated into the `runs` table and the
-      `.sigmos` format) plus a `loadPayload` per page — a schema change, so it is filed on its own.
+- [x] **Reload a run into its page.** Every page that records a run also records the inputs
+      that produced it, as a `key=value;` payload on `RunRecord` (`runs.payload`, schema v3, with
+      `%`, `;` and `=` escaped). The Study Hub activity list hands the payload to
+      `MainWindow::runRecallRequested`, which reopens the page, refills the form and recalculates:
+      the hypothesis page stores its one-sample inputs by name, the Probability Lab its
+      distribution and query point, Analysis the whole form (`captureForm`/`restoreForm` in
+      `UiSupport.h`, plus the model row), the calculator its expression and the formula solver its
+      formula id, unknown and every value typed. A replay is not logged a second time. Done when
+      `--smoke` replays one run per page, refuses a payload that belongs elsewhere, and the run
+      count is unchanged afterwards.
 
 ## P3 — engineering
 

@@ -8,6 +8,10 @@
 #include "UiSupport.h"
 
 #include <QComboBox>
+
+#include <map>
+#include <utility>
+#include <vector>
 #include <QFile>
 #include <QFileInfo>
 #include <QLineEdit>
@@ -40,6 +44,46 @@ DistributionKind kindForIndex(int index) {
         return DistributionKind::Normal;
     }
     return order[index];
+}
+
+/// The distribution the page is showing, as `key=value` pairs the activity log can replay.
+std::string encodeSpecPayload(const DistributionSpec& spec, double query) {
+    std::vector<std::pair<std::string, std::string>> fields = {
+        {"dist", distributionToken(spec.kind)}, {"x", Format::fixed(query, 6)}};
+    switch (spec.kind) {
+    case DistributionKind::Binomial:
+        fields.emplace_back("trials", Format::integer(spec.trials));
+        fields.emplace_back("p", Format::fixed(spec.probability, 6));
+        break;
+    case DistributionKind::Poisson:
+        fields.emplace_back("rate", Format::fixed(spec.rate, 6));
+        break;
+    case DistributionKind::Exponential:
+        fields.emplace_back("rate", Format::fixed(spec.rate, 6));
+        break;
+    case DistributionKind::Uniform:
+        fields.emplace_back("a", Format::fixed(spec.lower, 6));
+        fields.emplace_back("b", Format::fixed(spec.upper, 6));
+        break;
+    case DistributionKind::Gamma:
+        fields.emplace_back("shape", Format::fixed(spec.shape, 6));
+        fields.emplace_back("rate", Format::fixed(spec.rate, 6));
+        break;
+    case DistributionKind::StudentT:
+    case DistributionKind::ChiSquare:
+        fields.emplace_back("df", Format::fixed(spec.degrees, 6));
+        break;
+    case DistributionKind::F:
+        fields.emplace_back("df", Format::fixed(spec.degrees, 6));
+        fields.emplace_back("df2", Format::fixed(spec.degrees2, 6));
+        break;
+    case DistributionKind::Normal:
+    default:
+        fields.emplace_back("mu", Format::fixed(spec.mean, 6));
+        fields.emplace_back("sigma", Format::fixed(spec.spread, 6));
+        break;
+    }
+    return sigmos::encodePayload(fields);
 }
 
 bool readField(QLineEdit* edit, double& value) {
@@ -91,6 +135,90 @@ void ProbabilityLabPage::connectSignals() {
                             ui_->tDfEdit, ui_->chiDfEdit, ui_->fDf1Edit, ui_->fDf2Edit}) {
         connect(edit, &QLineEdit::returnPressed, this, &ProbabilityLabPage::calculate);
     }
+}
+
+bool ProbabilityLabPage::loadPayload(const std::string& payload) {
+    std::map<std::string, std::string> fields;
+    if (!sigmos::decodePayload(payload, fields)) {
+        return false;
+    }
+    // The page logs two kinds of run: a distribution query and a CLT simulation.
+    if (sigmos::payloadValue(fields, "sim") == "clt") {
+        const QString n = QString::fromStdString(sigmos::payloadValue(fields, "n"));
+        const QString trials = QString::fromStdString(sigmos::payloadValue(fields, "trials"));
+        if (n.isEmpty() || trials.isEmpty()) {
+            return false;
+        }
+        ui_->cltNEdit->setText(n);
+        ui_->cltTrialsEdit->setText(trials);
+        replaying_ = true;
+        simulateClt();
+        replaying_ = false;
+        return true;
+    }
+
+    DistributionKind kind = DistributionKind::Normal;
+    if (!parseDistributionToken(sigmos::payloadValue(fields, "dist"), kind)) {
+        return false;
+    }
+
+    // The combo order is the page's own: find the row that carries this kind.
+    int row = 0;
+    for (int index = 0; index < 9; ++index) {
+        if (kindForIndex(index) == kind) {
+            row = index;
+            break;
+        }
+    }
+    ui_->distCombo->setCurrentIndex(row);
+    switchDistribution(row);
+
+    const auto field = [&fields](const char* key) {
+        return QString::fromStdString(sigmos::payloadValue(fields, key));
+    };
+    switch (kind) {
+    case DistributionKind::Binomial:
+        ui_->trialsEdit->setText(field("trials"));
+        ui_->pEdit->setText(field("p"));
+        break;
+    case DistributionKind::Poisson:
+    case DistributionKind::Exponential:
+        ui_->expRateEdit->setText(field("rate"));
+        ui_->rateEdit->setText(field("rate"));
+        break;
+    case DistributionKind::Uniform:
+        ui_->uniformLowerEdit->setText(field("a"));
+        ui_->uniformUpperEdit->setText(field("b"));
+        break;
+    case DistributionKind::Gamma:
+        ui_->gammaShapeEdit->setText(field("shape"));
+        ui_->gammaRateEdit->setText(field("rate"));
+        break;
+    case DistributionKind::StudentT:
+        ui_->tDfEdit->setText(field("df"));
+        break;
+    case DistributionKind::ChiSquare:
+        ui_->chiDfEdit->setText(field("df"));
+        break;
+    case DistributionKind::F:
+        ui_->fDf1Edit->setText(field("df"));
+        ui_->fDf2Edit->setText(field("df2"));
+        break;
+    case DistributionKind::Normal:
+    default:
+        ui_->muEdit->setText(field("mu"));
+        ui_->sigmaEdit->setText(field("sigma"));
+        break;
+    }
+
+    const QString query = field("x");
+    if (!query.isEmpty()) {
+        ui_->queryEdit->setText(query);
+    }
+    replaying_ = true;
+    calculate();
+    replaying_ = false;
+    return true;
 }
 
 void ProbabilityLabPage::switchDistribution(int index) {
@@ -339,7 +467,7 @@ void ProbabilityLabPage::publish(const ProbabilityResult& result) {
                                 number(result.lowerTail)),
                        QStringLiteral("calculated"));
 
-    if (session_ != nullptr) {
+    if (session_ != nullptr && !replaying_) {
         session_->addRun("Probability Lab", result.spec.kind == DistributionKind::Normal
                                                 ? sstr(QStringLiteral("N(\u03bc = %1, \u03c3 = %2)")
                                                            .arg(number(result.spec.mean, 2),
@@ -347,7 +475,7 @@ void ProbabilityLabPage::publish(const ProbabilityResult& result) {
                                                 : sstr(fmt(parameterSummary(result.spec))),
                          sstr(QStringLiteral("P(X \u2264 %1) = %2")
                                   .arg(number(result.x, 2), number(result.lowerTail))),
-                         true);
+                         true, encodeSpecPayload(result.spec, result.x));
         emit runRecorded();
     }
 }
@@ -390,14 +518,17 @@ void ProbabilityLabPage::publishClt(const CltResult& result) {
                            .arg(number(result.sdOfMeans)),
                        QStringLiteral("calculated"));
 
-    if (session_ != nullptr) {
+    if (session_ != nullptr && !replaying_) {
         session_->addRun("Sampling / CLT",
                          sstr(QStringLiteral("n = %1 \u00b7 %2 trials")
                                   .arg(result.sampleSize)
                                   .arg(result.trials)),
                          sstr(QStringLiteral("x\u0304\u0304 = %1 \u00b7 sd = %2")
                                   .arg(number(result.meanOfMeans), number(result.sdOfMeans))),
-                         true);
+                         true,
+                         sigmos::encodePayload({{"sim", "clt"},
+                                                {"n", number(result.sampleSize, 0).toStdString()},
+                                                {"trials", number(result.trials, 0).toStdString()}}));
         emit runRecorded();
     }
 }
