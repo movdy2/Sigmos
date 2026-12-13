@@ -75,11 +75,26 @@ stacked widget:
 3. **Notes** — LaTeX editor, preview, calculator keypad and history.
 4. **Session** — saved runs, session files, report preview and print/export buttons.
 
+`MainWindow` owns the single `sigmos::Session` instance and hands it to the four pages; pages never
+talk to each other, they only emit `statusChanged` / `noticeRequested` / `runRecorded` for the
+window to refresh the status strip and the sidebar counters.
+
 Theme tokens: canvas `#282828`, panel `#3c3836`, border `#504945`, accent `#458588`,
 accent-soft `#83a598`, LCD `#28333b`, text `#ebdbb2`, dim `#a89984`, amber `#d79921`, red `#fb4934`.
 
-State changes are synchronous: every edit re-parses, validates, recalculates and repaints; a
-`syncing_` guard stops programmatic field fills from firing intermediate calculations.
+Each screen is a Qt Designer form (`src/ui/MainWindow.ui`, `HypothesisPage.ui`,
+`ProbabilityLabPage.ui`, `NotesPage.ui`, `SessionPage.ui`) compiled by AUTOUIC; the matching C++
+class only binds the widgets to `sigmos_core`, so no geometry is written by hand and no
+`ui_*.h` is ever edited. Custom widgets promoted from the forms are qualified with their
+namespace in the `.ui` file (`sigmos::ui::DistributionChart`, `sigmos::ui::ProbabilityChart`,
+`sigmos::ui::LatexPreview`) so uic emits the namespaced type.
+
+A calculation runs only when the student asks for it: `RUN TEST` / `CALCULATE` fill the LCD
+register, the chart and the decision badge, and `Reset inputs` reloads the worked-example
+defaults (lab_04: n = 36, x̄ = 82.4167, s = 9.6522, μ₀ = 78, 95 %, α = 0.05). Invalid input flips
+the badge to `INPUT ERROR`, marks the offending fields (`fieldError`) and leaves the previous
+chart untouched. Every valid run is appended to the session, which is what the Session page,
+the sidebar counters and the exported report read.
 
 ## Build identity
 

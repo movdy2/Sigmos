@@ -82,7 +82,7 @@ if(SIGMOS_BUILD_TESTS)
     add_subdirectory(tests)
 endif()
 
-message(STATUS "MATH 105 Stats ${PROJECT_VERSION} (commit ${SIGMOS_GIT_COMMIT})")
+message(STATUS "Sigmos ${PROJECT_VERSION} (commit ${SIGMOS_GIT_COMMIT})")
 if(SIGMOS_BUILD_GUI)
     message(STATUS "  GUI:      Qt 6 workbench")
 else()
