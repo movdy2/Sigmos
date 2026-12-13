@@ -93,3 +93,34 @@ else()
 endif()
 message(STATUS "  Tests:    ${SIGMOS_BUILD_TESTS}")
 message(STATUS "  CLI:      ${SIGMOS_BUILD_CLI}")
+
+# ------------------------------------------------------------------
+# Packaging, second stage: `cpack -G DEB` builds an installable .deb
+# ------------------------------------------------------------------
+if(SIGMOS_BUILD_GUI)
+    set(CPACK_GENERATOR "DEB")
+    set(CPACK_PACKAGE_NAME "sigmos")
+    set(CPACK_PACKAGE_VENDOR "Sigmos")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Statistics workbench for the MATH105 course")
+    set(CPACK_PACKAGE_DESCRIPTION
+        "Sigmos reads a dataset or a set of summary values and carries it through the MATH105
+ course: descriptive statistics, sampling distributions, estimation, hypothesis tests, ANOVA,
+ regression and nine distribution families, with an offline study hub built from the textbook
+ chapters.")
+    set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "${CPACK_PACKAGE_DESCRIPTION}")
+    set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/movdy2/Sigmos")
+    set(CPACK_PACKAGE_CONTACT "Sigmos project <sigmos@users.noreply.github.com>")
+    set(CPACK_PACKAGE_CHECKSUM "SHA256")
+    set(CPACK_STRIP_FILES ON)
+    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+    set(CPACK_DEBIAN_PACKAGE_SECTION "education")
+    set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${CPACK_PACKAGE_CONTACT}")
+    # The workbench links Qt 6 Widgets and PrintSupport; the icon is an SVG, so the image plugin
+    # has to be installed with it.
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS
+        "libc6, libstdc++6, libqt6core6, libqt6gui6, libqt6widgets6, libqt6printsupport6, libqt6svg6")
+    include(CPack)
+    message(STATUS "  Package:  cpack -G DEB -> sigmos_${PROJECT_VERSION}_<arch>.deb")
+endif()

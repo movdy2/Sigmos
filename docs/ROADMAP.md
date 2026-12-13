@@ -131,8 +131,12 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       the `data/` folder, `packaging/sigmos.desktop` and `packaging/sigmos.svg` (also compiled into
       the resource bundle and used as the window icon); CI installs into `$PWD/stage` and asserts
       every file lands.
-- [ ] **Packaging, second stage.** An AppImage or a `.deb` preset, and a release workflow that
-      attaches it.
+- [x] **Packaging, second stage.** `cpack -G DEB` builds `sigmos_<version>_<arch>.deb` from the
+      install rules already in place (section `education`, `Depends:` on glibc, libstdc++ and the
+      Qt 6 widgets, PrintSupport and SVG packages, a SHA256 file next to the package). `.github/workflows/release.yml` builds
+      it on a `v*` tag, unpacks the package with `dpkg-deb --contents` and fails unless the binary,
+      `bin/data`, the desktop entry, the icon and the stylesheet are all inside, then attaches the
+      `.deb` and its checksum to the GitHub release; a manual run keeps it as an artifact.
 - [x] **Coverage.** The `core (coverage)` job rebuilds the core-only tree with `--coverage`,
       runs the same `ctest` suite through `gcovr` filtered to `src/core`, writes the line summary
       to `$GITHUB_STEP_SUMMARY` (it sits on the run page, so a pull request shows what its tests
