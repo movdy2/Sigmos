@@ -9,6 +9,7 @@ add_library(sigmos_core STATIC
     Latex.cpp
     Session.cpp
     FormulaSheet.cpp
+    StudyContent.cpp
 )
 target_include_directories(sigmos_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
