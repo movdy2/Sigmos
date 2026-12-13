@@ -22,6 +22,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QPushButton>
+#include <QCoreApplication>
 #include <QTimer>
 #include <QtGlobal>
 
@@ -47,6 +48,28 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainW
                                   .arg(QString::fromLatin1(kAppName),
                                        QString::fromLatin1(kVersion)));
     setLanguage(language_);
+}
+
+void MainWindow::smokeVisitPages() {
+    const sigmos::Language saved = language_;
+    const int pages = static_cast<int>(navGroup_->buttons().size());
+    for (int index = 0; index < pages; ++index) {
+        showPage(index);
+        QCoreApplication::processEvents();
+        if (index != 5) {
+            resetActivePage();
+            QCoreApplication::processEvents();
+        }
+    }
+
+    setLanguage(sigmos::Language::Arabic);
+    QCoreApplication::processEvents();
+    setLanguage(sigmos::Language::English);
+    QCoreApplication::processEvents();
+    setLanguage(saved);
+
+    showPage(0);
+    QCoreApplication::processEvents();
 }
 
 void MainWindow::openDatabase() {

@@ -4,7 +4,21 @@
 
 #include <QApplication>
 
+#include <cstring>
+#include <iostream>
+
 int main(int argc, char* argv[]) {
+    // `--smoke` builds the whole window without a display, so ctest can catch a broken form.
+    bool smoke = false;
+    for (int index = 1; index < argc; ++index) {
+        if (std::strcmp(argv[index], "--smoke") == 0) {
+            smoke = true;
+        }
+    }
+    if (smoke) {
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+    }
+
     QApplication app(argc, argv);
     QApplication::setApplicationName(QString::fromLatin1(sigmos::kAppName));
     QApplication::setApplicationVersion(QString::fromLatin1(sigmos::kVersion));
@@ -15,5 +29,11 @@ int main(int argc, char* argv[]) {
 
     sigmos::ui::MainWindow window;
     window.show();
+
+    if (smoke) {
+        window.smokeVisitPages();
+        std::cout << "sigmos smoke: every page built, both languages applied\n";
+        return 0;
+    }
     return QApplication::exec();
 }

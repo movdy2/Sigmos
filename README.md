@@ -167,7 +167,7 @@ or defaults to the most populated numeric column.
 
 ## Tests
 
-`ctest` runs sixteen dependency-free binaries:
+`ctest` runs sixteen dependency-free binaries, plus `gui_smoke` when Qt is available:
 
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
 * **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
@@ -187,6 +187,8 @@ or defaults to the most populated numeric column.
   both directions, and the language tags.
 * **test_estimation** — one-sided and two-sided intervals, a proportion interval, sample sizes.
 * **test_sampling** — the chapter 8 table: t beside z, chi-square and F critical values.
+* **gui_smoke** — `Sigmos --smoke` under the offscreen platform: every page builds, each page's
+  reset computes, and the interface survives a switch to Arabic and back.
 * **test_inference** — two-sample pooled and Welch, paired, chi-square goodness-of-fit and
   independence, the chi-square and F CDF/quantile tables, one-way ANOVA and the regression line,
   all against reference values computed independently.

@@ -37,6 +37,10 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
+    /// Headless check (`Sigmos --smoke`): visits every page, runs each page's reset, and switches
+    /// the interface to Arabic and back. Used by ctest under the offscreen platform plugin.
+    void smokeVisitPages();
+
 private:
     void buildPages();
     void connectSignals();

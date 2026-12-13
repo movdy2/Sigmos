@@ -23,6 +23,16 @@ sigmos_add_test(test_session_store sigmos_data)
 sigmos_add_test(test_database sigmos_data)
 sigmos_add_test(test_layering)
 
+# The Qt workbench builds the whole window offscreen: a broken form or a renamed widget fails here
+# instead of shipping. Only when the GUI is part of the build.
+if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
+    add_test(NAME gui_smoke COMMAND Sigmos --smoke)
+    set_tests_properties(gui_smoke PROPERTIES
+        ENVIRONMENT
+            "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
+        TIMEOUT 120)
+endif()
+
 # The Lua helper tools double as checks: the same reference values the C++ tests use, plus the
 # architecture guards (no Qt in core/data, no HTML reports, no Python build scripts).
 if(SIGMOS_LUA_EXECUTABLE)
