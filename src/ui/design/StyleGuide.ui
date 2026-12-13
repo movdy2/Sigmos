@@ -551,7 +551,7 @@
 </widget>
 </widget>
 <widget class="QFrame" name="blue_LCD_readout"><property name="geometry"><rect><x>16</x><y>42</y><width>372</width><height>277</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/blue_LCD_readout.png); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/blue_LCD_readout.png); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QLabel" name="display_guidance"><property name="geometry"><rect><x>16</x><y>329</y><width>373</width><height>11</height></rect></property>
@@ -900,7 +900,7 @@ Use 4 px controls, 6 px panels and 8 px grouped surfaces. No oversized pills.</s
 </widget>
 </widget>
 <widget class="QFrame" name="guide_footer"><property name="geometry"><rect><x>32</x><y>1157</y><width>1216</width><height>24</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/guide_footer.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/guide_footer.svg); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="artifact_note"><property name="geometry"><rect><x>0</x><y>12</y><width>366</width><height>12</height></rect></property>
 <property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 10px; font-weight: 400</string></property>

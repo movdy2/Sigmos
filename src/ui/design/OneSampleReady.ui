@@ -4,7 +4,7 @@
 <widget class="QWidget" name="OneSampleReady"><property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>800</height></rect></property>
 <property name="minimumSize"><size><width>1280</width><height>800</height></size></property>
 <widget class="QFrame" name="window_title_bar"><property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>34</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/window_title_bar_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/window_title_bar_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QFrame" name="window_identity"><property name="geometry"><rect><x>12</x><y>7</y><width>346</width><height>21</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
@@ -44,7 +44,7 @@
 </widget>
 </widget>
 <widget class="QFrame" name="menu_bar"><property name="geometry"><rect><x>0</x><y>34</y><width>1280</width><height>26</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/menu_bar_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/menu_bar_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QLabel" name="menu"><property name="geometry"><rect><x>12</x><y>7</y><width>20</width><height>13</height></rect></property>
 <property name="styleSheet"><string notr="true">font-family: "Inter"; font-size: 11px; font-weight: 400</string></property>
@@ -74,7 +74,7 @@
 <widget class="QFrame" name="application_workspace"><property name="geometry"><rect><x>0</x><y>60</y><width>1280</width><height>714</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QFrame" name="navigation_sidebar"><property name="geometry"><rect><x>0</x><y>0</y><width>218</width><height>714</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/navigation_sidebar_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/navigation_sidebar_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QFrame" name="application_identity"><property name="geometry"><rect><x>12</x><y>12</y><width>194</width><height>50</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
@@ -642,7 +642,7 @@
 <property name="text"><string>Illustrative dataset in points. Population σ is unknown; summary values are editable.</string></property><property name="alignment"><set>Qt::AlignLeft|Qt::AlignTop</set></property><property name="wordWrap"><bool>true</bool></property>
 </widget>
 <widget class="QFrame" name="dataset_validation"><property name="geometry"><rect><x>14</x><y>553</y><width>216</width><height>43</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/dataset_validation_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/dataset_validation_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QFrame" name="data_range"><property name="geometry"><rect><x>0</x><y>10</y><width>216</width><height>13</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
@@ -910,7 +910,7 @@
 </widget>
 </widget>
 <widget class="QFrame" name="lCD_calculation_register"><property name="geometry"><rect><x>12</x><y>38</y><width>284</width><height>281</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/lCD_calculation_register_2.png); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/lCD_calculation_register_2.png); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 </widget>
 <widget class="QFrame" name="decision_register"><property name="geometry"><rect><x>12</x><y>329</y><width>284</width><height>13</height></rect></property>
@@ -925,7 +925,7 @@
 </widget>
 </widget>
 <widget class="QFrame" name="interval_interpretation"><property name="geometry"><rect><x>12</x><y>352</y><width>284</width><height>68</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/interval_interpretation_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/interval_interpretation_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QFrame" name="effect_and_precision"><property name="geometry"><rect><x>0</x><y>12</y><width>284</width><height>34</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
@@ -1042,7 +1042,7 @@
 </widget>
 </widget>
 <widget class="QFrame" name="status_bar"><property name="geometry"><rect><x>0</x><y>774</y><width>1280</width><height>26</height></rect></property>
-<property name="styleSheet"><string notr="true">background-image: url(:/design/assets/status_bar_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
+<property name="styleSheet"><string notr="true">background-image: url(:/design/status_bar_3.svg); background-repeat: no-repeat; background-position: center;</string></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
 <widget class="QFrame" name="engine_status"><property name="geometry"><rect><x>12</x><y>7</y><width>254</width><height>12</height></rect></property>
 <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
