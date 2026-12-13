@@ -6,4 +6,12 @@
     <qresource prefix="/icons">
         <file alias="sigmos.svg">icons/sigmos.svg</file>
     </qresource>
+    <qresource prefix="/icons/nav">
+        <file alias="study-hub.svg">icons/nav/study-hub.svg</file>
+        <file alias="hypothesis.svg">icons/nav/hypothesis.svg</file>
+        <file alias="analysis.svg">icons/nav/analysis.svg</file>
+        <file alias="probability.svg">icons/nav/probability.svg</file>
+        <file alias="notes.svg">icons/nav/notes.svg</file>
+        <file alias="session.svg">icons/nav/session.svg</file>
+    </qresource>
 </RCC>
