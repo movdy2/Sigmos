@@ -125,8 +125,9 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       core-only tree with GCC and Clang, and a `sanitizers` job that runs the same tests under
       AddressSanitizer and UndefinedBehaviorSanitizer (`-fno-sanitize-recover=all`, leak detection
       on). The core is clean under both locally as well.
-- [ ] **Qt version axis.** The workbench is built against the distribution Qt only; a job that
-      also builds 6.5 LTS would catch a newer API before it ships.
+- [x] **Qt version axis.** A `workbench (Qt 6.5 LTS)` job installs Qt 6.5.3 next to the
+      distribution Qt and builds, tests and smoke-tests the same tree against it, so an API newer
+      than the LTS line fails on the pull request instead of on a course machine.
 - [x] **Packaging, first stage.** `GNUInstallDirs` install rules for the binary, the stylesheet,
       the `data/` folder, `packaging/sigmos.desktop` and `packaging/sigmos.svg` (also compiled into
       the resource bundle and used as the window icon); CI installs into `$PWD/stage` and asserts
