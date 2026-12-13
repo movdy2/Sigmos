@@ -7,7 +7,11 @@
 #include "NotesPage.h"
 #include "ProbabilityLabPage.h"
 #include "SessionPage.h"
+#include "Database.h"
+#include "FormulaSheet.h"
+#include "I18n.h"
 #include "SessionStore.h"
+#include "StudyContent.h"
 #include "Theme.h"
 #include "UiSupport.h"
 #include "version.h"
@@ -15,6 +19,7 @@
 #include <QAbstractButton>
 #include <QButtonGroup>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QPushButton>
 #include <QTimer>
 #include <QtGlobal>
@@ -25,7 +30,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainW
     ui_->setupUi(this);
     setWindowTitle(QStringLiteral("Sigmos \u00b7 Math 105 Probability & Statistics"));
     engineCaption_ = ui_->statusLeft->text();
+    language_ = loadLanguage();
 
+    openDatabase();
     buildPages();
     connectSignals();
     connectActions();
@@ -38,6 +45,45 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainW
     ui_->statusRight->setText(QStringLiteral("%1 %2")
                                   .arg(QString::fromLatin1(kAppName),
                                        QString::fromLatin1(kVersion)));
+    setLanguage(language_);
+}
+
+void MainWindow::openDatabase() {
+    database_ = std::make_unique<sigmos::data::Database>();
+    std::string error;
+    if (!database_->open(sigmos::data::Database::defaultPath(), &error)) {
+        database_.reset();
+        return;
+    }
+    if (!database_->prepare(sigmos::formulaSheet(), sigmos::studyChapters(), &error)) {
+        database_.reset();
+    }
+}
+
+void MainWindow::persistSession() {
+    if (database_ == nullptr || !database_->isOpen()) {
+        return;
+    }
+    database_->saveSession(session_);
+}
+
+void MainWindow::setLanguage(sigmos::Language language) {
+    language_ = language;
+    applyLanguage(*this, language_);
+    saveLanguage(language_);
+
+    // The action always names the language it switches to, so it is set after the walk.
+    const sigmos::Language other = language_ == sigmos::Language::Arabic
+                                       ? sigmos::Language::English
+                                       : sigmos::Language::Arabic;
+    ui_->actionLanguage->setText(
+        QString::fromStdString(sigmos::languageName(other)));
+    showStatus(engineCaption_, QStringLiteral("ready"));
+}
+
+void MainWindow::toggleLanguage() {
+    setLanguage(language_ == sigmos::Language::Arabic ? sigmos::Language::English
+                                                      : sigmos::Language::Arabic);
 }
 
 MainWindow::~MainWindow() {
@@ -52,6 +98,10 @@ void MainWindow::buildPages() {
     sessionPage_ = new SessionPage(this);
 
     studyHubPage_->attachSession(&session_);
+    if (database_ != nullptr) {
+        // The database is the runtime source of truth; the compiled catalogue only seeded it.
+        studyHubPage_->setCatalogue(database_->formulas(), database_->chapters());
+    }
     hypothesisPage_->attachSession(&session_);
     probabilityPage_->attachSession(&session_);
     notesPage_->attachSession(&session_);
@@ -164,6 +214,7 @@ void MainWindow::connectActions() {
     connect(ui_->actionShowNotes, &QAction::triggered, this, [this] { showPage(3); });
     connect(ui_->actionShowSession, &QAction::triggered, this, [this] { showPage(4); });
     connect(ui_->actionAbout, &QAction::triggered, this, &MainWindow::showAbout);
+    connect(ui_->actionLanguage, &QAction::triggered, this, &MainWindow::toggleLanguage);
 }
 
 void MainWindow::showPage(int index) {
@@ -229,6 +280,7 @@ void MainWindow::refreshSidebar() {
 void MainWindow::refreshWorkspace() {
     refreshSidebar();
     studyHubPage_->refresh();
+    persistSession();
 }
 
 void MainWindow::exportActivePage() {

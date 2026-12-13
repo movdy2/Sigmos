@@ -15,7 +15,9 @@ sigmos_add_test(test_latex)
 sigmos_add_test(test_session)
 sigmos_add_test(test_formulas)
 sigmos_add_test(test_study_content)
+sigmos_add_test(test_localization)
 sigmos_add_test(test_session_store sigmos_data)
+sigmos_add_test(test_database sigmos_data)
 sigmos_add_test(test_layering)
 
 # The Lua helper tools double as checks: the same reference values the C++ tests use, plus the
@@ -35,6 +37,15 @@ if(SIGMOS_LUA_EXECUTABLE)
          ${CMAKE_SOURCE_DIR}/src/*.h
          ${CMAKE_SOURCE_DIR}/src/*.ui
          ${CMAKE_SOURCE_DIR}/tools/*.lua)
+    # The Arabic table must cover every form label, and no entry may be dead.
+    file(GLOB_RECURSE SIGMOS_TRANSLATION_FILES
+         ${CMAKE_SOURCE_DIR}/src/*.cpp
+         ${CMAKE_SOURCE_DIR}/src/*.h
+         ${CMAKE_SOURCE_DIR}/src/*.ui)
+    add_test(NAME lua_translation_guard
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_translations.lua
+                     --root ${CMAKE_SOURCE_DIR} ${SIGMOS_TRANSLATION_FILES})
+
     add_test(NAME lua_layering_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_layering.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_GUARD_FILES})

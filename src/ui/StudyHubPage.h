@@ -34,6 +34,13 @@ public:
 
     void attachSession(sigmos::Session* session);
 
+    /// Replaces the compiled catalogue with the copy stored in the database. An empty catalogue
+    /// is ignored, so a failed read leaves the compiled content on screen.
+    void setCatalogue(std::vector<Formula> formulas, std::vector<StudyChapter> chapters);
+
+    /// Opens the solver tab on `id`; unknown ids are ignored.
+    void selectFormula(const std::string& id);
+
     void refresh();
     void openSelectedActivity();
     void clearActivity();
@@ -53,6 +60,7 @@ private:
     void filterChapters();
     void showChapter(int row);
     void clearChapterContent();
+    void addChapterFormula(const StudyFormula& formula);
     void addChapterLabel(const QString& text, const char* objectName, bool wrap = true);
     void addChapterStretch();
 

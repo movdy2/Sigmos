@@ -1,9 +1,12 @@
 #pragma once
 // Workbench shell: hosts the four Designer pages inside the MainWindow.ui chrome and owns the
 // session that the pages fill.
+#include "Localization.h"
 #include "Session.h"
 
 #include <QMainWindow>
+
+#include <memory>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -13,6 +16,10 @@ QT_END_NAMESPACE
 
 class QButtonGroup;
 class QLabel;
+
+namespace sigmos::data {
+class Database;
+}
 
 namespace sigmos::ui {
 
@@ -37,6 +44,10 @@ private:
     void showStatus(const QString& text, const QString& state);
     void showNotice(const QString& text);
     void showAbout();
+    void openDatabase();
+    void persistSession();
+    void setLanguage(sigmos::Language language);
+    void toggleLanguage();
     void refreshSidebar();
     void refreshWorkspace();
     void exportActivePage();
@@ -53,6 +64,8 @@ private:
 
     sigmos::Session session_;
     QString engineCaption_;
+    std::unique_ptr<sigmos::data::Database> database_;
+    sigmos::Language language_ = sigmos::Language::English;
 };
 
 } // namespace sigmos::ui
