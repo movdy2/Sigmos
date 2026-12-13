@@ -9,7 +9,7 @@ LaTeX notes editor + scientific calculator.
 ```
 src/core/     pure C++20: distributions, inference, CSV, calculator, LaTeX writer, session model,
               report text — builds and tests with no GUI toolkit at all
-src/data/     persistence: `.sigmos` session files on disk (Qt-free, so it is unit tested)
+src/data/     persistence: the SQLite database (session + course content) and `.sigmos` files
 src/ui/       Qt 6 Widgets: Designer `.ui` forms (AUTOUIC) + custom-painted chart / LaTeX preview
 tools/        sigmos_cli (Qt-free runner) and Lua helper/verification scripts
 tests/        ctest suites: statistics, CSV, chart geometry, distributions, calculator, LaTeX,
@@ -41,9 +41,21 @@ a CSV or from a manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, o
 (`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\sigma / \sqrt{n}`), a `QPainter`-based
 LaTeX preview (no web engine), and a scientific calculator with history and `Ans`.
 
+**Arabic interface** — the chrome is bilingual: Help ▸ العربية switches the workbench to Arabic,
+mirrors the layout right-to-left and keeps numbers, formulas and charts left-to-right; the choice
+is stored and restored on the next start. Textbook content stays in the language of the book.
+
 **Reports and sessions** — Markdown results, CSV export, a printable plain-text session report
 painted through `QPrinter`/`QPdfWriter` (never HTML), and `.sigmos` session files
 (`run` / `equation` / `notes` entries) written atomically by `src/data`.
+
+**One database for the data and the course** — `src/data/Database` keeps the session (runs,
+equations, notes, title, last export) and the course content (the formula sheet with its forms and
+variables, the chapters with their objectives, sections, points and formula links) in a single
+SQLite file, `$XDG_DATA_HOME/sigmos/sigmos.db`. The compiled catalogue seeds it; the signature of
+the catalogue decides when the stored copy is rewritten, so a corrected chapter reaches the
+database without touching the student's runs. SQLite 3.38.2 is vendored in `third_party/`, so the
+build needs no system package.
 
 ## Build
 
@@ -78,6 +90,12 @@ core, the store, the CLI and the tests instead of failing.
 
 # Manual summary, Z-test, right tail
 ./build/tools/sigmos_cli --kind z --n 36 --mean 82.417 --sd 9.65 --mu0 78 --tail right
+
+# Two samples, chi-square and regression
+./build/tools/sigmos_cli --two-sample --n1 12 --mean1 85 --sd1 4 --n2 10 --mean2 81 --sd2 5
+./build/tools/sigmos_cli --welch --n1 12 --mean1 85 --sd1 4 --n2 10 --mean2 81 --sd2 5
+./build/tools/sigmos_cli --gof 4,6,17,16,8,9 10,10,10,10,10,10
+./build/tools/sigmos_cli --regression 1,2,3,4,5,6 2.1,3.9,6.2,8.1,9.8,12.3
 
 # Probability Lab
 ./build/tools/sigmos_cli --dist normal --mu 100 --sigma 15 --x 115 --clt 30
@@ -128,7 +146,7 @@ or defaults to the most populated numeric column.
 
 ## Tests
 
-`ctest` runs eleven dependency-free binaries:
+`ctest` runs fourteen dependency-free binaries:
 
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
 * **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
@@ -142,17 +160,27 @@ or defaults to the most populated numeric column.
   evaluates to the documented value, missing inputs and non-positive scales are refused.
 * **test_study_content** — the course catalogue: book order, search, house style of the entries,
   and the two-way link between chapters and the formula sheet.
+* **test_database** — the SQLite store: both catalogues round-trip, the seed is idempotent and
+  refreshes edited content, the session save/load cycle keeps every row, and the failure paths.
+* **test_localization** — the Arabic table: unique keys, Arabic text in every entry, reversible in
+  both directions, and the language tags.
+* **test_inference** — two-sample pooled and Welch, paired, chi-square goodness-of-fit and
+  independence, the chi-square CDF/quantile table, and the regression line against reference
+  values computed independently.
 * **test_layering** — core/data stay Qt-free, no HTML, no optics, AUTOUIC enabled.
 
-With Lua installed, `lua_reference_values`, `lua_session_fixture` and `lua_layering_guard` join them.
+With Lua installed, `lua_reference_values`, `lua_session_fixture`, `lua_layering_guard` and
+`lua_translation_guard` join them — the last one fails when a form label has no Arabic entry or an
+entry is never shown.
 
 ## Status
 
 All five screens of the workbench are in place on Designer `.ui` forms — Study hub (chapters,
 formula solver, overview), Hypothesis test, Probability Lab, Notes and Session — on top of a
-Qt-free engine, store, CLI and Lua guards. What is still open is tracked in `docs/ROADMAP.md`:
+Qt-free engine, a SQLite store, a bilingual interface, the CLI and four Lua guards. What is still
+open is tracked in `docs/ROADMAP.md`:
 
-* the Arabic interface and RTL layout (the app is English-only today);
 * the lecture notes themselves, which the hub's chapter text still has to be reconciled with;
-* the course topics the engine does not compute yet — two-sample tests, goodness-of-fit and
-  ANOVA, regression — and the distributions beyond normal/binomial/Poisson.
+* the two-sample, chi-square and regression engines exist in `src/core/Inference` with tests and
+  CLI modes, but the Hypothesis page still shows the one-sample test only;
+* one-way ANOVA and the continuous distributions beyond the normal.

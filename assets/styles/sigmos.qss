@@ -1531,3 +1531,26 @@ QLabel#chapterPlaceholder {
     color: #928374;
     font-size: 11px;
 }
+
+/* ------------------------------------------------- chapter formula solvers ------ */
+
+QPushButton#btnChapterSolve {
+    background: #37464a;
+    border: 1px solid #458588;
+    border-radius: 4px;
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+}
+
+QPushButton#btnChapterSolve:hover {
+    background: #458588;
+    color: #ebdbb2;
+}
+
+QPushButton#btnChapterSolve:pressed {
+    background: #3a6d70;
+}

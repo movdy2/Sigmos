@@ -119,6 +119,48 @@ or correct content, edit `studyChapters()`; nothing else has to change.
 bullet labels and the formula blocks) inside a `QScrollArea` — no rich-text or HTML engine is
 involved. Search filters the chapter list through `searchChapters()`.
 
+## Persistence: SQLite
+
+`src/data/Database` owns one SQLite file. Tables: `formulas` / `formula_forms` / `formula_vars`,
+`chapters` / `objectives` / `sections` / `points` / `section_formulas`, and `runs` / `equations` /
+`notes` / `session_meta`. The catalogue tables are seeded from `formulaSheet()` and
+`studyChapters()`; `contentSignature()` hashes the compiled catalogue, and `prepare()` rewrites the
+content only when that hash differs from the stored `meta.content_signature`, inside one
+transaction. Session rows are replaced by `saveSession()` on every change and read back by
+`loadSession()`.
+
+`MainWindow` opens `Database::defaultPath()` before the pages exist, seeds it, hands the stored
+catalogue to `StudyHubPage::setCatalogue()` and persists the session after each run. A failure to
+open the database is not fatal: the compiled catalogue stays on screen and the `.sigmos` file path
+still works. The `.sigmos` format is unchanged, so both stores read and write the same `Session`.
+
+SQLite itself is vendored (`third_party/sqlite`, 3.38.2 amalgamation, public domain) with
+`SQLITE_OMIT_LOAD_EXTENSION`, foreign keys on by default and warnings off for third-party code.
+
+## Language
+
+`src/core/Localization` holds the interface strings and their Arabic text and resolves them in both
+directions, so the same table serves English → Arabic and Arabic → English. `src/ui/I18n` walks the
+widget tree (labels, buttons, group boxes, tab titles, menus, actions, placeholders and the window
+title), mirrors the layout for Arabic, and forces left-to-right on inputs, read-outs and the painted
+canvases. The choice lives in `QSettings` under `ui/language`, is applied when the window is built
+and is switched at runtime by the Help menu action.
+
+Textbook content is not translated: chapter titles, sections and formulas are cited material and
+stay in the language of the book, which is also what the exams use. `tools/check_translations.lua`
+enforces the rest: every form label needs an entry, every entry needs a widget or literal that shows
+it, and Arabic without Arabic letters is rejected.
+
+## Statistics
+
+`src/core/Stats` is the one-sample engine (Z and t, CIs, Cohen's d, the t distribution).
+`src/core/Inference` adds the rest of the syllabus: two-sample tests (pooled and Welch), the paired
+test, chi-square goodness-of-fit and independence with the regularised incomplete gamma behind the
+chi-square CDF and quantile, and simple linear regression (slope, intercept, r, r², slope test and
+interval). Every function returns a result struct with its own validation issues, and each is
+covered by `tests/test_inference` against reference values computed independently. The CLI exposes
+them as `--two-sample`, `--welch`, `--paired`, `--gof` and `--regression`.
+
 ## Build identity
 
 CMake reads the version from `project(Sigmos …)`, captures the short git commit and the UTC build
