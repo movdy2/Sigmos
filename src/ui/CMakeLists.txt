@@ -1,22 +1,38 @@
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets PrintSupport)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
+# Every screen is a Qt Designer form built by AUTOUIC from the .ui files below.
+# The generated headers are never hand-written or listed as sources.
+set(SIGMOS_FORMS
+    MainWindow.ui
+    HypothesisPage.ui
+    ProbabilityLabPage.ui
+    NotesPage.ui
+    SessionPage.ui
+)
+
 add_library(sigmos_ui STATIC
     Theme.cpp
-    Components.cpp
+    UiSupport.h
     DistributionChart.cpp
-    WorkbenchPage.cpp
+    ProbabilityChart.cpp
+    LatexPreview.cpp
+    HypothesisPage.cpp
+    ProbabilityLabPage.cpp
+    NotesPage.cpp
+    SessionPage.cpp
     MainWindow.cpp
+    ${SIGMOS_FORMS}
 )
-target_include_directories(sigmos_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(sigmos_ui PUBLIC sigmos_core Qt6::Widgets)
+target_include_directories(sigmos_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src/data)
+target_link_libraries(sigmos_ui PUBLIC sigmos_core sigmos_data Qt6::Widgets Qt6::PrintSupport)
 target_compile_definitions(sigmos_ui PRIVATE SIGMOS_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 sigmos_enable_warnings(sigmos_ui STRICT)
 
-add_executable(Sigmos main.cpp ${CMAKE_SOURCE_DIR}/assets/assets.qrc)
+add_executable(Sigmos ${CMAKE_SOURCE_DIR}/src/main.cpp ${CMAKE_SOURCE_DIR}/assets/assets.qrc)
 target_link_libraries(Sigmos PRIVATE sigmos_ui)
 sigmos_enable_warnings(Sigmos STRICT)
 

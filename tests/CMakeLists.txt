@@ -19,10 +19,13 @@ sigmos_add_test(test_layering)
 # The Lua helper tools double as checks: the same reference values the C++ tests use, plus the
 # architecture guards (no Qt in core/data, no HTML reports, no Python build scripts).
 if(SIGMOS_LUA_EXECUTABLE)
+    # The helpers read data/lab04_scores.csv by relative path, so they run from the source tree.
     add_test(NAME lua_reference_values
-             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reference_values.lua --check)
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reference_values.lua --check
+             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
     add_test(NAME lua_session_fixture
-             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/session_fixture.lua --check)
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/session_fixture.lua --check
+             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
     # The guard walks the source list CMake already knows: no Lua file-system module needed.
     file(GLOB_RECURSE SIGMOS_GUARD_FILES
