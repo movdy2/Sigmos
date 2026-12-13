@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""MATH 105 project: is the game fair? Exact values, then a simulation, then the test.
+
+The game: stake 1, roll one fair die, win 4 if it shows 6, lose the stake otherwise.
+Run:  python3 docs/project/simulate.py
+"""
+import math
+import random
+import statistics as st
+
+SEED = 20261230          # documented so anyone can reproduce every number below
+ROUNDS = 100_000
+
+# ---- exact theory -----------------------------------------------------------
+outcomes = [(4.0, 1 / 6), (-1.0, 5 / 6)]                 # (net profit, probability)
+mu = sum(x * p for x, p in outcomes)
+ex2 = sum(x * x * p for x, p in outcomes)
+var = ex2 - mu * mu
+sd = math.sqrt(var)
+print(f"EXACT  E[X]={mu:.6f}  Var={var:.6f}  SD={sd:.6f}  win prob={1/6:.6f}")
+
+# ---- simulation -------------------------------------------------------------
+rng = random.Random(SEED)
+sample = [4.0 if rng.randrange(6) == 5 else -1.0 for _ in range(ROUNDS)]
+n = len(sample)
+xbar = st.fmean(sample)
+s = st.stdev(sample)
+wins = sum(1 for v in sample if v > 0)
+print(f"SIM    n={n}  mean={xbar:.6f}  s={s:.6f}  win rate={wins/n:.6f}")
+
+# ---- one-sample t test, H0: mu = 0 -----------------------------------------
+def t_cdf(t, df):
+    """Student t CDF by numerical integration of the density (no scipy here)."""
+    c = math.exp(math.lgamma((df + 1) / 2) - math.lgamma(df / 2)) / math.sqrt(df * math.pi)
+    lo, hi, steps = -60.0, t, 4000
+    h = (hi - lo) / steps
+    total = 0.0
+    for i in range(steps + 1):
+        x = lo + i * h
+        w = 1 if i in (0, steps) else (4 if i % 2 else 2)
+        total += w * c * (1 + x * x / df) ** (-(df + 1) / 2)
+    return total * h / 3
+
+df = n - 1
+se = s / math.sqrt(n)
+t_stat = (xbar - 0) / se
+p_two = 2 * t_cdf(-abs(t_stat), df)
+d = (xbar - 0) / s
+t_crit = 1.96  # n is huge: the t critical value is the normal one to 3 decimals
+ci_lo, ci_hi = xbar - t_crit * se, xbar + t_crit * se
+print(f"TEST   t={t_stat:.4f}  df={df}  p={p_two:.3e}  SE={se:.6f}")
+print(f"CI95   [{ci_lo:.6f}, {ci_hi:.6f}]   Cohen's d={d:.4f}")
+print(f"WINRATE 95% CI [{wins/n - 1.96*math.sqrt((wins/n)*(1-wins/n)/n):.6f}, "
+      f"{wins/n + 1.96*math.sqrt((wins/n)*(1-wins/n)/n):.6f}]")
+print(f"EXPECTED LOSS over 1000 rounds = {-mu*1000:.2f}")
+print(f"SAMPLE SIZE for margin 0.05 = {math.ceil((1.96*sd/0.05)**2)}")
+
+# ---- CLT: how fast does the mean become normal? ----------------------------
+def skew(v):
+    m = st.fmean(v); s_ = st.pstdev(v)
+    return sum(((x - m) / s_) ** 3 for x in v) / len(v)
+
+print("CLT    skewness of the round distribution =", round(skew(sample), 4))
+for k in (10, 30, 100):
+    groups = min(2000, len(sample) // k)
+    means = [st.fmean(sample[i * k:(i + 1) * k]) for i in range(groups)]
+    print(f"CLT    n={k:3d}  skew(mean)={skew(means):+.4f}  sd(mean)={st.pstdev(means):.4f}"
+          f"  theory={sd/math.sqrt(k):.4f}")
