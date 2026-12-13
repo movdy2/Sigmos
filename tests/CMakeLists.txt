@@ -44,6 +44,17 @@ if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
                 "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
             TIMEOUT 180)
     endif()
+    # The design screens have baselines of their own: same renderer, same tolerance, but a change to a
+    # form has to move a pixel only when someone changes the form.
+    if(EXISTS ${CMAKE_SOURCE_DIR}/tests/screenshots/design AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_test(NAME gui_design_screenshots
+                 COMMAND Sigmos --check-design-screenshots ${CMAKE_SOURCE_DIR}/tests/screenshots/design)
+        set_tests_properties(gui_design_screenshots PROPERTIES
+            ENVIRONMENT
+                "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
+            TIMEOUT 180)
+    endif()
+
     # The forms converted from the Figma exports are compiled in, so they are built here as well:
     # each one has to come up with the name and the size the design states.
     add_test(NAME gui_design_forms COMMAND Sigmos --check-design-forms)
