@@ -1,11 +1,13 @@
 #pragma once
 // Exports used by the workbench buttons and by the CLI (methodology/results slides).
 #include "Distributions.h"
+#include "XlsWriter.h"
 #include "Session.h"
 #include "Stats.h"
 #include "StudyContent.h"
 
 #include <string>
+#include <vector>
 
 namespace sigmos {
 
@@ -36,5 +38,9 @@ std::string runsCsv(const Session& session);
 
 /// Plain-text mirror of sessionMarkdown(), for printing through QPainter (no HTML anywhere).
 std::string sessionPlainText(const Session& session, const std::string& generated);
+
+/// The session as a workbook: the activity log (numbers as numbers), a key/value summary and the
+/// report itself, one line per row. What a student opens in Excel, not a CSV that Excel guesses at.
+std::vector<SpreadsheetSheet> sessionWorkbook(const Session& session, const std::string& generated);
 
 } // namespace sigmos

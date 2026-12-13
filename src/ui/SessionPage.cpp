@@ -72,6 +72,7 @@ void SessionPage::connectSignals() {
     connect(ui_->btnDeleteSession, &QPushButton::clicked, this, &SessionPage::deleteSelectedSession);
     connect(ui_->btnExportSession, &QPushButton::clicked, this, &SessionPage::exportCurrentSession);
     connect(ui_->btnExportRunsCsv, &QPushButton::clicked, this, &SessionPage::exportRunsCsv);
+    connect(ui_->btnExportWorkbook, &QPushButton::clicked, this, &SessionPage::exportWorkbook);
     connect(ui_->btnPrintSession, &QPushButton::clicked, this, &SessionPage::printReport);
     connect(ui_->sessionList, &QListWidget::itemDoubleClicked, this,
             [this](QListWidgetItem*) { openSelectedSession(); });
@@ -302,6 +303,28 @@ void SessionPage::exportRunsCsv() {
     session_->setLastExport(path.toStdString());
     setStatusLine(QStringLiteral("exported %1").arg(QFileInfo(path).fileName()));
     emit statusChanged(QStringLiteral("activity log exported"), QStringLiteral("calculation"));
+}
+
+void SessionPage::exportWorkbook() {
+    if (session_ == nullptr) {
+        return;
+    }
+    const QString path = askSavePath(this, QStringLiteral("Export the workbook"),
+                                     QStringLiteral("Excel workbook (*.xlsx);;All files (*)"),
+                                     QStringLiteral("sigmos-session.xlsx"));
+    if (path.isEmpty()) {
+        return;
+    }
+    std::string error;
+    if (!writeWorkbook(path.toStdString(), sessionWorkbook(*session_, timestamp().toStdString()),
+                       error)) {
+        emit noticeRequested(QStringLiteral("Could not write %1: %2")
+                                 .arg(path, fmt(error)));
+        return;
+    }
+    session_->setLastExport(path.toStdString());
+    setStatusLine(QStringLiteral("exported %1").arg(QFileInfo(path).fileName()));
+    emit statusChanged(QStringLiteral("workbook exported"), QStringLiteral("calculation"));
 }
 
 void SessionPage::printReport() {
