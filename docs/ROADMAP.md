@@ -158,15 +158,24 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       anywhere in the catalogue, or when a term the file claims is used by no label at all. It
       found and fixed six real inconsistencies on the first run (`مربع كاي`, `العينة` twice,
       `عينتان`, and the χ² label).
-- [ ] **Golden screenshots.** `Sigmos --screenshots <dir>` writes one PNG per page in English and
-      in Arabic at a fixed 1360×860, and `--check-screenshots <dir>` re-renders the same screens and
-      compares them with the baselines (per-channel tolerance 12, at most 0.05% of the pixels may
-      move). `tests/CMakeLists.txt` registers `gui_screenshots` as soon as
-      `tests/screenshots/baseline` exists, and the workbench job uploads the candidates as the
-      `screenshots` artifact. **Open:** the baselines themselves. Two ways to write them — run
-      `./build/src/ui/Sigmos --screenshots tests/screenshots/baseline` once on a machine with Qt 6,
-      or dispatch `.github/workflows/screenshots.yml`, which renders them in CI and commits them.
-      Review the PNGs once; after that the check gates every build.
+- [x] **Golden screenshots.** `Sigmos --screenshots <dir>` writes one PNG per page in English and in
+      Arabic at a fixed 1360×860, and `--check-screenshots <dir>` re-renders the same screens and
+      compares them (per-channel tolerance 12, at most 0.05% of the pixels may move, and the failure
+      names the rectangle and the first pixels that moved). The twelve baselines live in
+      `tests/screenshots/baseline`; `tests/CMakeLists.txt` registers `gui_screenshots` on Linux, which
+      is where they were rendered.
+      **How they were rendered:** the Qt 6 workbench job renders them the first time the folder is
+      missing, checks the renderer against itself and commits them (`build.yml`); a bot push starts no
+      run, so a following human commit asks for the comparison. `screenshots.yml` does the same on
+      demand.
+      **What the first baselines caught:** the sidebar read "Notes calculator" and "Session export"
+      (a lone `&` is a mnemonic marker in a button), and the chapter placeholder was painted behind an
+      open chapter because it lived in the layout the chapter text is rebuilt in. Both are fixed and
+      guarded by `--smoke`.
+      **What a comparison needs to be stable:** the clock (`SIGMOS_TIMESTAMP`), the data store (the
+      screenshot modes render from their own empty directory) and the build label
+      (`SIGMOS_BUILD_COMMIT`, covered by `test_session`). The Qt 6.5 job renders and compares against
+      itself instead: another rasteriser moves glyph edges, which is not a defect.
 - [x] **Citations are checked.** `tools/check_citations.lua` (ctest `lua_citation_guard`) reads the
       eleven `chapter.reference` lines in `src/core/StudyContent.cpp` and fails unless every chapter
       has one, it names a book the bibliography in `docs/FORMULAS.md` introduces, and it carries a
