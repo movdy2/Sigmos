@@ -212,3 +212,52 @@ jobs:
           path: |
             coverage.txt
             coverage.xml
+
+  qt65:
+    # The LTS line the course machines install: a newer Qt 6 API breaks here before it ships.
+    name: workbench (Qt 6.5 LTS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libgl1-mesa-dev lua5.4
+
+      - name: Install Qt 6.5 LTS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          cache: true
+
+      - name: Configure (Qt 6.5)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build --parallel 2>&1 | tee cmake-build.log
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          [ -f cmake-build.log ] || exit 0
+          grep -nE "error:|undefined reference|CMake Error" cmake-build.log | head -25 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -40 cmake-build.log
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          ctest --test-dir build --output-on-failure 2>&1 | tee ctest.log
+
+      - name: Report test failures
+        if: failure()
+        run: |
+          [ -f ctest.log ] || exit 0
+          grep -E "Failed|Failure|smoke:" ctest.log | head -20 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -40 ctest.log
