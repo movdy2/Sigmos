@@ -62,7 +62,7 @@ jobs:
           [ -f ctest.log ] || exit 0
           # The failure lines and the tail of the log become annotations, so the output of a
           # failing test is readable even when the job log cannot be downloaded.
-          grep -nE "Failed|Failure|smoke:|screenshots:" ctest.log | head -20 | while IFS= read -r line; do
+          grep -nE "Failed|Failure|FAIL line|smoke:|screenshots:" ctest.log | head -20 | while IFS= read -r line; do
             echo "::error::${line}"
           done || true
           tail -40 ctest.log | while IFS= read -r line; do
@@ -213,7 +213,7 @@ jobs:
         if: failure()
         run: |
           [ -f ctest.log ] || exit 0
-          grep -nE "Failed|Failure|ERROR|SUMMARY" ctest.log | head -20 | while IFS= read -r line; do
+          grep -nE "Failed|Failure|FAIL line|ERROR|SUMMARY" ctest.log | head -20 | while IFS= read -r line; do
             echo "::error::${line}"
           done || true
           tail -40 ctest.log
