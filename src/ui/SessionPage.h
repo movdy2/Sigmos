@@ -37,6 +37,8 @@ public:
     void deleteSelectedSession();
     void exportCurrentSession();
     void exportRunsCsv();
+    /// The activity log, a summary and the report as one `.xlsx` workbook.
+    void exportWorkbook();
     void printReport();
 
 signals:

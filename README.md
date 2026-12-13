@@ -10,6 +10,20 @@ none of its optics: the physics engine is replaced by a probability / inference 
 optics canvases by distribution charts, and the PHY104 study-notes and calculator ideas by a
 LaTeX notes editor + scientific calculator.
 
+## Download
+
+Every tag builds three artefacts and publishes them on the [releases page](https://github.com/movdy2/Sigmos/releases/latest):
+
+| Platform | File | How |
+| --- | --- | --- |
+| Debian / Ubuntu | `sigmos_<version>_amd64.deb` | `sudo apt install ./sigmos_0.2.0_amd64.deb` |
+| Any x86-64 Linux | `Sigmos-x86_64.AppImage` | `chmod +x Sigmos-x86_64.AppImage && ./Sigmos-x86_64.AppImage` |
+| Windows 10/11 | `sigmos-<version>-windows-x64.zip` | unpack, run `Sigmos.exe` (the Qt libraries are inside) |
+
+Each file has a `.sha256` beside it, and each one was started headlessly with `--smoke` by the
+release workflow before it was published — the packaged build has to build its pages, find its own
+`data/` folder and apply both languages.
+
 ```
 src/core/     pure C++20: distributions, inference, CSV, calculator, LaTeX writer, session model,
               report text — builds and tests with no GUI toolkit at all
@@ -69,17 +83,20 @@ mirrors the layout right-to-left and keeps numbers, formulas and charts left-to-
 is stored and restored on the next start. Textbook content stays in the language of the book.
 
 **Reports and sessions** — Markdown results, CSV export, the activity log as an RFC 4180 CSV (one
-row per saved run), a printable plain-text session report painted through `QPrinter`/`QPdfWriter`
-(never HTML), and `.sigmos` session files (`run` / `equation` / `notes` entries) written atomically
-by `src/data`.
+row per saved run) or as an Excel workbook (`.xlsx`, written by `src/core/XlsWriter` with no third-
+party library: the log as numbers, a summary sheet, the report line by line), a printable plain-text
+session report painted through `QPrinter`/`QPdfWriter` (never HTML), and `.sigmos` session files
+(`run` / `equation` / `notes` entries) written atomically by `src/data`.
 
 **One database for the data and the course** — `src/data/Database` keeps the session (runs,
 equations, notes, title, last export) and the course content (the formula sheet with its forms and
 variables, the chapters with their objectives, sections, points and formula links) in a single
 SQLite file, `$XDG_DATA_HOME/sigmos/sigmos.db`. The compiled catalogue seeds it; the signature of
 the catalogue decides when the stored copy is rewritten, so a corrected chapter reaches the
-database without touching the student's runs. SQLite 3.38.2 is vendored in `third_party/`, so the
-build needs no system package.
+database without touching the student's runs. A `settings` table holds what the interface should
+remember (the page the last session ended on and the window size), and an older file is copied to
+`<name>.v<old>.bak` before a schema migration touches it. SQLite 3.38.2 is vendored in
+`third_party/`, so the build needs no system package.
 
 ## Build
 

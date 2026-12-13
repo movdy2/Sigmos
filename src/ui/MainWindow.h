@@ -50,6 +50,10 @@ public:
     /// with the baselines in `directory`. False when a screen is missing or has moved.
     bool compareScreens(const QString& directory);
 
+protected:
+    /// Closing writes down where the user left off, so the next start lands in the same place.
+    void closeEvent(QCloseEvent* event) override;
+
 private:
     void buildPages();
     void connectSignals();
@@ -59,6 +63,9 @@ private:
     void showNotice(const QString& text);
     void showAbout();
     void openDatabase();
+    /// The page and window size the last session ended on, when the database remembers them.
+    void restoreUiState();
+    void saveUiState();
     void persistSession();
     void setLanguage(sigmos::Language language);
     void toggleLanguage();

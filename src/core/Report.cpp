@@ -242,6 +242,51 @@ std::string runsCsv(const Session& session) {
     return out.str();
 }
 
+std::vector<SpreadsheetSheet> sessionWorkbook(const Session& session,
+                                             const std::string& generated) {
+    std::vector<SpreadsheetSheet> sheets;
+
+    SpreadsheetSheet log;
+    log.name = "Activity log";
+    log.rows.push_back({SpreadsheetCell::literal("Id", true), SpreadsheetCell::literal("Area", true),
+                        SpreadsheetCell::literal("Input", true), SpreadsheetCell::literal("Result", true),
+                        SpreadsheetCell::literal("Valid", true)});
+    for (const RunRecord& run : session.runs()) {
+        log.rows.push_back({SpreadsheetCell::numerical(static_cast<double>(run.id)),
+                            SpreadsheetCell::literal(run.area), SpreadsheetCell::literal(run.description),
+                            SpreadsheetCell::literal(run.result), SpreadsheetCell::literal(run.valid ? "yes" : "no")});
+    }
+    sheets.push_back(log);
+
+    SpreadsheetSheet summary;
+    summary.name = "Summary";
+    summary.rows.push_back({SpreadsheetCell::literal("Field", true), SpreadsheetCell::literal("Value", true)});
+    summary.rows.push_back({SpreadsheetCell::literal("Session"), SpreadsheetCell::literal(orDash(session.title()))});
+    summary.rows.push_back({SpreadsheetCell::literal("Saved runs"),
+                            SpreadsheetCell::numerical(static_cast<double>(session.runCount()))});
+    summary.rows.push_back({SpreadsheetCell::literal("Notes"),
+                            SpreadsheetCell::literal(std::to_string(session.notes().size()))});
+    summary.rows.push_back({SpreadsheetCell::literal("Equations"),
+                            SpreadsheetCell::numerical(static_cast<double>(session.equations().size()))});
+    summary.rows.push_back({SpreadsheetCell::literal("Generated"), SpreadsheetCell::literal(generated)});
+    sheets.push_back(summary);
+
+    SpreadsheetSheet report;
+    report.name = "Report";
+    const std::string text = sessionPlainText(session, generated);
+    std::string line;
+    std::istringstream stream(text);
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        report.rows.push_back({SpreadsheetCell::literal(line)});
+    }
+    sheets.push_back(report);
+
+    return sheets;
+}
+
 std::string sessionMarkdown(const Session& session, const std::string& generated) {
     std::ostringstream out;
     out << "# SIGMOS \u2014 session report\n\n";
