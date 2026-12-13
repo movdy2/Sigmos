@@ -42,6 +42,14 @@ public:
     /// Returns false (and names the first missing widget) when the window is not whole.
     bool smokeVisitPages();
 
+    /// `Sigmos --screenshots <dir>`: writes one PNG per page in English and in Arabic, at a fixed
+    /// size, so a review can see every screen and `--check-screenshots` has something to compare.
+    bool captureScreens(const QString& directory);
+
+    /// `Sigmos --check-screenshots <dir>`: renders the same screens in memory and compares them
+    /// with the baselines in `directory`. False when a screen is missing or has moved.
+    bool compareScreens(const QString& directory);
+
 private:
     void buildPages();
     void connectSignals();

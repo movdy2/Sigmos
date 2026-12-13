@@ -134,9 +134,14 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       anywhere in the catalogue, or when a term the file claims is used by no label at all. It
       found and fixed six real inconsistencies on the first run (`مربع كاي`, `العينة` twice,
       `عينتان`, and the χ² label).
-- [ ] **Golden screenshots.** `--screenshots <dir>` writing one PNG per page per theme, and a Lua
-      comparator over the baselines in `tests/screenshots/`, so a layout or RTL regression fails
-      the build. `--smoke` proves the widgets exist with their names; it cannot see a clipped label.
+- [ ] **Golden screenshots.** `Sigmos --screenshots <dir>` writes one PNG per page in English and
+      in Arabic at a fixed 1360×860, and `--check-screenshots <dir>` re-renders the same screens and
+      compares them with the baselines (per-channel tolerance 12, at most 0.05% of the pixels may
+      move). `tests/CMakeLists.txt` registers `gui_screenshots` as soon as
+      `tests/screenshots/baseline` exists, and the workbench job uploads the candidates as the
+      `screenshots` artifact. **Open:** the baselines themselves — they have to be generated on a
+      machine with Qt 6 and reviewed once before the check can gate; until then `--smoke` is the
+      only guard and it cannot see a clipped label.
 - [ ] **Citations are checked.** `docs/FORMULAS.md` cites a section for every formula; nothing
       enforces that a new row carries one. A Lua check over the file would.
 - [x] **Headless GUI smoke test.** `Sigmos --smoke` sets `QT_QPA_PLATFORM=offscreen`, constructs

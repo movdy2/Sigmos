@@ -27,6 +27,17 @@ sigmos_add_test(test_layering)
 # instead of shipping. Only when the GUI is part of the build.
 if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
     add_test(NAME gui_smoke COMMAND Sigmos --smoke)
+
+    # Screenshot regression: the baselines are PNGs a person reviews and commits, so the check
+    # turns itself on the moment they are there. `Sigmos --screenshots <dir>` writes the candidates.
+    if(EXISTS ${CMAKE_SOURCE_DIR}/tests/screenshots/baseline)
+        add_test(NAME gui_screenshots
+                 COMMAND Sigmos --check-screenshots ${CMAKE_SOURCE_DIR}/tests/screenshots/baseline)
+        set_tests_properties(gui_screenshots PROPERTIES
+            ENVIRONMENT
+                "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
+            TIMEOUT 180)
+    endif()
     set_tests_properties(gui_smoke PROPERTIES
         ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
