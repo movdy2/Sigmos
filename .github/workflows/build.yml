@@ -28,13 +28,25 @@ jobs:
       - name: Report build errors
         if: failure()
         run: |
+          [ -f cmake-build.log ] || exit 0
           grep -nE "error:|undefined reference|CMake Error" cmake-build.log | head -25 | while IFS= read -r line; do
             echo "::error::${line}"
           done || true
           tail -40 cmake-build.log
 
       - name: Tests
-        run: ctest --test-dir build --output-on-failure
+        run: |
+          set -o pipefail
+          ctest --test-dir build --output-on-failure 2>&1 | tee ctest.log
+
+      - name: Report test failures
+        if: failure()
+        run: |
+          [ -f ctest.log ] || exit 0
+          grep -nE "Failed|Failure|Error|error" ctest.log | head -30 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done || true
+          tail -60 ctest.log
 
       - name: Configure (core only)
         run: cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DSIGMOS_BUILD_GUI=OFF
