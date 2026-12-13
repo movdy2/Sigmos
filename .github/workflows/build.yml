@@ -35,7 +35,10 @@ jobs:
         if: failure()
         run: |
           [ -f cmake-build.log ] || exit 0
-          grep -nE "error:|undefined reference|CMake Error" cmake-build.log | head -25 | while IFS= read -r line; do
+          # Autogen and generator failures do not always spell "error:" — uic says "File ... is not
+          # valid", and the step above only surfaces what this pattern matches.
+          grep -niE "error|undefined reference|not valid|autouic|automoc|autorcc|failure" cmake-build.log \
+            | head -30 | while IFS= read -r line; do
             echo "::error::${line}"
           done || true
           tail -40 cmake-build.log
@@ -302,7 +305,10 @@ jobs:
         if: failure()
         run: |
           [ -f cmake-build.log ] || exit 0
-          grep -nE "error:|undefined reference|CMake Error" cmake-build.log | head -25 | while IFS= read -r line; do
+          # Autogen and generator failures do not always spell "error:" — uic says "File ... is not
+          # valid", and the step above only surfaces what this pattern matches.
+          grep -niE "error|undefined reference|not valid|autouic|automoc|autorcc|failure" cmake-build.log \
+            | head -30 | while IFS= read -r line; do
             echo "::error::${line}"
           done || true
           tail -40 cmake-build.log
