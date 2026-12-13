@@ -16,6 +16,18 @@ set(SIGMOS_FORMS
     SessionPage.ui
 )
 
+# The screens exported from Figma and converted by `tools/qml_to_ui.lua`. They are reference forms:
+# the dialog shows them beside the workbench, and the text inside them is the design's own English.
+set(SIGMOS_DESIGN_FORMS
+    design/MainShell.ui
+    design/StyleGuide.ui
+    design/OneSampleTTest.ui
+    design/TwoSampleTTest.ui
+    design/OneSampleReady.ui
+    design/OneSampleEdited.ui
+    design/OneSampleInputError.ui
+)
+
 add_library(sigmos_ui STATIC
     Theme.cpp
     UiSupport.h
@@ -30,7 +42,10 @@ add_library(sigmos_ui STATIC
     NotesPage.cpp
     SessionPage.cpp
     MainWindow.cpp
+    DesignPreview.cpp
     ${SIGMOS_FORMS}
+    ${SIGMOS_DESIGN_FORMS}
+    ${CMAKE_SOURCE_DIR}/figma/design.qrc
 )
 target_include_directories(sigmos_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src/data)
 target_link_libraries(sigmos_ui PUBLIC sigmos_core sigmos_data Qt6::Widgets Qt6::PrintSupport)
