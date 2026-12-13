@@ -180,7 +180,8 @@ sizes into absolute geometry and writes one Qt Designer form per screen to `src/
 SVG per `Shape` under `figma/assets/shapes/` and a resource bundle in `figma/design.qrc`. Those forms
 are compiled in (AUTOUIC + AUTORCC) and shown by **Help → Design preview…**; `ctest -R lua_design_forms`
 fails when a source changes and the generated files were not rebuilt, and `ctest -R gui_design_forms`
-builds all seven forms offscreen. See `docs/DESIGN.md`.
+builds all seven forms offscreen. `Sigmos --screenshots <dir>` writes the converted screens beside the
+page renders, so the `screenshots` artifact shows both. See `docs/DESIGN.md`.
 
 ## Input rules
 
