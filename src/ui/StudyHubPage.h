@@ -36,6 +36,11 @@ public:
 
     void attachSession(sigmos::Session* session);
 
+    /// True when the "select a chapter" help text is out of the way. It sits beside the scroll area
+    /// rather than inside the layout the chapter is built in, because clearing that layout once
+    /// deleted the label and left it painted behind the objectives.
+    bool placeholderHidden() const;
+
     /// Replaces the compiled catalogue with the copy stored in the database. An empty catalogue
     /// is ignored, so a failed read leaves the compiled content on screen.
     void setCatalogue(std::vector<Formula> formulas, std::vector<StudyChapter> chapters);

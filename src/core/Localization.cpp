@@ -70,8 +70,14 @@ const std::vector<Translation>& table() {
      "اختبار الفرضيات"},
     {"Probability Lab",
      "مختبر الاحتمالات"},
+    {"Notes && calculator",
+     "الملاحظات والحاسبة"},
+    // The same words as a plain label: "&&" is only the escape for a literal ampersand in a
+    // button, and the catalogue is keyed by the text as written.
     {"Notes & calculator",
      "الملاحظات والحاسبة"},
+    {"Session && export",
+     "الجلسة والتصدير"},
     {"Session & export",
      "الجلسة والتصدير"},
     {"One-sample Z or t test from a CSV column or a summary, with CI and decision.",
