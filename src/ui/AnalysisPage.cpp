@@ -272,14 +272,12 @@ bool AnalysisPage::loadPayload(const std::string& payload) {
     }
     const int index = mode[0] - '0';
 
-    replaying_ = true;
+    const ReplayGuard guard(replaying_);
     showModel(index);
     if (!restoreForm(this, fields)) {
-        replaying_ = false;
         return false;
     }
     run();
-    replaying_ = false;
     return true;
 }
 

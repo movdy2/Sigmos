@@ -569,6 +569,8 @@ bool HypothesisPage::loadPayload(const std::string& payload) {
     if (!sigmos::decodePayload(payload, fields)) {
         return false;
     }
+    // Every widget below emits: the guard keeps the refill out of the activity log.
+    const ReplayGuard guard(replaying_);
     const std::string kind = sigmos::payloadValue(fields, "kind");
     if (kind != "t" && kind != "z") {
         return false;
@@ -591,9 +593,7 @@ bool HypothesisPage::loadPayload(const std::string& payload) {
     ui_->confidenceEdit->setText(QString::fromStdString(sigmos::payloadValue(fields, "conf", "95")));
     ui_->alphaEdit->setText(QString::fromStdString(sigmos::payloadValue(fields, "alpha", "0.05")));
 
-    replaying_ = true;
     runCalculation();
-    replaying_ = false;
     return true;
 }
 

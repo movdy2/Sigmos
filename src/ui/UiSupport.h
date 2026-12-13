@@ -102,6 +102,19 @@ inline void markField(QWidget* field, bool error) {
     repolish(field);
 }
 
+/// Marks a page as replaying for the length of a scope. Pages refill their form inside one of
+/// these, so the signals those widgets emit do not log the run into the activity log again.
+class ReplayGuard {
+public:
+    explicit ReplayGuard(bool& flag) : flag_(flag) { flag_ = true; }
+    ~ReplayGuard() { flag_ = false; }
+    ReplayGuard(const ReplayGuard&) = delete;
+    ReplayGuard& operator=(const ReplayGuard&) = delete;
+
+private:
+    bool& flag_;
+};
+
 /// Every named line edit and combo box under `root`, as payload fields under an `f.` prefix.
 /// Widgets without an object name are skipped: the solver builds its rows at run time.
 inline std::vector<std::pair<std::string, std::string>> captureForm(const QWidget* root) {
