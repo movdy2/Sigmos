@@ -14,6 +14,11 @@ struct StudyFormula {
     std::string display;      // "s^2 = sum((x - xbar)^2) / (n - 1)"
     std::string condition;    // "Sample variance; divide by n - 1 for an unbiased estimate."
     std::string formulaId;    // "standard-error", "t-statistic", ... or ""
+    // Set only when the block cannot be solved, with the reason the interface prints instead of a
+    // SOLVE button: a definition, a density with no unknown, or a rule the calculator cannot
+    // evaluate (a factorial, a normal CDF, a symbolic derivative). Exactly one of `formulaId` and
+    // `displayOnly` is set, which `test_study_content` enforces.
+    std::string displayOnly;
 };
 
 /// One teaching block inside a chapter.

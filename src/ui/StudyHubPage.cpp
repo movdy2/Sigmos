@@ -342,6 +342,19 @@ void StudyHubPage::addChapterFormula(const StudyFormula& formula) {
         solve->setToolTip(QStringLiteral("Open this formula in the solver"));
         connect(solve, &QPushButton::clicked, this, [this, id] { selectFormula(id); });
         layout->addWidget(solve, 0, Qt::AlignTop);
+    } else if (!formula.displayOnly.empty()) {
+        // A reference row says why it cannot be solved instead of offering a dead button.
+        auto* chip = new QLabel(QStringLiteral("REFERENCE"), row);
+        chip->setObjectName(QStringLiteral("chapterReference"));
+        chip->setToolTip(fmt(formula.displayOnly));
+        layout->addWidget(chip, 0, Qt::AlignTop);
+
+        auto* reason = new QLabel(fmt(formula.displayOnly), row);
+        reason->setObjectName(QStringLiteral("chapterFormulaCondition"));
+        reason->setWordWrap(true);
+        ui_->chapterContentLayout->addWidget(row);
+        ui_->chapterContentLayout->addWidget(reason);
+        return;
     }
     ui_->chapterContentLayout->addWidget(row);
 }

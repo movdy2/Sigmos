@@ -27,11 +27,15 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       (`Qt::PlainText`), and add the two references and the `kVersion` / `kBuildCommit` line.
       Done when `grep -n "<" src/ui/MainWindow.cpp` finds no markup in the dialog and the
       references are on screen. Implemented: plain text, both books cited.
-- [ ] **Formula sheet completeness.** `src/core/FormulaSheet.cpp` holds 12 formulas for 11
-      chapters; some chapter formulas have no solver form at all. Either give each one its forms,
-      or give `StudyFormula` an explicit `displayOnly` flag so the UI can say why it cannot be
-      solved. Done when every formula block is either solvable or marked display-only, and the
-      test rejects an id without forms.
+- [x] **Formula sheet completeness.** `src/core/FormulaSheet.cpp` held 12 formulas for 11
+      chapters; some chapter formulas had no solver form at all. It now holds 25: the mean, the
+      addition rule, conditional probability, total probability, Bayes, the CDF interval, the
+      variance identity, the variance of the mean, the least-squares line and the correlation
+      coefficient were added with every symbol they can be solved for. The blocks that cannot be
+      solved carry `StudyFormula::displayOnly` with the reason (a definition, a density, a
+      factorial or a normal CDF the calculator has no function for), the chapter row prints that
+      reason with a REFERENCE chip instead of a dead SOLVE button, and `test_study_content` fails
+      unless every block is exactly one of the two.
 - [x] **Bibliography in `docs/FORMULAS.md`.** The sheet cites no source today. Add the two
       references and the chapter each formula comes from (`Walpole 9e, §9.5`), the same way
       `docs/ARCHITECTURE.md` already does for the content.
@@ -80,7 +84,7 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
-- [x] **Arabic interface and RTL.** `src/core/Localization` (283 strings, bidirectional) plus
+- [x] **Arabic interface and RTL.** `src/core/Localization` (284 strings, bidirectional) plus
       `src/ui/I18n`, switched from Help ▸ العربية, persisted in `QSettings`, mirrored layout with
       inputs and canvases left-to-right. `tools/check_translations.lua` keeps the table honest.
       Textbook content stays in the language of the book by design.

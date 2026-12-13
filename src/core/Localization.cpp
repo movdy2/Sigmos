@@ -364,6 +364,8 @@ const std::vector<Translation>& table() {
      "حجم العينة"},
     {"PLANNING VALUE",
      "القيمة المخططة"},
+    {"REFERENCE",
+     "مرجع"},
     {"TABLES",
      "الجداول"},
     {"SAMPLING DISTRIBUTIONS",

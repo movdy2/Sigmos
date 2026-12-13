@@ -17,7 +17,7 @@
 namespace sigmos::data {
 
 /// The database schema version this build writes.
-inline constexpr int kSchemaVersion = 1;
+inline constexpr int kSchemaVersion = 2;
 
 /// One SQLite file holding the session and the course content.
 ///

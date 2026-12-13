@@ -6,6 +6,16 @@
 namespace sigmos {
 namespace {
 
+/// A reference block: no unknowns to solve for, and `reason` says why the row has no SOLVE button.
+StudyFormula formulaOnly(const std::string& display, const std::string& condition,
+                         const std::string& reason) {
+    StudyFormula entry;
+    entry.display = display;
+    entry.condition = condition;
+    entry.displayOnly = reason;
+    return entry;
+}
+
 StudyFormula formula(const std::string& display, const std::string& condition,
                      const std::string& formulaId = std::string()) {
     StudyFormula entry;
@@ -65,15 +75,16 @@ std::vector<StudyChapter> studyChapters() {
                      "The median is the 50th percentile and resists outliers.",
                      "The mode is the most frequent value; a sample may have none or several.",
                      "Quartiles Q1, Q2, Q3 split the ordered sample; IQR = Q3 − Q1."},
-                    {formula("x̄ = (1/n) Σ x_i", "Sample mean of n observations.")}),
+                    {formula("x̄ = (1/n) Σ x_i", "Sample mean of n observations.", "sample-mean")}),
             section("1.3 Measures of variability",
                     {"Range = max − min; it depends on two observations only.",
                      "The sample variance divides the sum of squares by n − 1 so that E(s²) = σ².",
                      "The standard deviation is in the original units; the variance is in squared units.",
                      "CV = 100 s / x̄ compares spread across different units or magnitudes.",
                      "Box-plot rule: a value outside Q1 − 1.5 IQR or Q3 + 1.5 IQR is drawn as an outlier."},
-                    {formula("s² = Σ (x_i − x̄)² / (n − 1)", "Unbiased sample variance.", ""),
-                     formula("s = √(Σ (x_i − x̄)² / (n − 1))", "Sample standard deviation."),
+                    {formulaOnly("s² = Σ (x_i − x̄)² / (n − 1)", "Unbiased sample variance.",
+                        "needs the raw observations; the Hypothesis page computes it from a CSV."),
+                     formulaOnly("s = √(Σ (x_i − x̄)² / (n − 1))", "Sample standard deviation.", "needs the raw observations; use the Hypothesis page, which computes s from a CSV."),
                      formula("CV = 100 s / x̄", "Coefficient of variation, in percent.",
                              "coefficient-of-variation")}),
             section("1.4 Displays and association",
@@ -104,15 +115,15 @@ std::vector<StudyChapter> studyChapters() {
                      "Mutually exclusive events have P(A ∩ B) = 0, so the subtraction vanishes.",
                      "Permutations P(n,r) = n!/(n−r)! when order matters; combinations C(n,r) = "
                      "n!/(r!(n−r)!) when it does not."},
-                    {formula("P(A ∪ B) = P(A) + P(B) − P(A ∩ B)", "Any two events."),
-                     formula("C(n, r) = n! / (r! (n − r)!)", "Unordered selections.")}),
+                    {formula("P(A ∪ B) = P(A) + P(B) − P(A ∩ B)", "Any two events.", "addition-rule"),
+                     formulaOnly("C(n, r) = n! / (r! (n − r)!)", "Unordered selections.", "the calculator has no factorial, so C(n, r) is shown, not solved.")}),
             section("2.2 Conditional probability and independence",
                     {"P(A | B) = P(A ∩ B) / P(B) for P(B) > 0.",
                      "Multiplication rule: P(A ∩ B) = P(A) P(B | A) = P(B) P(A | B).",
                      "A and B are independent when P(A ∩ B) = P(A)P(B), equivalently P(A | B) = P(A).",
                      "Mutually exclusive events with non-zero probability are dependent, never "
                      "independent."},
-                    {formula("P(A | B) = P(A ∩ B) / P(B)", "Conditional probability.")}),
+                    {formula("P(A | B) = P(A ∩ B) / P(B)", "Conditional probability.", "conditional-probability")}),
             section("2.3 Total probability and Bayes' theorem",
                     {"For a partition B₁…B_k: P(A) = Σ P(A | B_i) P(B_i).",
                      "Bayes: P(B_j | A) = P(A | B_j) P(B_j) / P(A); the denominator is the total "
@@ -120,8 +131,8 @@ std::vector<StudyChapter> studyChapters() {
                      "The posterior is proportional to prior × likelihood, which is how the formula "
                      "is used in practice.",
                      "P(A) must be computed over every branch, not only the branch of interest."},
-                    {formula("P(A) = Σ P(A | B_i) P(B_i)", "Law of total probability."),
-                     formula("P(B_j | A) = P(A | B_j) P(B_j) / P(A)", "Bayes' theorem.")}),
+                    {formula("P(A) = Σ P(A | B_i) P(B_i)", "Law of total probability.", "total-probability"),
+                     formula("P(B_j | A) = P(A | B_j) P(B_j) / P(A)", "Bayes' theorem.", "bayes-rule")}),
         };
         chapters.push_back(chapter);
     }
@@ -142,13 +153,13 @@ std::vector<StudyChapter> studyChapters() {
                      "The CDF is F(x) = P(X ≤ x) = Σ_{t ≤ x} f(t); it is non-decreasing and jumps at "
                      "each atom.",
                      "P(a < X ≤ b) = F(b) − F(a)."},
-                    {formula("F(x) = Σ_{t ≤ x} f(t)", "Cumulative distribution of a discrete variable.")}),
+                    {formulaOnly("F(x) = Σ_{t ≤ x} f(t)", "Cumulative distribution of a discrete variable.", "a definition; the Probability Lab accumulates it numerically.")}),
             section("3.2 Continuous random variables",
                     {"The density satisfies f(x) ≥ 0 and ∫ f(x) dx = 1 over the support.",
                      "For a continuous variable P(X = x) = 0 for every x, so P(a < X < b) = P(a ≤ X ≤ b).",
                      "P(a < X < b) = ∫_a^b f(x) dx = F(b) − F(a), and F′(x) = f(x) where f is continuous.",
                      "A density may exceed 1; only areas under it are probabilities."},
-                    {formula("P(a < X < b) = F(b) − F(a)", "Interval probability.")}),
+                    {formula("P(a < X < b) = F(b) − F(a)", "Interval probability.", "cdf-interval")}),
             section("3.3 Joint, marginal and conditional distributions",
                     {"The joint distribution describes (X, Y) together; marginals are obtained by "
                      "summing or integrating out the other variable.",
@@ -182,12 +193,12 @@ std::vector<StudyChapter> studyChapters() {
                      "Var(aX + b) = a² Var(X); the standard deviation scales by |a|.",
                      "Cov(X, Y) = E(XY) − E(X) E(Y) and Var(X ± Y) = Var X + Var Y ± 2 Cov(X, Y).",
                      "ρ = Cov(X, Y) / (σ_X σ_Y) lies in [−1, 1]; ρ = 0 rules out linear association only."},
-                    {formula("Var(X) = E(X²) − μ²", "Computational form of the variance.")}),
+                    {formula("Var(X) = E(X²) − μ²", "Computational form of the variance.", "variance-shift")}),
             section("4.3 Chebyshev and linear combinations",
                     {"Chebyshev: P(|X − μ| ≥ kσ) ≤ 1/k² for k > 1, for any distribution.",
                      "For independent X_i with weights a_i: Var(Σ a_i X_i) = Σ a_i² Var(X_i).",
                      "Consequently E(x̄) = μ and Var(x̄) = σ²/n — the origin of the standard error."},
-                    {formula("Var(x̄) = σ² / n", "Variance of a sample mean of independent observations.")}),
+                    {formula("Var(x̄) = σ² / n", "Variance of a sample mean of independent observations.", "mean-variance")}),
         };
         chapters.push_back(chapter);
     }
@@ -208,7 +219,7 @@ std::vector<StudyChapter> studyChapters() {
                      "f(x) = C(n, x) p^x (1 − p)^(n−x) for x = 0…n.",
                      "μ = np and σ² = np(1 − p).",
                      "Independence and a constant p are the conditions that are most often violated."},
-                    {formula("f(x) = C(n, x) p^x (1 − p)^(n−x)", "Binomial pmf."),
+                    {formulaOnly("f(x) = C(n, x) p^x (1 − p)^(n−x)", "Binomial pmf.", "needs the binomial coefficient; the Probability Lab computes the mass."),
                      formula("μ = np, σ² = np(1 − p)", "Binomial mean and variance.", "binomial-mean"),
                      formula("σ = √(n p (1 − p))", "Binomial standard deviation.", "binomial-sd")}),
             section("5.2 Hypergeometric, geometric and negative binomial",
@@ -216,13 +227,13 @@ std::vector<StudyChapter> studyChapters() {
                      "Geometric: number of trials until the first success, P(X = x) = (1 − p)^(x−1) p, mean 1/p.",
                      "Negative binomial: number of trials until the r-th success; the geometric case is r = 1.",
                      "The binomial approximates the hypergeometric when the lot is large relative to the sample."},
-                    {formula("f(x) = (1 − p)^(x−1) p", "Geometric pmf, x = 1, 2, …")}),
+                    {formulaOnly("f(x) = (1 − p)^(x−1) p", "Geometric pmf, x = 1, 2, …", "a density; the Probability Lab evaluates it at a query point.")}),
             section("5.3 Poisson distribution",
                     {"Models counts of rare events in a fixed interval of time, length or area.",
                      "f(x) = e^(−λ) λ^x / x! for x = 0, 1, 2, …",
                      "μ = σ² = λ; the mean fixes the spread.",
                      "It is the limit of the binomial as n → ∞, p → 0 with np → λ, so it suits large n and small p."},
-                    {formula("f(x) = e^(−λ) λ^x / x!", "Poisson pmf."),
+                    {formulaOnly("f(x) = e^(−λ) λ^x / x!", "Poisson pmf.", "needs x!; the Probability Lab computes the Poisson mass."),
                      formula("μ = σ² = λ", "Poisson mean equals variance.", "poisson-variance")}),
         };
         chapters.push_back(chapter);
@@ -242,14 +253,14 @@ std::vector<StudyChapter> studyChapters() {
             section("6.1 Uniform distribution",
                     {"f(x) = 1/(b − a) on [a, b]; probabilities are interval lengths divided by (b − a).",
                      "μ = (a + b)/2 and σ² = (b − a)²/12."},
-                    {formula("f(x) = 1/(b − a), a ≤ x ≤ b", "Continuous uniform density.")}),
+                    {formulaOnly("f(x) = 1/(b − a), a ≤ x ≤ b", "Continuous uniform density.", "a density with no unknown to solve for; the Probability Lab draws it.")}),
             section("6.2 Normal distribution",
                     {"N(μ, σ²) is symmetric about μ; the inflection points sit at μ ± σ.",
                      "Standardise with z = (x − μ)/σ, then use the standard normal CDF Φ(z).",
                      "P(a < X < b) = Φ(z_b) − Φ(z_a); the upper tail is 1 − Φ(z).",
                      "Empirical rule: 68.27 % within 1σ, 95.45 % within 2σ, 99.73 % within 3σ."},
                     {formula("z = (x − μ) / σ", "Standardising an observation.", "standardise"),
-                     formula("P(a < X < b) = Φ(z_b) − Φ(z_a)", "Normal interval probability.")}),
+                     formulaOnly("P(a < X < b) = Φ(z_b) − Φ(z_a)", "Normal interval probability.", "Φ needs the normal CDF; the Probability Lab computes it.")}),
             section("6.3 Normal approximation to the binomial",
                     {"Use it when np ≥ 5 and n(1 − p) ≥ 5.",
                      "Continuity correction: P(X ≤ k) ≈ Φ((k + 0.5 − np) / √(np(1 − p))).",
@@ -259,7 +270,7 @@ std::vector<StudyChapter> studyChapters() {
                     {"Exponential: waiting time between Poisson events, f(x) = λ e^(−λ x), mean = SD = 1/λ.",
                      "Memoryless: P(X > s + t | X > s) = P(X > t).",
                      "The gamma distribution generalises the exponential to the r-th event."},
-                    {formula("f(x) = λ e^(−λ x), x ≥ 0", "Exponential density.")}),
+                    {formulaOnly("f(x) = λ e^(−λ x), x ≥ 0", "Exponential density.", "a density with no unknown to solve for; the Probability Lab draws it.")}),
         };
         chapters.push_back(chapter);
     }
@@ -279,7 +290,7 @@ std::vector<StudyChapter> studyChapters() {
                     {"If y = g(x) is monotone, f_Y(y) = f_X(g⁻¹(y)) · |d/dy g⁻¹(y)|.",
                      "For a non-monotone g, split the range into monotone pieces and add the contributions.",
                      "A linear transform keeps the shape: Y = aX + b gives μ_Y = a μ_X + b and σ_Y² = a² σ_X²."},
-                    {formula("f_Y(y) = f_X(x) |dx/dy|", "Change of variable, monotone case.")}),
+                    {formulaOnly("f_Y(y) = f_X(x) |dx/dy|", "Change of variable, monotone case.", "a transformation rule; the derivative is symbolic, so the row is a reference.")}),
             section("7.2 Moment-generating functions",
                     {"M_X(t) = E(e^{tX}); the r-th moment is the r-th derivative at t = 0.",
                      "If the mgf exists near 0 it determines the distribution uniquely.",
@@ -424,14 +435,14 @@ std::vector<StudyChapter> studyChapters() {
                      "Residuals are e = y − ŷ; the fitted value is ŷ = b₀ + b₁x.",
                      "Least squares minimises the sum of squared residuals; a curved pattern in the "
                      "residuals means the model is wrong."},
-                    {formula("b₁ = S_xy / S_xx,  b₀ = ȳ − b₁ x̄", "Least-squares estimates.")}),
+                    {formula("b₁ = S_xy / S_xx,  b₀ = ȳ − b₁ x̄", "Least-squares estimates.", "least-squares")}),
             section("11.2 Correlation and fit",
                     {"r = S_xy/√(S_xx S_yy) lies in [−1, 1]; r² is the fraction of the variation in y "
                      "explained by the line.",
                      "Correlation measures linear association and says nothing about causation.",
                      "Test H0: ρ = 0 with t = r√(n − 2)/√(1 − r²), df = n − 2.",
                      "Predicting outside the observed x range is extrapolation and should be labelled as such."},
-                    {formula("r = S_xy / √(S_xx S_yy)", "Sample correlation coefficient.")}),
+                    {formula("r = S_xy / √(S_xx S_yy)", "Sample correlation coefficient.", "correlation-coefficient")}),
         };
         chapters.push_back(chapter);
     }
