@@ -118,6 +118,17 @@ jobs:
           lua tools/reference_values.lua
           lua tools/session_fixture.lua --check
 
+      # TEMPORARY probe: the same screens rendered by two Qt lines, hashed, to learn whether a
+      # baseline written by one job can gate the other.
+      - name: Probe screenshot rendering
+        if: always()
+        run: |
+          set -euo pipefail
+          export QT_QPA_PLATFORM=offscreen
+          export XDG_DATA_HOME=$PWD/probe-data XDG_CONFIG_HOME=$PWD/probe-config
+          rm -rf probe-shots
+          ./build/src/ui/Sigmos --screenshots probe-shots || true
+          ( cd probe-shots && sha256sum *.png | sed 's/^/::notice::PROBE /' ) || true
   compilers:
     # The core is plain C++20, so it has to build and pass on both compilers the course machines use.
     name: core (${{ matrix.compiler }})
@@ -299,6 +310,18 @@ jobs:
   # The workbench also ships as a Windows build, so it is compiled there on every push. The failure
   # text is turned into annotations: the job log download is not reachable from the review, but
   # annotations are, and a broken Windows build has to say why.
+
+      # TEMPORARY probe: the same screens rendered by two Qt lines, hashed, to learn whether a
+      # baseline written by one job can gate the other.
+      - name: Probe screenshot rendering
+        if: always()
+        run: |
+          set -euo pipefail
+          export QT_QPA_PLATFORM=offscreen
+          export XDG_DATA_HOME=$PWD/probe-data XDG_CONFIG_HOME=$PWD/probe-config
+          rm -rf probe-shots
+          ./build/src/ui/Sigmos --screenshots probe-shots || true
+          ( cd probe-shots && sha256sum *.png | sed 's/^/::notice::PROBE /' ) || true
   windows:
     name: workbench (Windows, MSVC)
     # windows-latest has moved to an image where the Visual Studio generator is not found; the
