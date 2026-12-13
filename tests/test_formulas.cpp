@@ -228,11 +228,41 @@ void testErrors() {
 
 } // namespace
 
+void testSheetDocument() {
+    const std::vector<sigmos::Formula> sheet = sigmos::formulaSheet();
+    const std::string markdown = sigmos::formulaSheetMarkdown(sheet);
+    CHECK(markdown.rfind("# Formula sheet", 0) == 0);
+    int missing = 0;
+    for (const sigmos::Formula& formula : sheet) {
+        if (markdown.find(formula.title) == std::string::npos) {
+            ++missing;
+            std::cerr << "sheet is missing: " << formula.title << "\n";
+        }
+        for (const sigmos::FormulaForm& form : formula.forms) {
+            if (markdown.find(form.expression) == std::string::npos) {
+                ++missing;
+                std::cerr << "sheet is missing a form of: " << formula.title << "\n";
+                break;
+            }
+        }
+    }
+    for (const std::string& chapter : sigmos::formulaChapters(sheet)) {
+        if (markdown.find("## " + chapter) == std::string::npos) {
+            ++missing;
+            std::cerr << "sheet is missing the chapter heading: " << chapter << "\n";
+        }
+    }
+    if (missing != 0) {
+        ++failures;
+    }
+}
+
 int main() {
     testCatalogue();
     testReferenceNumbers();
     testSolverSteps();
     testErrors();
+    testSheetDocument();
 
     if (failures == 0) {
         std::cout << "test_formulas: all checks passed\n";
