@@ -133,7 +133,10 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       every file lands.
 - [ ] **Packaging, second stage.** An AppImage or a `.deb` preset, and a release workflow that
       attaches it.
-- [ ] **Coverage.** A gcov/llvm-cov job over `src/core` with the report posted per pull request.
+- [x] **Coverage.** The `core (coverage)` job rebuilds the core-only tree with `--coverage`,
+      runs the same `ctest` suite through `gcovr` filtered to `src/core`, writes the line summary
+      to `$GITHUB_STEP_SUMMARY` (it sits on the run page, so a pull request shows what its tests
+      reached) and keeps `coverage.txt` / `coverage.xml` as artifacts.
 
 ## Deliberately out of scope
 
