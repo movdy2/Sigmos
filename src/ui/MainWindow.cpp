@@ -87,6 +87,14 @@ int channelDistance(QRgb left, QRgb right) {
 } // namespace
 
 bool MainWindow::smokeVisitPages() {
+    // The packaged build has to find its own data folder: this is the check that would have caught
+    // the sample CSV being looked up in the compiler's directory.
+    const QString data = dataDirectory();
+    if (!QFileInfo::exists(data + QStringLiteral("/lab04_scores.csv"))) {
+        std::cerr << "sigmos smoke: no data directory (looked in " << data.toStdString() << ")\n";
+        return false;
+    }
+
     const sigmos::Language saved = language_;
     const int pages = static_cast<int>(navGroup_->buttons().size());
     for (int index = 0; index < pages; ++index) {
