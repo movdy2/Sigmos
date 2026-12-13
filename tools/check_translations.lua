@@ -282,6 +282,28 @@ for english, arabic in pairs(translations) do
     if not hasArabicLetter(arabic) then
         violation("no Arabic letters in the translation of: " .. english)
     end
+
+    -- A placeholder that is dropped or repeated breaks the call that fills it: every %n the English
+    -- carries must appear as often in the Arabic, and the Arabic may not invent one.
+    local englishArgs, arabicArgs = {}, {}
+    for number in string.gmatch(english, "%%(%d)") do
+        englishArgs[number] = (englishArgs[number] or 0) + 1
+    end
+    for number in string.gmatch(arabic, "%%(%d)") do
+        arabicArgs[number] = (arabicArgs[number] or 0) + 1
+    end
+    for number, count in pairs(englishArgs) do
+        local found = arabicArgs[number] or 0
+        if found ~= count then
+            violation(string.format("placeholder %%%s appears %d time(s) in the English and %d in the Arabic of: %s",
+                number, count, found, english))
+        end
+    end
+    for number in pairs(arabicArgs) do
+        if englishArgs[number] == nil then
+            violation("placeholder %" .. number .. " is in the Arabic but not in the English of: " .. english)
+        end
+    end
 end
 if translated == 0 then
     violation("no translations parsed from src/core/Localization.cpp")
