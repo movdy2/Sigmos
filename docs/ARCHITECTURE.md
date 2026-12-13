@@ -32,7 +32,7 @@ Rules enforced by `tests/test_layering.cpp` and `tools/check_layering.lua`:
 | File | Responsibility |
 |---|---|
 | `core/Stats.*` | one-sample Z/t-test: SE, statistic, p-value, critical value, CI, Cohen's d, verdicts |
-| `core/Distributions.*` | normal/binomial/Poisson densities, CDFs, stats, plot geometry, CLT sampler |
+| `core/Distributions.*` | nine families (normal, binomial, Poisson, exponential, uniform, gamma, t, χ², F): densities, CDFs, quantiles, stats, plot geometry, CLT sampler |
 | `core/CsvData.*` | delimited-text parser, column selection, sample summary (`n`, `x̄`, `s`, …) |
 | `core/CurvePlot.*` | chart geometry (axis range, ticks, shaded regions) shared by widget and CLI |
 | `core/Calculator.*` | recursive-descent calculator with `Ans`, history, implicit multiplication |
@@ -45,9 +45,12 @@ Rules enforced by `tests/test_layering.cpp` and `tools/check_layering.lua`:
 
 * Normal CDF from `erfc`; quantiles by bisection on that CDF (exact to double precision).
 * Student t through the regularised incomplete beta; quantiles by bisection.
+* Gamma, χ² and F densities in log space (`lgamma`); their CDFs go through the regularised
+  incomplete gamma (`chiSquareCdf`), and quantiles by 200-step bisection on that CDF.
 * Binomial/Poisson masses in log space (`lgamma`) so `C(n,k)` never overflows.
-* CLT sampler: xorshift64* plus Box–Muller (normal), Bernoulli sums (binomial), Knuth (Poisson);
-  a fixed seed makes the UI and the tests reproducible.
+* CLT sampler: xorshift64* plus Box–Muller (normal), Bernoulli sums (binomial), Knuth (Poisson)
+  and inverse transform on `distributionQuantile` for the continuous kinds; a fixed seed makes the
+  UI and the tests reproducible.
 
 ## Session file format (`.sigmos`)
 

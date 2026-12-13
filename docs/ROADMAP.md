@@ -55,9 +55,12 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
       and the regression mode of the Analysis page.
 - [ ] **A residuals table** for the regression mode: the fitted values and the deviations, so the
       assumptions can be checked on screen rather than in a spreadsheet.
-- [ ] **Continuous distributions beyond the normal** (ch. 6): exponential, uniform, gamma,
-      chi-square, t and F with pdf, cdf and quantile. `src/core/Distributions.cpp` plus the
-      Probability Lab selector.
+- [x] **Continuous distributions beyond the normal** (ch. 6): exponential, uniform, gamma,
+      chi-square, t and F with pdf, cdf and quantile. `src/core/Distributions` carries nine kinds
+      behind `isDiscrete`, `distributionQuantile` and per-kind `distributionStats`; the Probability
+      Lab selector has nine entries and six new parameter pages, and `sigmos_cli` takes
+      `--df/--df2/--shape/--a/--b`. Reference values from SciPy in `tests/test_distributions`
+      (`testContinuousKinds`, `testContinuousValidation`).
 - [ ] **Sampling distributions** (ch. 8): chi-square and F tables, and t against normal at small
       `n`, so the CLT card has a companion for the cases where the CLT does not apply.
 - [ ] **Estimation extras** (ch. 9): one-sided intervals, a proportion interval and the sample size
@@ -65,7 +68,7 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
-- [x] **Arabic interface and RTL.** `src/core/Localization` (195 strings, bidirectional) plus
+- [x] **Arabic interface and RTL.** `src/core/Localization` (255 strings, bidirectional) plus
       `src/ui/I18n`, switched from Help ▸ العربية, persisted in `QSettings`, mirrored layout with
       inputs and canvases left-to-right. `tools/check_translations.lua` keeps the table honest.
       Textbook content stays in the language of the book by design.
@@ -91,5 +94,6 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 - Any HTML, JavaScript or web engine in the GUI — the charts, the LaTeX preview and the report are
   painted.
-- A database. Sessions stay `.sigmos` files and the course text stays compiled-in C++.
+- A server or a web view. Storage is a local SQLite file (`src/data/Database`); the course text
+  stays compiled-in C++ so a chapter edit is a code review.
 - Reusing the PHY104 `ReportDocument.cpp`; it emits HTML.
