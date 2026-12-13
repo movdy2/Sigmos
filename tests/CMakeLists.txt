@@ -76,6 +76,9 @@ if(SIGMOS_LUA_EXECUTABLE)
          ${CMAKE_SOURCE_DIR}/src/*.cpp
          ${CMAKE_SOURCE_DIR}/src/*.h
          ${CMAKE_SOURCE_DIR}/src/*.ui)
+    # The forms converted from the Figma exports are reference screens: the text in them is the
+    # design's own, not interface copy the catalogue has to cover.
+    list(FILTER SIGMOS_TRANSLATION_FILES EXCLUDE REGEX "/design/")
     add_test(NAME lua_translation_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_translations.lua
                      --root ${CMAKE_SOURCE_DIR} ${SIGMOS_TRANSLATION_FILES})
@@ -85,6 +88,12 @@ if(SIGMOS_LUA_EXECUTABLE)
     add_test(NAME lua_citation_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_citations.lua
                      --root ${CMAKE_SOURCE_DIR})
+
+    # The converted forms, their icons and the design's .qrc are generated: this fails when a source
+    # changes and the generated files were not rebuilt.
+    add_test(NAME lua_design_forms
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/qml_to_ui.lua --check
+             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
     add_test(NAME lua_layering_guard
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_layering.lua

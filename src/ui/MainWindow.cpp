@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 
+#include "DesignPreview.h"
 #include "DistributionChart.h"
 #include "LatexPreview.h"
 #include "ProbabilityChart.h"
@@ -573,6 +574,7 @@ void MainWindow::connectActions() {
     connect(ui_->actionShowNotes, &QAction::triggered, this, [this] { showPage(4); });
     connect(ui_->actionShowSession, &QAction::triggered, this, [this] { showPage(5); });
     connect(ui_->actionAbout, &QAction::triggered, this, &MainWindow::showAbout);
+    connect(ui_->actionDesignPreview, &QAction::triggered, this, &MainWindow::showDesignPreview);
     connect(ui_->actionLanguage, &QAction::triggered, this, &MainWindow::toggleLanguage);
 }
 
@@ -610,6 +612,11 @@ void MainWindow::showNotice(const QString& text) {
                                       .arg(QString::fromLatin1(kAppName),
                                            QString::fromLatin1(kVersion)));
     });
+}
+
+void MainWindow::showDesignPreview() {
+    DesignPreview dialog(this);
+    dialog.exec();
 }
 
 void MainWindow::showAbout() {

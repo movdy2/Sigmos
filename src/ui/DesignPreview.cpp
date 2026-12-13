@@ -1,0 +1,106 @@
+#include "DesignPreview.h"
+
+#include "ui_MainShell.h"
+#include "ui_OneSampleEdited.h"
+#include "ui_OneSampleInputError.h"
+#include "ui_OneSampleReady.h"
+#include "ui_OneSampleTTest.h"
+#include "ui_StyleGuide.h"
+#include "ui_TwoSampleTTest.h"
+
+#include <QComboBox>
+#include <QFontDatabase>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QScrollArea>
+#include <QVBoxLayout>
+
+namespace sigmos::ui {
+
+namespace {
+
+/// One entry per converted form: the label the selector shows and the form behind it.
+struct Screen {
+    const char* label;
+    QWidget* (*build)();
+};
+
+template <typename Form>
+QWidget* buildForm() {
+    auto* page = new QWidget;
+    auto* ui = new Form;
+    ui->setupUi(page);
+    // The form is thrown away with the page, so its Ui object has to be destroyed with it.
+    QObject::connect(page, &QObject::destroyed, page, [ui] { delete ui; });
+    return page;
+}
+
+/// The fonts the designs were drawn in travel in the resource bundle with the images.
+void loadDesignFonts() {
+    for (const char* font : {":/design/fonts/inter-regular.ttf", ":/design/fonts/inter-semibold.ttf",
+                             ":/design/fonts/jetbrainsmono-regular.ttf",
+                             ":/design/fonts/jetbrainsmono-medium.ttf"}) {
+        QFontDatabase::addApplicationFont(QString::fromLatin1(font));
+    }
+}
+
+const Screen kScreens[] = {
+    {"Desktop assistant", &buildForm<Ui::MainShell>},
+    {"Component style guide", &buildForm<Ui::StyleGuide>},
+    {"One-sample t-test", &buildForm<Ui::OneSampleTTest>},
+    {"Two-sample t-test", &buildForm<Ui::TwoSampleTTest>},
+    {"One-sample, ready", &buildForm<Ui::OneSampleReady>},
+    {"One-sample, edited", &buildForm<Ui::OneSampleEdited>},
+    {"One-sample, input error", &buildForm<Ui::OneSampleInputError>},
+};
+
+} // namespace
+
+QStringList DesignPreview::screenNames() {
+    QStringList names;
+    for (const Screen& screen : kScreens) {
+        names << QString::fromLatin1(screen.label);
+    }
+    return names;
+}
+
+DesignPreview::DesignPreview(QWidget* parent) : QDialog(parent) {
+    setWindowTitle(QStringLiteral("Design preview"));
+    resize(1120, 820);
+    loadDesignFonts();
+
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(12, 12, 12, 12);
+    layout->setSpacing(8);
+
+    auto* header = new QHBoxLayout;
+    header->setSpacing(8);
+    auto* caption = new QLabel(QStringLiteral("Screen"));
+    screenBox_ = new QComboBox;
+    screenBox_->addItems(screenNames());
+    sizeLabel_ = new QLabel;
+    header->addWidget(caption);
+    header->addWidget(screenBox_, 1);
+    header->addWidget(sizeLabel_);
+    layout->addLayout(header);
+
+    scroll_ = new QScrollArea;
+    scroll_->setWidgetResizable(false);
+    scroll_->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    layout->addWidget(scroll_, 1);
+
+    connect(screenBox_, &QComboBox::currentIndexChanged, this, &DesignPreview::showScreen);
+    showScreen(0);
+}
+
+void DesignPreview::showScreen(int index) {
+    if (index < 0 || index >= static_cast<int>(sizeof(kScreens) / sizeof(kScreens[0]))) {
+        return;
+    }
+    QWidget* page = kScreens[index].build();
+    scroll_->setWidget(page);
+    scroll_->setWidgetResizable(false);
+    sizeLabel_->setText(QStringLiteral("%1 \u00b7 %2").arg(page->width()).arg(page->height()));
+}
+
+} // namespace sigmos::ui
