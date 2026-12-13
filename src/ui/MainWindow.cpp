@@ -284,12 +284,22 @@ bool MainWindow::compareScreens(const QString& directory) {
                 continue;
             }
             qint64 moved = 0;
+            // Where the pixels moved, not only how many: a caret, a scrollbar and a redrawn chart all
+            // look the same in a count and nothing alike in a rectangle.
+            int left_ = fresh.width();
+            int right_ = -1;
+            int top_ = fresh.height();
+            int bottom_ = -1;
             for (int y = 0; y < fresh.height(); ++y) {
                 const auto* left = reinterpret_cast<const QRgb*>(fresh.constScanLine(y));
                 const auto* right = reinterpret_cast<const QRgb*>(baseline.constScanLine(y));
                 for (int x = 0; x < fresh.width(); ++x) {
                     if (channelDistance(left[x], right[x]) > kChannelTolerance) {
                         ++moved;
+                        left_ = std::min(left_, x);
+                        right_ = std::max(right_, x);
+                        top_ = std::min(top_, y);
+                        bottom_ = std::max(bottom_, y);
                     }
                 }
             }
@@ -298,7 +308,9 @@ bool MainWindow::compareScreens(const QString& directory) {
                 100.0 * static_cast<double>(moved) / (static_cast<double>(fresh.width()) * fresh.height());
             if (share > kMaxMovedPercent) {
                 std::cerr << "sigmos screenshots: " << name.toStdString() << " moved ("
-                          << QString::number(share, 'f', 3).toStdString() << "% of the pixels)\n";
+                          << QString::number(share, 'f', 3).toStdString() << "% of the pixels, "
+                          << moved << " px in x=" << left_ << ".." << right_ << ", y=" << top_
+                          << ".." << bottom_ << ")\n";
                 ok = false;
             }
         }
