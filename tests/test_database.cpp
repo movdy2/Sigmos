@@ -5,7 +5,10 @@
 #include "Session.h"
 #include "StudyContent.h"
 
+#include <sqlite3.h>
+
 #include <cstdio>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -188,6 +191,91 @@ void testFileDatabase() {
     std::remove((path + "-shm").c_str());
 }
 
+void testSettings() {
+    sigmos::data::Database db;
+    std::string error;
+    check(db.open(":memory:", &error), "open for settings " + error);
+
+    std::string value = "not cleared";
+    check(!db.setting("ui.lastPage", value), "a key that was never written is missing");
+    check(value == "not cleared", "a missing key does not touch the caller's string");
+
+    check(db.setSetting("ui.lastPage", "3", &error), "write a preference " + error);
+    check(db.setting("ui.lastPage", value), "read it back");
+    checkText(value, "3", "the preference round-trips");
+
+    check(db.setSetting("ui.lastPage", "5", &error), "overwrite a preference " + error);
+    check(db.setting("ui.lastPage", value), "read the overwritten preference");
+    checkText(value, "5", "writing twice replaces, it does not append");
+
+    check(db.setSetting("ui.geometry", "", &error), "an empty value is stored " + error);
+    value = "not cleared";
+    check(db.setting("ui.geometry", value), "an empty value comes back");
+    check(value.empty(), "an empty value comes back empty");
+}
+
+/// A file written by an older build has to survive the upgrade, and the old bytes have to be kept.
+void testMigrationBackup() {
+    const std::string path = "/tmp/sigmos_test_migration.db";
+    for (const char* suffix : {"", "-wal", "-shm", ".v3.bak"}) {
+        std::remove((path + suffix).c_str());
+    }
+
+    // Write a v4 file with one run, then make it look like a v3 file: no settings table.
+    {
+        sigmos::data::Database db;
+        std::string error;
+        check(db.open(path, &error), "open the file to seed " + error);
+        sigmos::Session session;
+        session.addRun("Calculator", "2+2", "4", true);
+        check(db.saveSession(session, &error), "save a run " + error);
+        check(db.migrationBackup().empty(), "a current file is not copied");
+    }
+    int altered = 1;
+    {
+        sqlite3* raw = nullptr;
+        check(sqlite3_open(path.c_str(), &raw) == SQLITE_OK, "open the file directly");
+        altered = sqlite3_exec(raw,
+                               "DROP TABLE settings;"
+                               "UPDATE meta SET value = '3' WHERE key = 'schema_version';",
+                               nullptr, nullptr, nullptr);
+        sqlite3_close(raw);
+    }
+    check(altered == SQLITE_OK, "the file can be made to look like v3");
+
+    {
+        sigmos::data::Database db;
+        std::string error;
+        check(db.open(path, &error), "migrate the v3 file " + error);
+        check(db.schemaVersion() == sigmos::data::kSchemaVersion, "the migrated file is current");
+        checkText(db.migrationBackup(), path + ".v3.bak", "the old file was copied first");
+        check(std::ifstream(path + ".v3.bak").good(), "the copy is on disk");
+
+        sigmos::Session session;
+        check(db.loadSession(session, &error), "the migrated file still loads " + error);
+        check(session.runCount() == 1, "the run survived the migration");
+        checkText(session.runs()[0].result, "4", "the run's result survived the migration");
+
+        std::string value;
+        check(db.setSetting("ui.lastPage", "2", &error), "the new table works after migrating");
+        check(db.setting("ui.lastPage", value), "read a preference after migrating");
+        checkText(value, "2", "the preference round-trips in the migrated file");
+
+        // The backup holds the old version, not the new one.
+        sigmos::data::Database old;
+        check(old.open(path + ".v3.bak", &error), "the backup opens " + error);
+        check(old.schemaVersion() == sigmos::data::kSchemaVersion,
+              "opening the backup migrates the copy, not the original");
+        sigmos::Session fromBackup;
+        check(old.loadSession(fromBackup, &error), "the backup holds the session");
+        check(fromBackup.runCount() == 1, "the backup holds the run");
+    }
+
+    for (const char* suffix : {"", "-wal", "-shm", ".v3.bak"}) {
+        std::remove((path + suffix).c_str());
+    }
+}
+
 void testErrors() {
     sigmos::data::Database closed;
     std::string error;
@@ -219,6 +307,8 @@ int main() {
     testCatalogueRoundTrip();
     testSessionRoundTrip();
     testFileDatabase();
+    testSettings();
+    testMigrationBackup();
     testErrors();
 
     if (failures == 0) {

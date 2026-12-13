@@ -75,8 +75,10 @@ equations, notes, title, last export) and the course content (the formula sheet 
 variables, the chapters with their objectives, sections, points and formula links) in a single
 SQLite file, `$XDG_DATA_HOME/sigmos/sigmos.db`. The compiled catalogue seeds it; the signature of
 the catalogue decides when the stored copy is rewritten, so a corrected chapter reaches the
-database without touching the student's runs. SQLite 3.38.2 is vendored in `third_party/`, so the
-build needs no system package.
+database without touching the student's runs. A `settings` table holds what the interface should
+remember (the page the last session ended on and the window size), and an older file is copied to
+`<name>.v<old>.bak` before a schema migration touches it. SQLite 3.38.2 is vendored in
+`third_party/`, so the build needs no system package.
 
 ## Build
 

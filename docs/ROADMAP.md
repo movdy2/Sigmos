@@ -84,6 +84,13 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P2 — product
 
+- [x] **Preferences, and a copy before every migration.** Schema v4 adds a `settings` table;
+      `Database::setting`/`setSetting` read and write it, the window restores the page and the
+      geometry it closed on (`MainWindow::restoreUiState`/`saveUiState`) and writes them back in
+      `closeEvent`. Before an older file is upgraded, `open()` copies it to `<name>.v<old>.bak` and
+      `migrationBackup()` says where it went. `test_database` covers the round-trip, a real v3→v4
+      upgrade that keeps its runs, and the copy itself.
+
 - [x] **Workbook export.** `src/core/XlsWriter` writes a real `.xlsx`: a stored ZIP with the five
       package parts, inline strings, numbers as numbers and one bold cell format, no third-party
       library. `Report::sessionWorkbook` lays out three sheets — the activity log (id as a number,
