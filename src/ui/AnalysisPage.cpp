@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QTextStream>
 
 #include <cmath>
@@ -28,6 +29,23 @@ QString number(double value) {
 
 QString pText(double p) {
     return QString::fromStdString(Format::pValue(p));
+}
+
+/// A right-aligned column of four decimals, so the residuals table lines up in a monospaced edit.
+QString column(double value) {
+    return QString::fromStdString(Format::fixed(value, 4)).rightJustified(10);
+}
+
+QString residualsText(const std::vector<sigmos::ResidualRow>& rows) {
+    QString text = QStringLiteral("%1%2%3%4").arg(QStringLiteral("x").rightJustified(10),
+                                                  QStringLiteral("y").rightJustified(10),
+                                                  QStringLiteral("yhat").rightJustified(10),
+                                                  QStringLiteral("e").rightJustified(10));
+    for (const sigmos::ResidualRow& row : rows) {
+        text += QStringLiteral("\n%1%2%3%4")
+                    .arg(column(row.x), column(row.y), column(row.fitted), column(row.residual));
+    }
+    return text;
 }
 
 QString tailName(int index) {
@@ -97,6 +115,8 @@ void AnalysisPage::showModel(int index) {
     ui_->effectValue->setText(QStringLiteral("\u2014"));
     ui_->decisionBadge->setText(QStringLiteral("AWAITING INPUT"));
     ui_->interpretationText->setText(QStringLiteral("Pick a model, fill its inputs and run it."));
+    ui_->residualCaption->setVisible(false);
+    ui_->residualTable->setVisible(false);
 
     switch (index) {
     case 1:
@@ -126,6 +146,8 @@ void AnalysisPage::refresh() {
 
 void AnalysisPage::showError(const QString& text) {
     lastValid_ = false;
+    ui_->residualTable->setVisible(false);
+    ui_->residualCaption->setVisible(false);
     ui_->analysisError->setText(text);
     setBadge(ui_->statusBadge, QStringLiteral("INPUT ERROR"), QStringLiteral("error"));
     emit statusChanged(QStringLiteral("INPUT ERROR \u00b7 %1").arg(text), QStringLiteral("error"));
@@ -435,6 +457,10 @@ void AnalysisPage::runRegression() {
                         number(result.standardError)),
                result.slopeSignificant);
 
+    ui_->residualTable->setPlainText(residualsText(result.residuals));
+    ui_->residualCaption->setVisible(true);
+    ui_->residualTable->setVisible(true);
+
     report_ << QStringLiteral("## Linear regression")
             << QStringLiteral("- y = %1 + %2 x").arg(number(result.intercept),
                                                      number(result.slope))
@@ -443,7 +469,13 @@ void AnalysisPage::runRegression() {
                    .arg(number(result.slopeStandardError), number(result.tStatistic),
                         pText(result.pValue))
             << QStringLiteral("- CI for the slope [%1, %2]")
-                   .arg(number(result.slopeCiLower), number(result.slopeCiUpper));
+                   .arg(number(result.slopeCiLower), number(result.slopeCiUpper))
+            << QStringLiteral("- residuals (x, y, yhat, e):");
+    for (const sigmos::ResidualRow& row : result.residuals) {
+        report_ << QStringLiteral("  - %1, %2, %3, %4")
+                       .arg(number(row.x), number(row.y), number(row.fitted),
+                            number(row.residual));
+    }
 }
 
 void AnalysisPage::reset() {
