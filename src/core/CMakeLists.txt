@@ -2,6 +2,7 @@ add_library(sigmos_core STATIC
     Format.cpp
     Stats.cpp
     Estimation.cpp
+    Sampling.cpp
     Inference.cpp
     CsvData.cpp
     CurvePlot.cpp

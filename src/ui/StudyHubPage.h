@@ -1,8 +1,10 @@
 #pragma once
-// Study Hub: the dashboard the workbench opens on. Three tabs — the course chapters in book
-// order (Walpole 9e), the MATH 105 formula solver, and the overview with the areas and the
-// activity log. All content and maths come from sigmos_core.
+// Study Hub: the dashboard the workbench opens on. Four tabs — the course chapters in book order
+// (Walpole 9e), the MATH 105 formula solver, the overview with the areas and the activity log, and
+// the chapter 8 sampling tables (t beside z, chi-square, F) that the engine computes. All content
+// and maths come from sigmos_core.
 #include "FormulaSheet.h"
+#include "Sampling.h"
 #include "Session.h"
 #include "StudyContent.h"
 
@@ -46,6 +48,9 @@ public:
     void clearActivity();
     void solve();
     void resetSolver();
+
+    /// Recomputes the chapter 8 table from the alpha, the F denominator and the row count.
+    void refreshTables();
 
 signals:
     void navigateRequested(int pageIndex);

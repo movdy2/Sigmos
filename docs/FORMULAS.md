@@ -146,6 +146,18 @@ Box–Muller normals, Bernoulli sums for the binomial, Knuth's method for the Po
 transform (bisection on the CDF) for the continuous kinds, so the panel and
 `tests/test_distributions.cpp` see the same draws for the same seed.
 
+## Sampling distributions (chapter 8)
+
+| Row of the table | Formula | Reads |
+|---|---|---|
+| t | `t_{α/2, ν}` from the t distribution | a mean with an estimated σ at small `n` |
+| z | `z_{α/2} = 1.95996...` at 95 % | the limit the t row approaches |
+| chi-square | `χ²_{α, ν}` from the χ² distribution, `ν = n − 1` | a variance or a goodness of fit |
+| F | `F_{α}(ν₁, ν₂)` from the F distribution | a ratio of two variances |
+
+`sigmos_cli --tables --rows 4` prints `t(0.975) = 12.7062, 4.3027, 3.1824, 2.7764` beside
+`z = 1.9600` and `χ²(0.95) = 3.8415, 5.9915, 7.8147, 9.4877` with `F(0.95, ν, 6)`.
+
 ## Estimation (chapter 9)
 
 | Quantity | Formula | Notes |
