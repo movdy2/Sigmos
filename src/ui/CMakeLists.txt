@@ -43,15 +43,12 @@ add_library(sigmos_ui STATIC
     NotesPage.cpp
     SessionPage.cpp
     MainWindow.cpp
-    DesignPreview.cpp
     ${SIGMOS_FORMS}
+    # The preview sits beside the forms it builds: AUTOUIC looks for a form in the directory of the
+    # source that includes its header.
+    design/DesignPreview.cpp
     ${SIGMOS_DESIGN_FORMS}
 )
-# AUTOUIC looks for a form beside the source that includes its header; the design screens live one
-# directory down, so the dialog names that directory as a search path.
-set_source_files_properties(DesignPreview.cpp PROPERTIES
-    AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/design")
-
 target_include_directories(sigmos_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src/data)
 target_link_libraries(sigmos_ui PUBLIC sigmos_core sigmos_data Qt6::Widgets Qt6::PrintSupport)
 file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}" SIGMOS_SOURCE_PATH)

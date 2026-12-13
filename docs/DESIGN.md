@@ -58,8 +58,10 @@ every child lands inside its parent.
 
 The forms are listed in `src/ui/CMakeLists.txt` (`SIGMOS_DESIGN_FORMS`) and compiled by AUTOUIC;
 `figma/design.qrc` is compiled by AUTORCC, so no image or font has to be found at run time.
-`DesignPreview` (Help → Design preview…) builds each form with its generated `Ui::` class and shows it
-in a scroll area, with the screen's size beside the selector and the design's fonts registered.
+`src/ui/design/DesignPreview.cpp` (Help → Design preview…) builds each form with its generated `Ui::`
+class and shows it in a scroll area, with the screen's size beside the selector and the design's fonts
+registered. It sits beside the forms because AUTOUIC looks for a form in the directory of the source
+that includes its header.
 
 The screens are reference forms, not the running interface: they carry the design's own English
 text, so they are excluded from the Arabic translation guard, and they hold no logic.

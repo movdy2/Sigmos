@@ -1,6 +1,6 @@
 #include "MainWindow.h"
 
-#include "DesignPreview.h"
+#include "design/DesignPreview.h"
 #include "DistributionChart.h"
 #include "LatexPreview.h"
 #include "ProbabilityChart.h"
