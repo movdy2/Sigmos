@@ -145,6 +145,38 @@ std::string probabilityMarkdown(const DistributionSpec& spec, const ProbabilityR
     return out.str();
 }
 
+namespace {
+
+/// RFC 4180: quote a field that would otherwise break the row, and double its quotes.
+std::string csvField(const std::string& value) {
+    if (value.find_first_of(",\"\n\r") == std::string::npos) {
+        return value;
+    }
+    std::string quoted = "\"";
+    for (char character : value) {
+        if (character == '"') {
+            quoted.push_back('"');
+            quoted.push_back('"');
+        } else {
+            quoted += character;
+        }
+    }
+    quoted += '"';
+    return quoted;
+}
+
+} // namespace
+
+std::string runsCsv(const Session& session) {
+    std::ostringstream out;
+    out << "id,area,input,result,valid\n";
+    for (const RunRecord& run : session.runs()) {
+        out << run.id << ',' << csvField(run.area) << ',' << csvField(run.description) << ','
+            << csvField(run.result) << ',' << (run.valid ? "true" : "false") << '\n';
+    }
+    return out.str();
+}
+
 std::string sessionMarkdown(const Session& session, const std::string& generated) {
     std::ostringstream out;
     out << "# SIGMOS \u2014 session report\n\n";
