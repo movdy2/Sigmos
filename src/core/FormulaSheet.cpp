@@ -411,13 +411,14 @@ std::vector<Formula> formulaSheet() {
         formulas.push_back(formula);
     }
 
-    // --- the probability and estimation half of the course, from the cheat sheet -----------------
+    // --- the revision sheet: the cheat sheet's formulas that the book chapters do not carry -------
     {
         Formula formula;
         formula.id = "complement-rule";
         formula.chapter = "Probability";
         formula.title = "Complement rule";
         formula.note = "The chance an event does not happen is one minus the chance it does.";
+        formula.fromBook = false;
         formula.variables = {variable("pA", "P(A)", "", 0.35),
                              variable("pNotA", "P(not A)", "", 0.65)};
         formula.forms = {{"pA", "1 - pNotA"}, {"pNotA", "1 - pA"}};
@@ -425,40 +426,11 @@ std::vector<Formula> formulaSheet() {
     }
     {
         Formula formula;
-        formula.id = "addition-rule";
-        formula.chapter = "Probability";
-        formula.title = "Addition rule";
-        formula.note = "Union of two events; subtract the overlap once.";
-        formula.variables = {variable("pUnion", "P(A or B)", "", 0.7),
-                             variable("pA", "P(A)", "", 0.5),
-                             variable("pB", "P(B)", "", 0.4),
-                             variable("pBoth", "P(A and B)", "", 0.2)};
-        formula.forms = {{"pUnion", "pA + pB - pBoth"},
-                         {"pBoth", "pA + pB - pUnion"},
-                         {"pA", "pUnion - pB + pBoth"},
-                         {"pB", "pUnion - pA + pBoth"}};
-        formulas.push_back(formula);
-    }
-    {
-        Formula formula;
-        formula.id = "conditional-probability";
-        formula.chapter = "Probability";
-        formula.title = "Conditional probability";
-        formula.note = "P(A | B) divides the joint chance by the chance of the condition.";
-        formula.variables = {variable("pAgivenB", "P(A | B)", "", 0.5),
-                             variable("pBoth", "P(A and B)", "", 0.2),
-                             variable("pB", "P(B)", "", 0.4)};
-        formula.forms = {{"pAgivenB", "pBoth/pB"},
-                         {"pBoth", "pAgivenB*pB"},
-                         {"pB", "pBoth/pAgivenB"}};
-        formulas.push_back(formula);
-    }
-    {
-        Formula formula;
-        formula.id = "bayes-theorem";
+        formula.id = "bayes-two-cases";
         formula.chapter = "Probability";
         formula.title = "Bayes' theorem (two cases)";
-        formula.note = "Reverses a conditional probability through the law of total probability.";
+        formula.note = "Reverses a conditional through the law of total probability, in two branches.";
+        formula.fromBook = false;
         formula.variables = {variable("pBgivenA", "P(B | A)", "", 0.2686567),
                              variable("pAgivenB", "P(A | B)", "", 0.9),
                              variable("pB", "P(B)", "", 0.02),
@@ -469,22 +441,11 @@ std::vector<Formula> formulaSheet() {
     }
     {
         Formula formula;
-        formula.id = "binomial-mean";
-        formula.chapter = "Distributions";
-        formula.title = "Binomial mean";
-        formula.note = "Expected successes in n independent trials with probability p.";
-        formula.variables = {variable("mu", "mean", "count", 18.0),
-                             variable("n", "trials", "count", 36.0),
-                             variable("p", "success probability", "", 0.5)};
-        formula.forms = {{"mu", "n*p"}, {"n", "mu/p"}, {"p", "mu/n"}};
-        formulas.push_back(formula);
-    }
-    {
-        Formula formula;
         formula.id = "binomial-variance";
         formula.chapter = "Distributions";
         formula.title = "Binomial variance";
-        formula.note = "n p (1 - p); the spread grows with p until p = 0.5.";
+        formula.note = "n p (1 - p); the spread is widest at p = 0.5.";
+        formula.fromBook = false;
         formula.variables = {variable("var", "variance", "", 9.0),
                              variable("n", "trials", "count", 36.0),
                              variable("p", "success probability", "", 0.5)};
@@ -497,6 +458,7 @@ std::vector<Formula> formulaSheet() {
         formula.chapter = "Distributions";
         formula.title = "Uniform mean";
         formula.note = "The midpoint of the interval.";
+        formula.fromBook = false;
         formula.variables = {variable("mu", "mean", "", 5.0),
                              variable("a", "lower bound", "", 0.0),
                              variable("b", "upper bound", "", 10.0)};
@@ -509,6 +471,7 @@ std::vector<Formula> formulaSheet() {
         formula.chapter = "Distributions";
         formula.title = "Exponential CDF";
         formula.note = "P(X <= x) for the exponential with mean theta.";
+        formula.fromBook = false;
         formula.variables = {variable("F", "P(X <= x)", "", 0.3934693),
                              variable("x", "query point", "", 1.0),
                              variable("theta", "mean theta", "", 2.0)};
@@ -519,10 +482,11 @@ std::vector<Formula> formulaSheet() {
     }
     {
         Formula formula;
-        formula.id = "correlation";
+        formula.id = "correlation-coefficient";
         formula.chapter = "Inference";
         formula.title = "Correlation coefficient";
         formula.note = "Covariance scaled by the two standard deviations; between -1 and 1.";
+        formula.fromBook = false;
         formula.variables = {variable("rho", "correlation", "", 0.8),
                              variable("cov", "covariance", "", 4.8),
                              variable("sigmax", "SD of X", "", 2.0),
@@ -536,8 +500,9 @@ std::vector<Formula> formulaSheet() {
         Formula formula;
         formula.id = "ci-half-width";
         formula.chapter = "Inference";
-        formula.title = "Confidence interval half-width for a mean";
+        formula.title = "Confidence interval half-width";
         formula.note = "The margin of error of xbar +/- z sigma / sqrt(n).";
+        formula.fromBook = false;
         formula.variables = {variable("E", "margin of error", "score", 3.153055),
                              variable("z", "critical value", "", 1.96),
                              variable("sigma", "population SD", "score", 9.6521648),
