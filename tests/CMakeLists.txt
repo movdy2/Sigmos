@@ -1,8 +1,10 @@
+file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}" SIGMOS_SOURCE_PATH)
+
 function(sigmos_add_test name)
     add_executable(${name} ${name}.cpp)
     target_link_libraries(${name} PRIVATE sigmos_core ${ARGN})
     sigmos_enable_warnings(${name})
-    target_compile_definitions(${name} PRIVATE SIGMOS_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_compile_definitions(${name} PRIVATE SIGMOS_SOURCE_DIR="${SIGMOS_SOURCE_PATH}")
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 

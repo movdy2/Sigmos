@@ -4,6 +4,7 @@
 #include "FormulaSheet.h"
 #include "Session.h"
 #include "StudyContent.h"
+#include "temp_path.h"
 
 #include <sqlite3.h>
 
@@ -163,7 +164,7 @@ void testSessionRoundTrip() {
 }
 
 void testFileDatabase() {
-    const std::string path = "/tmp/sigmos_test_database.db";
+    const std::string path = sigmosTestPath("sigmos_test_database.db");
     std::remove(path.c_str());
     std::remove((path + "-wal").c_str());
     std::remove((path + "-shm").c_str());
@@ -216,7 +217,7 @@ void testSettings() {
 
 /// A file written by an older build has to survive the upgrade, and the old bytes have to be kept.
 void testMigrationBackup() {
-    const std::string path = "/tmp/sigmos_test_migration.db";
+    const std::string path = sigmosTestPath("sigmos_test_migration.db");
     for (const char* suffix : {"", "-wal", "-shm", ".v3.bak"}) {
         std::remove((path + suffix).c_str());
     }

@@ -1,5 +1,6 @@
 // CSV ingestion + sample summary tests (no Qt).
 #include "CsvData.h"
+#include "temp_path.h"
 
 #include <cmath>
 #include <fstream>
@@ -157,7 +158,7 @@ void testShippedLab04Dataset() {
     CHECK(!error.empty());
 
     // A stray empty file is an error, not an empty sample.
-    const std::string emptyPath = "/tmp/sigmos_empty_test.csv";
+    const std::string emptyPath = sigmosTestPath("sigmos_empty_test.csv");
     std::ofstream(emptyPath).close();
     CHECK(!sigmos::readTextFile(emptyPath, ignored, error));
 }

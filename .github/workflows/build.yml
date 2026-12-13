@@ -295,3 +295,51 @@ jobs:
             echo "::error::${line}"
           done || true
           tail -40 ctest.log
+
+  # The workbench also ships as a Windows build, so it is compiled there on every push. The failure
+  # text is turned into annotations: the job log download is not reachable from the review, but
+  # annotations are, and a broken Windows build has to say why.
+  windows:
+    name: workbench (Windows, MSVC)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6.5 LTS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          arch: win64_msvc2019_64
+          cache: true
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 2>&1 | Tee-Object -FilePath configure.log
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content configure.log | Select-Object -Last 40 |
+              ForEach-Object { Write-Host "::error::$_" }
+            exit 1
+          }
+
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 2>&1 | Tee-Object -FilePath cmake-build.log
+          if ($LASTEXITCODE -ne 0) {
+            Select-String -Path cmake-build.log -Pattern 'error|Error' |
+              Select-Object -First 30 |
+              ForEach-Object { Write-Host "::error::$($_.Line)" }
+            exit 1
+          }
+
+      - name: Tests
+        shell: pwsh
+        run: |
+          ctest --test-dir build -C Release --output-on-failure 2>&1 | Tee-Object -FilePath ctest.log
+          if ($LASTEXITCODE -ne 0) {
+            Select-String -Path ctest.log -Pattern 'Failed|Failure|smoke:' |
+              Select-Object -First 30 |
+              ForEach-Object { Write-Host "::error::$($_.Line)" }
+            exit 1
+          }
