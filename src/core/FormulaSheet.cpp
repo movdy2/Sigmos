@@ -1,0 +1,355 @@
+#include "FormulaSheet.h"
+
+#include "Calculator.h"
+
+#include <algorithm>
+#include <exception>
+#include <cctype>
+#include <cmath>
+#include <set>
+
+namespace sigmos {
+namespace {
+
+bool isIdentifierStart(char character) {
+    return std::isalpha(static_cast<unsigned char>(character)) != 0 || character == '_';
+}
+
+bool isIdentifierChar(char character) {
+    return std::isalnum(static_cast<unsigned char>(character)) != 0 || character == '_';
+}
+
+/// Functions and constants that survive substitution: the evaluator understands them.
+const std::set<std::string>& reservedWords() {
+    static const std::set<std::string> words = {"sqrt", "abs", "exp", "ln",  "log", "log2", "sin",
+                                                "cos",  "tan", "asin", "acos", "atan", "pi",  "e",
+                                                "ans"};
+    return words;
+}
+
+std::string number(double value) {
+    std::string text = Calculator::formatResult(value);
+    return "(" + text + ")";
+}
+
+/// Replaces every known symbol with its number; returns false when one is missing and
+/// writes the symbol into `missing`.
+bool substitute(const std::string& expression, const std::map<std::string, double>& known,
+                std::string& filled, std::string& missing) {
+    filled.clear();
+    std::size_t index = 0;
+    while (index < expression.size()) {
+        const char current = expression[index];
+        if (isIdentifierStart(current)) {
+            std::size_t end = index;
+            while (end < expression.size() && isIdentifierChar(expression[end])) {
+                ++end;
+            }
+            const std::string token = expression.substr(index, end - index);
+            index = end;
+            if (reservedWords().count(token) > 0) {
+                filled += token;
+                continue;
+            }
+            const auto found = known.find(token);
+            if (found == known.end()) {
+                if (missing.empty()) {
+                    missing = token;
+                }
+                return false;
+            }
+            filled += number(found->second);
+            continue;
+        }
+        filled += current;
+        ++index;
+    }
+    return true;
+}
+
+const FormulaForm* findForm(const Formula& formula, const std::string& unknown) {
+    for (const FormulaForm& form : formula.forms) {
+        if (form.symbol == unknown) {
+            return &form;
+        }
+    }
+    return nullptr;
+}
+
+FormulaVariable variable(const std::string& symbol, const std::string& name,
+                         const std::string& unit, double value) {
+    FormulaVariable entry;
+    entry.symbol = symbol;
+    entry.name = name;
+    entry.unit = unit;
+    entry.value = value;
+    return entry;
+}
+
+} // namespace
+
+std::vector<Formula> formulaSheet() {
+    std::vector<Formula> formulas;
+
+    {
+        Formula formula;
+        formula.id = "standard-error";
+        formula.chapter = "Descriptive";
+        formula.title = "Standard error of the mean";
+        formula.note = "How far a sample mean is expected to sit from the population mean.";
+        formula.variables = {variable("SE", "standard error", "score", 1.6087),
+                             variable("s", "sample standard deviation", "score", 9.6522),
+                             variable("n", "sample size", "count", 36.0)};
+        formula.forms = {{"SE", "s/sqrt(n)"}, {"s", "SE*sqrt(n)"}, {"n", "(s/SE)^2"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "z-statistic";
+        formula.chapter = "Inference";
+        formula.title = "One-sample Z statistic";
+        formula.note = "Used when the population standard deviation sigma is known.";
+        formula.variables = {variable("z", "Z statistic", "", 2.7454981),
+                             variable("xbar", "sample mean", "score", 82.4166667),
+                             variable("mu0", "hypothesised mean", "score", 78.0),
+                             variable("sigma", "population SD", "score", 9.6521648),
+                             variable("n", "sample size", "count", 36.0)};
+        formula.forms = {{"z", "(xbar - mu0)/(sigma/sqrt(n))"},
+                         {"xbar", "mu0 + z*sigma/sqrt(n)"},
+                         {"mu0", "xbar - z*sigma/sqrt(n)"},
+                         {"sigma", "(xbar - mu0)*sqrt(n)/z"},
+                         {"n", "((z*sigma)/(xbar - mu0))^2"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "t-statistic";
+        formula.chapter = "Inference";
+        formula.title = "One-sample t statistic";
+        formula.note = "Used when sigma is unknown and s estimates it; df = n - 1.";
+        formula.variables = {variable("t", "t statistic", "", 2.7454981),
+                             variable("xbar", "sample mean", "score", 82.4166667),
+                             variable("mu0", "hypothesised mean", "score", 78.0),
+                             variable("s", "sample SD", "score", 9.6521648),
+                             variable("n", "sample size", "count", 36.0)};
+        formula.forms = {{"t", "(xbar - mu0)/(s/sqrt(n))"},
+                         {"xbar", "mu0 + t*s/sqrt(n)"},
+                         {"mu0", "xbar - t*s/sqrt(n)"},
+                         {"s", "(xbar - mu0)*sqrt(n)/t"},
+                         {"n", "((t*s)/(xbar - mu0))^2"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "margin-of-error";
+        formula.chapter = "Inference";
+        formula.title = "Margin of error of a mean";
+        formula.note = "Half-width of the confidence interval: critical value times the standard error.";
+        formula.variables = {variable("moe", "margin of error", "score", 3.2658227),
+                             variable("crit", "critical value (z* or t*)", "", 2.0301079),
+                             variable("s", "standard deviation", "score", 9.6521648),
+                             variable("n", "sample size", "count", 36.0)};
+        formula.forms = {{"moe", "crit*s/sqrt(n)"},
+                         {"crit", "moe*sqrt(n)/s"},
+                         {"s", "moe*sqrt(n)/crit"},
+                         {"n", "(crit*s/moe)^2"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "confidence-interval";
+        formula.chapter = "Inference";
+        formula.title = "Confidence interval for a mean";
+        formula.note = "The interval is the sample mean plus or minus the margin of error.";
+        formula.variables = {variable("low", "lower bound", "score", 79.1508439),
+                             variable("high", "upper bound", "score", 85.6824894),
+                             variable("xbar", "sample mean", "score", 82.4166667),
+                             variable("moe", "margin of error", "score", 3.2658227)};
+        formula.forms = {{"low", "xbar - moe"},
+                         {"high", "xbar + moe"},
+                         {"xbar", "(low + high)/2"},
+                         {"moe", "high - xbar"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "standardise";
+        formula.chapter = "Distributions";
+        formula.title = "Standardise a normal observation";
+        formula.note = "Turns any normal variable into the standard normal Z.";
+        formula.variables = {variable("z", "standard score", "", 1.0),
+                             variable("x", "observation", "score", 115.0),
+                             variable("mu", "mean", "score", 100.0),
+                             variable("sigma", "standard deviation", "score", 15.0)};
+        formula.forms = {{"z", "(x - mu)/sigma"},
+                         {"x", "mu + z*sigma"},
+                         {"mu", "x - z*sigma"},
+                         {"sigma", "(x - mu)/z"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "binomial-mean";
+        formula.chapter = "Distributions";
+        formula.title = "Binomial mean";
+        formula.note = "For X ~ B(n, p) the expected number of successes is n p.";
+        formula.variables = {variable("mu", "expected successes", "count", 5.0),
+                             variable("n", "number of trials", "count", 10.0),
+                             variable("p", "success probability", "", 0.5)};
+        formula.forms = {{"mu", "n*p"}, {"n", "mu/p"}, {"p", "mu/n"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "binomial-sd";
+        formula.chapter = "Distributions";
+        formula.title = "Binomial standard deviation";
+        formula.note = "The variance of X ~ B(n, p) is n p (1 - p).";
+        formula.variables = {variable("sd", "standard deviation", "count", 1.5811388),
+                             variable("n", "number of trials", "count", 10.0),
+                             variable("p", "success probability", "", 0.5)};
+        formula.forms = {{"sd", "sqrt(n*p*(1 - p))"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "poisson-variance";
+        formula.chapter = "Distributions";
+        formula.title = "Poisson mean and variance";
+        formula.note = "For X ~ Poisson(lambda) the mean and the variance both equal lambda.";
+        formula.variables = {variable("lambda", "rate", "count", 3.0),
+                             variable("mu", "mean", "count", 3.0)};
+        formula.forms = {{"lambda", "mu"}, {"mu", "lambda"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "sample-size";
+        formula.chapter = "Inference";
+        formula.title = "Sample size for a target margin";
+        formula.note = "Rounds up in practice: you cannot take a fraction of an observation.";
+        formula.variables = {variable("n", "sample size", "count", 36.0),
+                             variable("crit", "critical value", "", 1.96),
+                             variable("sigma", "standard deviation", "score", 15.0),
+                             variable("moe", "target margin", "score", 4.9)};
+        formula.forms = {{"n", "(crit*sigma/moe)^2"},
+                         {"moe", "crit*sigma/sqrt(n)"},
+                         {"sigma", "moe*sqrt(n)/crit"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "cohens-d";
+        formula.chapter = "Descriptive";
+        formula.title = "Cohen's d (one sample)";
+        formula.note = "Effect size in standard-deviation units; 0.2 small, 0.5 medium, 0.8 large.";
+        formula.variables = {variable("d", "Cohen's d", "", 0.4575830),
+                             variable("xbar", "sample mean", "score", 82.4166667),
+                             variable("mu0", "reference mean", "score", 78.0),
+                             variable("s", "sample SD", "score", 9.6521648)};
+        formula.forms = {{"d", "(xbar - mu0)/s"},
+                         {"xbar", "mu0 + d*s"},
+                         {"mu0", "xbar - d*s"},
+                         {"s", "(xbar - mu0)/d"}};
+        formulas.push_back(formula);
+    }
+    {
+        Formula formula;
+        formula.id = "coefficient-of-variation";
+        formula.chapter = "Descriptive";
+        formula.title = "Coefficient of variation";
+        formula.note = "Relative spread in percent, so samples with different units compare.";
+        formula.variables = {variable("cv", "coefficient of variation", "%", 11.7110),
+                             variable("s", "sample SD", "score", 9.6521648),
+                             variable("xbar", "sample mean", "score", 82.4166667)};
+        formula.forms = {{"cv", "s/xbar*100"}, {"s", "cv*xbar/100"}, {"xbar", "s*100/cv"}};
+        formulas.push_back(formula);
+    }
+
+    return formulas;
+}
+
+std::vector<std::string> formulaChapters(const std::vector<Formula>& formulas) {
+    std::vector<std::string> chapters;
+    for (const Formula& formula : formulas) {
+        if (std::find(chapters.begin(), chapters.end(), formula.chapter) == chapters.end()) {
+            chapters.push_back(formula.chapter);
+        }
+    }
+    return chapters;
+}
+
+const Formula* findFormula(const std::vector<Formula>& formulas, const std::string& id) {
+    const auto found = std::find_if(formulas.begin(), formulas.end(),
+                                    [&id](const Formula& formula) { return formula.id == id; });
+    return found == formulas.end() ? nullptr : &*found;
+}
+
+std::vector<FormulaVariable> requiredInputs(const Formula& formula, const std::string& unknown) {
+    std::vector<FormulaVariable> inputs;
+    const FormulaForm* form = findForm(formula, unknown);
+    if (form == nullptr) {
+        return inputs;
+    }
+    for (const FormulaVariable& entry : formula.variables) {
+        if (entry.symbol == unknown) {
+            continue;
+        }
+        if (form->expression.find(entry.symbol) == std::string::npos) {
+            continue;   // the form does not read this symbol
+        }
+        inputs.push_back(entry);
+    }
+    return inputs;
+}
+
+std::string substitutionPreview(const Formula& formula, const std::string& unknown,
+                                const std::map<std::string, double>& known) {
+    const FormulaForm* form = findForm(formula, unknown);
+    if (form == nullptr) {
+        return {};
+    }
+    std::string filled;
+    std::string missing;
+    if (!substitute(form->expression, known, filled, missing)) {
+        return {};
+    }
+    return unknown + " = " + filled;
+}
+
+SolveResult solveFormula(const Formula& formula, const std::string& unknown,
+                         const std::map<std::string, double>& known) {
+    SolveResult result;
+    result.unknown = unknown;
+
+    const FormulaForm* form = findForm(formula, unknown);
+    if (form == nullptr) {
+        result.error = "This formula has no form solved for " + unknown + ".";
+        return result;
+    }
+    result.expression = unknown + " = " + form->expression;
+
+    std::string filled;
+    std::string missing;
+    if (!substitute(form->expression, known, filled, missing)) {
+        result.error = "A value for " + missing + " is required.";
+        return result;
+    }
+    result.substitution = unknown + " = " + filled;
+
+    try {
+        const double value = Calculator::evaluate(filled);
+        if (!std::isfinite(value)) {
+            result.error = "The substitution does not produce a finite number.";
+            return result;
+        }
+        result.ok = true;
+        result.value = value;
+        result.formatted = Calculator::formatResult(value);
+    } catch (const std::exception& error) {
+        result.error = error.what();
+    }
+    return result;
+}
+
+} // namespace sigmos

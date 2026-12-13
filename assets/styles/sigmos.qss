@@ -1090,3 +1090,291 @@ QScrollBar::sub-page:horizontal {
     background: transparent;
     width: 0px;
 }
+
+/* ------------------------------------------------------------- study hub ----- */
+
+QFrame#hubToolbar {
+    background: #282828;
+    border: none;
+    border-bottom: 1px solid #504945;
+}
+
+QLabel#hubTitle {
+    color: #ebdbb2;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+QLabel#hubSubtitle {
+    color: #928375;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+}
+
+QLabel#hubChip {
+    background: #20333b;
+    border: 1px solid #458588;
+    border-radius: 4px;
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 3px 8px;
+}
+
+QFrame#tileRuns,
+QFrame#tileEquations,
+QFrame#tileFormulas,
+QFrame#tileAreas {
+    background: #3c3836;
+    border: 1px solid #504945;
+    border-radius: 7px;
+}
+
+QLabel#tileRunsValue,
+QLabel#tileEquationsValue,
+QLabel#tileFormulasValue,
+QLabel#tileAreasValue {
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+QLabel#tileRunsCaption,
+QLabel#tileEquationsCaption,
+QLabel#tileFormulasCaption,
+QLabel#tileAreasCaption {
+    color: #928375;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QFrame#areasPanel,
+QFrame#activityPanel,
+QFrame#solverPanel,
+QFrame#notePanel {
+    background: #3c3836;
+    border: 1px solid #504945;
+    border-radius: 7px;
+}
+
+QLabel#areasTitle,
+QLabel#activityTitle,
+QLabel#solverTitle,
+QLabel#noteTitle {
+    color: #ebdbb2;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#areasChip,
+QLabel#activityChip,
+QLabel#solverChip {
+    color: #665c54;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+QFrame#cardHypothesis,
+QFrame#cardProbability,
+QFrame#cardNotes,
+QFrame#cardSession {
+    background: #32302f;
+    border: 1px solid #45403c;
+    border-radius: 7px;
+}
+
+QFrame#cardHypothesis:hover,
+QFrame#cardProbability:hover,
+QFrame#cardNotes:hover,
+QFrame#cardSession:hover {
+    border-color: #458588;
+}
+
+QLabel#cardHypothesisTag,
+QLabel#cardProbabilityTag,
+QLabel#cardNotesTag,
+QLabel#cardSessionTag {
+    color: #d79921;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#cardHypothesisTitle,
+QLabel#cardProbabilityTitle,
+QLabel#cardNotesTitle,
+QLabel#cardSessionTitle {
+    color: #ebdbb2;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+QLabel#cardHypothesisText,
+QLabel#cardProbabilityText,
+QLabel#cardNotesText,
+QLabel#cardSessionText {
+    color: #928375;
+    font-size: 10px;
+}
+
+QPushButton#btnOpenHypothesis,
+QPushButton#btnOpenProbability,
+QPushButton#btnOpenNotes,
+QPushButton#btnOpenSession,
+QPushButton#btnOpenArchive {
+    background: transparent;
+    border: 1px solid #504945;
+    border-radius: 5px;
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 4px 8px;
+}
+
+QPushButton#btnOpenHypothesis:hover,
+QPushButton#btnOpenProbability:hover,
+QPushButton#btnOpenNotes:hover,
+QPushButton#btnOpenSession:hover,
+QPushButton#btnOpenArchive:hover {
+    background: rgba(69, 133, 136, 40);
+    border-color: #458588;
+    color: #ebdbb2;
+}
+
+QListWidget#activityList {
+    background: #32302f;
+    alternate-background-color: #2f2d2c;
+    border: 1px solid #45403c;
+    border-radius: 6px;
+    color: #d5c4a1;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    outline: 0;
+    padding: 3px;
+}
+
+QListWidget#activityList::item {
+    padding: 4px 6px;
+    border-radius: 4px;
+}
+
+QListWidget#activityList::item:selected {
+    background: #458588;
+    color: #fbf1c7;
+}
+
+QPushButton#btnClearActivity {
+    background: transparent;
+    border: 1px solid #504945;
+    border-radius: 6px;
+    color: #a89984;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 5px 10px;
+}
+
+QPushButton#btnClearActivity:hover {
+    background: #32302f;
+    color: #fb4934;
+    border-color: #cc241d;
+}
+
+QLabel#solverHint {
+    color: #928374;
+    font-size: 10px;
+}
+
+QLabel#formulaText {
+    background: #28333b;
+    border: 1px solid #3f4b53;
+    border-radius: 6px;
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 11px;
+    padding: 8px 10px;
+}
+
+QLabel#unknownCaption,
+QLabel#solverInputCaption,
+QLabel#hintText {
+    color: #a89984;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+QPushButton#btnSolve {
+    background: #458588;
+    border: 1px solid #458588;
+    border-radius: 6px;
+    color: #fbf1c7;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 7px 14px;
+}
+
+QPushButton#btnSolve:hover {
+    background: #4f9a9d;
+    border-color: #83a598;
+}
+
+QPushButton#btnResetSolver {
+    background: #32302f;
+    border: 1px solid #458588;
+    border-radius: 6px;
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 6px 10px;
+}
+
+QPushButton#btnResetSolver:hover {
+    background: rgba(69, 133, 136, 40);
+    color: #ebdbb2;
+}
+
+QFrame#solverLcd {
+    background: #28333b;
+    border: 1px solid #3f4b53;
+    border-radius: 6px;
+}
+
+QLabel#solverResultCaption {
+    color: #5f7a86;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#solverResult {
+    color: #83a598;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 26px;
+    font-weight: 600;
+}
+
+QLabel#solverSubstitution {
+    color: #7b96a1;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 9px;
+}
+
+QLabel#noteText {
+    color: #d5c4a1;
+    font-size: 11px;
+}
