@@ -183,7 +183,14 @@ jobs:
           path: artefacts
 
       - name: List them
-        run: ls -l artefacts
+        run: find artefacts -type f -printf '%s\t%p\n' | sort -n
+
+      # When publishing fails the first question is always "may this token do that?", and the log
+      # that would answer it is not reachable from a review: print the answer instead.
+      - name: What the token may do
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api "repos/${{ github.repository }}" --jq '.permissions' || true
 
       - name: Create the release
         env:
@@ -194,19 +201,26 @@ jobs:
           notes=$(cat <<'NOTES'
           Three ways to run the workbench, built from this tag:
 
-          * **sigmos_*.deb** — Debian/Ubuntu: `sudo apt install ./sigmos_*.deb`, then Sigmos appears in the menu.
-          * **Sigmos-*.AppImage** — any x86-64 Linux: `chmod +x` and run it; nothing to install.
-          * **sigmos-*-windows-x64.zip** — unpack and run `Sigmos.exe`; the Qt libraries ride along.
+          * **sigmos_*.deb** - Debian/Ubuntu: `sudo apt install ./sigmos_*.deb`, then Sigmos appears in the menu.
+          * **Sigmos-*.AppImage** - any x86-64 Linux: `chmod +x` and run it; nothing to install.
+          * **sigmos-*-windows-x64.zip** - unpack and run `Sigmos.exe`; the Qt libraries ride along.
 
           Each download has a `.sha256` beside it. Every artefact was started headlessly with
           `--smoke` before it was published, so the pages in it build and both languages apply.
           NOTES
           )
-          set +e
-          gh release create "$tag" artefacts/* --title "Sigmos $tag" --notes "$notes"
-          created=$?
-          set -e
-          if [ $created -ne 0 ]; then
-            gh release upload "$tag" artefacts/* --clobber
+          files=(artefacts/*.deb artefacts/*.deb.sha256 artefacts/*.AppImage artefacts/*.AppImage.sha256
+                 artefacts/*-windows-x64.zip artefacts/*-windows-x64.zip.sha256)
+          # A step that fails silently costs a whole release: say what gh said.
+          if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" --notes "$notes" 2>&1); then
+            printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            if ! output=$(gh release upload "$tag" "${files[@]}" --clobber 2>&1); then
+              printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
+                echo "::error::${line}"
+              done
+              exit 1
+            fi
           fi
           gh release view "$tag" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
