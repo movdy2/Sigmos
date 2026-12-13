@@ -1,5 +1,9 @@
 # Sigmos — Math 105 Probability & Statistics workbench
 
+
+المشروع كان اهداء الى 🦤🧢 ولكنه انقرض في ظروف غامضه ونمتنه له كل خير
+
+
 **Sigmos** is a native C++20 + Qt 6 desktop workbench for the Math 105 (Probability & Statistics)
 project. It follows the layered architecture of the PHY104 *Physics Optical Assistant* and keeps
 none of its optics: the physics engine is replaced by a probability / inference engine, the
