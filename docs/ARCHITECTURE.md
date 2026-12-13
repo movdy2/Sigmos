@@ -118,6 +118,23 @@ the badge to `INPUT ERROR`, marks the offending fields (`fieldError`) and leaves
 chart untouched. Every valid run is appended to the session, which is what the Session page,
 the sidebar counters and the exported report read.
 
+## Resources
+
+Nothing the application draws is read from disk at run time: both bundles are compiled into the
+executable by AUTORCC, so an installed copy cannot lose a picture, and a build tree behaves like the
+package.
+
+| Bundle | Prefix | Holds |
+|---|---|---|
+| `assets/assets.qrc` | `/styles` | `sigmos.qss`, the one stylesheet the window loads |
+| `assets/assets.qrc` | `/icons` | `sigmos.svg`, the window and desktop icon |
+| `assets/design.qrc` | `/design` | the design's 47 pictures, 182 diagrams (`shapes/`) and four fonts (`fonts/`) |
+
+`assets/design` and `assets/fonts` came from the Figma export; the screens that paint them are the
+forms in `src/ui/design`, described in `docs/DESIGN.md`. The two bundles are carried by the executable
+target rather than by `sigmos_ui`: a static library's generated resource object is dropped by the
+linker unless something references it.
+
 ## Study Hub content
 
 `src/core/StudyContent.{h,cpp}` is the course text the Study hub renders: eleven chapters in the

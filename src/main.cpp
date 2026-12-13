@@ -18,6 +18,7 @@ int main(int argc, char* argv[]) {
     // painted pages with the baselines committed under tests/screenshots/baseline.
     bool smoke = false;
     bool checkDesignForms = false;
+    QString checkDesignScreenshots;
     QString screenshots;
     QString checkScreenshots;
     for (int index = 1; index < argc; ++index) {
@@ -26,14 +27,16 @@ int main(int argc, char* argv[]) {
             smoke = true;
         } else if (std::strcmp(argument, "--check-design-forms") == 0) {
             checkDesignForms = true;
+        } else if (std::strcmp(argument, "--check-design-screenshots") == 0 && index + 1 < argc) {
+            checkDesignScreenshots = QString::fromLocal8Bit(argv[++index]);
         } else if (std::strcmp(argument, "--screenshots") == 0 && index + 1 < argc) {
             screenshots = QString::fromLocal8Bit(argv[++index]);
         } else if (std::strcmp(argument, "--check-screenshots") == 0 && index + 1 < argc) {
             checkScreenshots = QString::fromLocal8Bit(argv[++index]);
         }
     }
-    const bool headless =
-        smoke || checkDesignForms || !screenshots.isEmpty() || !checkScreenshots.isEmpty();
+    const bool headless = smoke || checkDesignForms || !screenshots.isEmpty()
+                          || !checkScreenshots.isEmpty() || !checkDesignScreenshots.isEmpty();
     if (headless) {
         // Every headless mode renders the same window twice and compares it: the report preview
         // prints the time, so the clock is pinned instead of being read.
@@ -91,6 +94,10 @@ int main(int argc, char* argv[]) {
     }
     if (!checkScreenshots.isEmpty()) {
         return window.compareScreens(checkScreenshots) ? 0 : 1;
+    }
+    if (!checkDesignScreenshots.isEmpty()) {
+        // The seven converted screens against their own baselines, with the pages' tolerance.
+        return sigmos::ui::DesignPreview::compareForms(checkDesignScreenshots) ? 0 : 1;
     }
     return QApplication::exec();
 }

@@ -131,28 +131,43 @@ jobs:
       # The golden baselines are PNGs a person reviews once and commits. Until they exist the pixel
       # check cannot run, so this job renders them, proves the renderer agrees with itself, and
       # commits them to the branch that asked for them. Afterwards the check gates every build and
-      # this step never runs again.
+      # this step never runs again. The design screens have their own set, bootstrapped the same way.
       - name: Bootstrap the screenshot baselines
         if: github.event_name == 'push'
         run: |
           set -euo pipefail
           # `hashFiles` in a step condition said the baselines were there when they were not, so the
           # answer is taken from the disk the renderer will actually look at.
-          if compgen -G "tests/screenshots/baseline/*.png" > /dev/null; then
+          need_pages=0
+          need_design=0
+          compgen -G "tests/screenshots/baseline/*.png" > /dev/null || need_pages=1
+          compgen -G "tests/screenshots/design/*.png" > /dev/null || need_design=1
+          if [ "$need_pages" = 0 ] && [ "$need_design" = 0 ]; then
             echo "the baselines are already committed"
             exit 0
           fi
           export QT_QPA_PLATFORM=offscreen
           export XDG_DATA_HOME=$PWD/probe-data XDG_CONFIG_HOME=$PWD/probe-config
-          rm -rf tests/screenshots/baseline
-          ./build/src/ui/Sigmos --screenshots tests/screenshots/baseline
+          rm -rf /tmp/sigmos-shots
+          ./build/src/ui/Sigmos --screenshots /tmp/sigmos-shots
+          if [ "$need_pages" = 1 ]; then
+            rm -rf tests/screenshots/baseline
+            mkdir -p tests/screenshots/baseline
+            cp /tmp/sigmos-shots/[0-9][0-9]_*.png tests/screenshots/baseline/
+          fi
+          if [ "$need_design" = 1 ]; then
+            rm -rf tests/screenshots/design
+            mkdir -p tests/screenshots/design
+            cp /tmp/sigmos-shots/design_*.png tests/screenshots/design/
+          fi
           # Twice in a row has to produce the same pixels, or the check would be noise.
           ./build/src/ui/Sigmos --check-screenshots tests/screenshots/baseline
-          ls -l tests/screenshots/baseline | head
-          git config user.name "sigmos-bot"
-          git config user.email "sigmos@users.noreply.github.com"
-          git add tests/screenshots/baseline
-          git commit -m "Render the golden screenshot baselines" -- tests/screenshots/baseline
+          ./build/src/ui/Sigmos --check-design-screenshots tests/screenshots/design
+          ls -l tests/screenshots/design | head
+          git config user.name "movdy2"
+          git config user.email "269588401+movdy2@users.noreply.github.com"
+          git add tests/screenshots
+          git commit -m "Render the golden screenshot baselines" -- tests/screenshots
           git push origin "HEAD:${GITHUB_REF_NAME}"
   compilers:
     # The core is plain C++20, so it has to build and pass on both compilers the course machines use.
