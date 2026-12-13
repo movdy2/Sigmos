@@ -43,10 +43,14 @@ jobs:
         if: failure()
         run: |
           [ -f ctest.log ] || exit 0
-          grep -nE "Failed|Failure|Error|error" ctest.log | head -30 | while IFS= read -r line; do
+          # The failure lines and the tail of the log become annotations, so the output of a
+          # failing test is readable even when the job log cannot be downloaded.
+          grep -nE "Failed|Failure|smoke:" ctest.log | head -20 | while IFS= read -r line; do
             echo "::error::${line}"
           done || true
-          tail -60 ctest.log
+          tail -40 ctest.log | while IFS= read -r line; do
+            echo "::error::${line}"
+          done
 
       - name: Configure (core only)
         run: cmake -S . -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DSIGMOS_BUILD_GUI=OFF
