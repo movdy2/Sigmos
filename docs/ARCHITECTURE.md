@@ -100,8 +100,12 @@ stacked widget:
 talk to each other, they only emit `statusChanged` / `noticeRequested` / `runRecorded` for the
 window to refresh the status strip and the sidebar counters.
 
-Theme tokens: canvas `#282828`, panel `#3c3836`, border `#504945`, accent `#458588`,
-accent-soft `#83a598`, LCD `#28333b`, text `#ebdbb2`, dim `#a89984`, amber `#d79921`, red `#fb4934`.
+Theme tokens, taken from the design's style guide (`assets/design/shapes` renders it, and the
+`StyleGuide` form is the page): canvas `#282828`, surface `#3c3836`, border `#504945`, primary text
+`#ebdbb2`, secondary `#bdae93`, muted `#928374`, blue accent `#458588`, LCD ink `#83a598`, LCD surface
+`#20333b`; amber `#d79921` and red `#fb4934` mark warnings and errors. `assets/styles/sigmos.qss`
+holds them and the shades derived from them; the guide names the seven above, and those seven are not
+allowed to drift.
 
 Each screen is a Qt Designer form (`src/ui/MainWindow.ui`, `StudyHubPage.ui`, `HypothesisPage.ui`,
 `AnalysisPage.ui`, `ProbabilityLabPage.ui`, `NotesPage.ui`, `SessionPage.ui`) compiled by AUTOUIC;

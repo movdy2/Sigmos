@@ -4,6 +4,6 @@
         <file alias="sigmos.qss">styles/sigmos.qss</file>
     </qresource>
     <qresource prefix="/icons">
-        <file alias="sigmos.svg">../packaging/sigmos.svg</file>
+        <file alias="sigmos.svg">icons/sigmos.svg</file>
     </qresource>
 </RCC>
