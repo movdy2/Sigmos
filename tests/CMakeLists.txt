@@ -40,6 +40,10 @@ if(SIGMOS_LUA_EXECUTABLE)
     add_test(NAME lua_reference_values
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reference_values.lua --check
              WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+    # The warning annotator parses build logs; its self-test pins that parser.
+    add_test(NAME lua_annotation_tool
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/annotate_warnings.lua --self-test)
+
     add_test(NAME lua_session_fixture
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/session_fixture.lua --check
              WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
