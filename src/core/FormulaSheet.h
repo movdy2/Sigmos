@@ -69,6 +69,12 @@ struct SolveResult {
 SolveResult solveFormula(const Formula& formula, const std::string& unknown,
                          const std::map<std::string, double>& known);
 
+/// The catalogue as one Markdown document, chapter by chapter: what the formula is, when it holds,
+/// its symbols with their worked-example values, and every form it can be solved for. This is the
+/// sheet a student reads and prints, so it is built from the same catalogue the solver uses and can
+/// never list a formula the solver does not have.
+std::string formulaSheetMarkdown(const std::vector<Formula>& formulas);
+
 /// `y = 82.42` style line used by the solver panel and the report.
 std::string substitutionPreview(const Formula& formula, const std::string& unknown,
                                 const std::map<std::string, double>& known);
