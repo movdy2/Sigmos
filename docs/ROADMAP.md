@@ -98,9 +98,11 @@ Montgomery & Runger, *Applied Statistics and Probability for Engineers*, 6th ed.
 
 ## P3 — engineering
 
-- [ ] **Headless GUI smoke test.** `Sigmos --smoke` that constructs the window with
-      `QT_QPA_PLATFORM=offscreen`, visits all five pages and exits 0; run it in CI so a broken
-      form fails the build instead of shipping.
+- [x] **Headless GUI smoke test.** `Sigmos --smoke` sets `QT_QPA_PLATFORM=offscreen`, constructs
+      the window, visits all six pages, runs each page's reset (so the forms actually compute) and
+      switches the interface to Arabic and back, then exits 0. `ctest` registers it as `gui_smoke`
+      whenever the GUI is part of the build, with `XDG_DATA_HOME` and `XDG_CONFIG_HOME` pointed at
+      the build tree, so CI checks the interface itself and not just the compiler.
 - [ ] **CI matrix.** GCC and Clang on Qt 6.5 LTS and 6.10, plus an ASan/UBSan job on the core-only
       build.
 - [ ] **Packaging.** Install rules, `.desktop` entry, icon and an AppImage or `.deb` preset.
