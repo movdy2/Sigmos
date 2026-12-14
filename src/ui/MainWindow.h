@@ -63,6 +63,10 @@ private:
     void showNotice(const QString& text);
     void showAbout();
     void showFormulaSheet();
+
+    /// Builds the formula-sheet document and its reading pane in both languages, without a window.
+    /// `--check-formula-sheet` runs this, so the only dialog added since the design forms is covered.
+    bool checkFormulaSheet();
     /// The Figma screens, converted to Qt Designer forms, in a dialog of their own.
     void showDesignPreview();
     void openDatabase();
