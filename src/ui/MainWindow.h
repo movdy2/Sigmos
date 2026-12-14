@@ -70,6 +70,10 @@ private:
     void showStatus(const QString& text, const QString& state);
     void showNotice(const QString& text);
     void showAbout();
+
+    /// The about box's text: the versions, the references and what the workbench does, without a
+    /// dialog to show it in.
+    QString aboutText() const;
     void showFormulaSheet();
     /// The Figma screens, converted to Qt Designer forms, in a dialog of their own.
     void showDesignPreview();
