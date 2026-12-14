@@ -795,6 +795,40 @@ void MainWindow::showFormulaSheet() {
     dialog.exec();
 }
 
+bool MainWindow::checkFormulaSheet() {
+    const QString markdown = QString::fromStdString(sigmos::formulaSheetMarkdown(sigmos::formulaSheet()));
+    if (markdown.isEmpty() || !markdown.startsWith(QStringLiteral("# Formula sheet"))) {
+        std::cerr << "sigmos formula sheet: the document is empty or untitled\n";
+        return false;
+    }
+
+    int checked = 0;
+    for (const sigmos::Language language : {sigmos::Language::English, sigmos::Language::Arabic}) {
+        QDialog dialog(this);
+        dialog.setWindowTitle(QStringLiteral("Formula sheet"));
+        auto* layout = new QVBoxLayout(&dialog);
+        auto* view = new QPlainTextEdit(&dialog);
+        view->setPlainText(markdown);
+        view->setReadOnly(true);
+        view->setLayoutDirection(Qt::LeftToRight);
+        layout->addWidget(view);
+        auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+        buttons->addButton(QStringLiteral("SHEET .MD"), QDialogButtonBox::ActionRole);
+        layout->addWidget(buttons);
+
+        applyLanguage(dialog, language);
+        if (view->toPlainText() != markdown) {
+            std::cerr << "sigmos formula sheet: the pane did not keep the document\n";
+            return false;
+        }
+        ++checked;
+    }
+
+    std::cout << "sigmos formula sheet: " << markdown.size() << " characters, " << checked
+              << " languages, pane readable\n";
+    return true;
+}
+
 void MainWindow::refreshSidebar() {
     ui_->sidebarMeta->setText(QStringLiteral("%1 run(s) \u00b7 %2 equation(s)")
                                   .arg(session_.runCount())
