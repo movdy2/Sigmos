@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <map>
+#include <iostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -235,6 +236,9 @@ inline bool restoreForm(QWidget* root, const std::map<std::string, std::string>&
         } else if (auto* edit = root->findChild<QLineEdit*>(name)) {
             edits.emplace_back(edit, qstr(value));
         } else {
+            // Naming the widget turns "this run cannot be reopened" into a line a reviewer can act on:
+            // the form changed under the run, and this is the field that moved.
+            std::cerr << "restoreForm: no widget named " << key.substr(2) << '\n';
             return false;
         }
     }
