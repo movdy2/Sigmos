@@ -26,10 +26,10 @@ void MainWindow::showDesignPreview() {
 }
 
 
-void MainWindow::showAbout() {
+QString MainWindow::aboutText() const {
     // Plain text only: the GUI carries no HTML, so the dialog is a fixed-font statement and the
     // two course references are part of it.
-    const QString text =
+    return
         QStringLiteral("%1 %2 \u2014 MATH 105 probability & statistics workbench\n\n"
                        "Study hub with the course by chapter and a formula solver, one-sample "
                        "Z / t tests, two-sample, chi-square and regression, normal \u00b7 binomial "
@@ -45,7 +45,10 @@ void MainWindow::showAbout() {
             .arg(QString::fromLatin1(kAppName), QString::fromLatin1(kVersion),
                  QString::fromLatin1(kBuildCommit), QString::fromLatin1(kBuildDate),
                  QString::fromLatin1(qVersion()));
+}
 
+void MainWindow::showAbout() {
+    const QString text = aboutText();
     QMessageBox box(this);
     box.setWindowTitle(QStringLiteral("About Sigmos"));
     box.setIcon(QMessageBox::Information);
