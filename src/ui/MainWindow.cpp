@@ -738,6 +738,9 @@ void MainWindow::showFormulaSheet() {
     view->setPlainText(markdown);
     view->setReadOnly(true);
     view->setLineWrapMode(QPlainTextEdit::NoWrap);
+    // The document is Markdown written left to right - formulas, symbols, chapter order. An Arabic
+    // interface flips the whole layout, so the pane states the direction instead of inheriting it.
+    view->setLayoutDirection(Qt::LeftToRight);
     layout->addWidget(view);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
