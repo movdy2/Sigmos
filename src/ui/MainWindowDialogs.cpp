@@ -1,7 +1,7 @@
 // The dialogs the main window opens: the design preview, the about box and the formula sheet.
 #include "MainWindow.h"
 
-#include "DesignPreview.h"
+#include "design/DesignPreview.h"
 #include "FormulaSheet.h"
 #include "version.h"
 #include "I18n.h"
