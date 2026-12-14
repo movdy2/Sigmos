@@ -309,3 +309,20 @@ before merging, reverted. What is genuinely missing from the cheat sheet is seve
 `exponential-cdf`, `correlation` and the interval half-width — each of which needs a chapter link in
 `src/core/StudyContent.cpp` as well as a catalogue entry.
 
+
+## Where the twelve stand
+
+| # | What happened | Where |
+| --- | --- | --- |
+| 1 | done — `fromBook` on every entry; the revision sheet is a catalogue of its own | `src/core/FormulaSheet.cpp` |
+| 2 | done — `--check-formula-sheet`, run by `gui_formula_sheet` in ctest | `src/ui/MainWindow.cpp`, `tests/CMakeLists.txt` |
+| 3 | done — the reading pane states `Qt::LeftToRight` | `src/ui/MainWindow.cpp` |
+| 4 | done — the file is written by `formulaSheetMarkdown()`, and `test_formulas` fails when it drifts | `docs/CHEAT_SHEET.md`, `tests/test_formulas.cpp` |
+| 5 | done — the dialogs are `src/ui/MainWindowDialogs.cpp`; the window file is about the window | `src/ui/` |
+| 6 | done — the checked button draws its glyph in the canvas colour | `src/ui/MainWindow.cpp` |
+| 7 | done — `CHANGELOG.md`, read by the release job for the tag | `CHANGELOG.md`, `.github/workflows/release.yml` |
+| 8 | done — `sha256sum -c` in the download table | `README.md` |
+| 9 | **open** — coverage still stops at the core | `.github/workflows/build.yml` |
+| 10 | done — `docs/project/README.md` states the relationship | `docs/project/README.md` |
+| 11 | **closed by decision** — the catalogue is cited material and stays in the book's language: `src/core/Localization.h` says so, and a translated chapter heading would claim an Arabic edition of Walpole that does not exist beside it | `src/core/Localization.h` |
+| 12 | partly done — `NOTICE` exists and the CSV export has `testCsvExport`; the AppImage still reads the version from `CMakeLists.txt` (the true source: `version.h` is generated), and `--check-design-forms` still does not assert an icon per entry | `NOTICE`, `tests/test_statistics.cpp` |
