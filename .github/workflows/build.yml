@@ -290,6 +290,33 @@ jobs:
           set -o pipefail
           gcovr --root . --filter 'src/ui/' --print-summary build | tee ui-coverage.txt
           gcovr --root . --filter 'src/ui/' --xml-pretty --output ui-coverage.xml build
+          # A percentage is only worth reading if every instrumented file is in it. One run published
+          # 88.3% while gcovr had left a file out of both halves of the fraction. The check asks the
+          # report to name every source that has a .gcda beside it in the build tree - the file list
+          # comes from the build, not from the report that might be missing one.
+          instrumented=0
+          named=0
+          missing=""
+          for source in src/ui/*.cpp; do
+            base=$(basename "$source")
+            if [ -z "$(find build -name "${base}.gcda" -print -quit)" ]; then
+              continue
+            fi
+            instrumented=$((instrumented + 1))
+            # gcovr prints the path it was given; accept the bare name too, so a change of root or
+            # of gcovr's formatting does not turn a complete report into a red job.
+            if grep -q "src/ui/${base}" ui-coverage.txt ||
+               grep -qE "(^|/)${base}([[:space:]]|$)" ui-coverage.txt; then
+              named=$((named + 1))
+            else
+              missing="${missing} ${base}"
+            fi
+          done
+          echo "report names ${named} of ${instrumented} instrumented files"
+          if [ "${named}" != "${instrumented}" ]; then
+            echo "::error::the coverage report is incomplete, it does not name:${missing}"
+            exit 1
+          fi
 
           {
             echo '## Workbench line coverage'
