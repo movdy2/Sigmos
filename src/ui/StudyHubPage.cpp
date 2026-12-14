@@ -1,4 +1,5 @@
 #include "StudyHubPage.h"
+#include "I18n.h"
 
 #include "ui_StudyHubPage.h"
 
@@ -84,7 +85,7 @@ QString chapterRowLabel(const StudyChapter& chapter) {
 StudyHubPage::StudyHubPage(QWidget* parent) : QWidget(parent), ui_(new Ui::StudyHubPage) {
     ui_->setupUi(this);
     chapters_ = studyChapters();
-    formulas_ = formulaSheet();
+    formulas_ = allFormulas();
 
     setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
     ui_->tileFormulasValue->setText(QString::number(static_cast<int>(formulas_.size())));
@@ -479,7 +480,7 @@ void StudyHubPage::refreshFormulaChapters() {
     ui_->formulaChapterCombo->clear();
     ui_->formulaChapterCombo->addItem(QStringLiteral("All chapters"));
     for (const std::string& chapter : formulaChapters(formulas_)) {
-        ui_->formulaChapterCombo->addItem(fmt(chapter));
+        ui_->formulaChapterCombo->addItem(localized(chapter.c_str(), loadLanguage()), fmt(chapter));
     }
     ui_->formulaChapterCombo->setCurrentIndex(0);
     refreshFormulas();
@@ -492,7 +493,7 @@ void StudyHubPage::refreshFormulas() {
 
     const QString wanted = ui_->formulaChapterCombo->currentIndex() <= 0
                                ? QString()
-                               : ui_->formulaChapterCombo->currentText();
+                               : ui_->formulaChapterCombo->currentData().toString();
     for (const Formula& formula : formulas_) {
         if (!wanted.isEmpty() && fmt(formula.chapter) != wanted) {
             continue;

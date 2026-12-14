@@ -86,7 +86,7 @@ bool sameChapter(const sigmos::StudyChapter& a, const sigmos::StudyChapter& b) {
 std::size_t countRows(sigmos::data::Database& db, const char* table);
 
 void testCatalogueRoundTrip() {
-    const auto formulas = sigmos::formulaSheet();
+    const auto formulas = sigmos::allFormulas();
     const auto chapters = sigmos::studyChapters();
 
     sigmos::data::Database db;
@@ -174,7 +174,7 @@ void testFileDatabase() {
         std::string error;
         check(db.open(path, &error), "open a file database " + error);
         check(db.path() == path, "the path is kept");
-        check(db.prepare(sigmos::formulaSheet(), sigmos::studyChapters(), &error),
+        check(db.prepare(sigmos::allFormulas(), sigmos::studyChapters(), &error),
               "seed the file database " + error);
     }
     {
@@ -182,7 +182,7 @@ void testFileDatabase() {
         std::string error;
         check(db.open(path, &error), "reopen the file database " + error);
         check(db.schemaVersion() == sigmos::data::kSchemaVersion, "the version survives a reopen");
-        check(db.formulas().size() == sigmos::formulaSheet().size(),
+        check(db.formulas().size() == sigmos::allFormulas().size(),
               "the catalogue survives a reopen");
         check(db.chapters().size() == sigmos::studyChapters().size(),
               "the chapters survive a reopen");

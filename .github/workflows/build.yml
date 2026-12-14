@@ -19,7 +19,7 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools libgl1-mesa-dev lua5.4
+          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools libqt6svg6 libgl1-mesa-dev lua5.4
 
       - name: Configure (Qt workbench)
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -246,9 +246,8 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
   coverage:
-    # Line coverage over src/core, where the maths lives: the summary lands on the run page and
-    # the full report stays as an artifact, so a pull request shows what its tests reached.
-    name: core (coverage)
+    # Measure production layers, including dialogs and screenshot runner, not just the maths.
+    name: workbench (coverage)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -256,11 +255,11 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build gcovr lua5.4
+          sudo apt-get install -y cmake ninja-build gcovr lua5.4 qt6-base-dev qt6-base-dev-tools libqt6svg6 libgl1-mesa-dev
 
       - name: Configure
         run: >
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSIGMOS_BUILD_GUI=OFF
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSIGMOS_BUILD_GUI=ON
           -DCMAKE_CXX_FLAGS="--coverage -O0 -g"
           -DCMAKE_EXE_LINKER_FLAGS="--coverage"
 
@@ -270,19 +269,25 @@ jobs:
       - name: Tests
         run: ctest --test-dir build --output-on-failure
 
+      - name: Exercise screenshot runner
+        run: |
+          ./build/src/ui/Sigmos --screenshots build/coverage-screens
+          ./build/src/ui/Sigmos --check-screenshots build/coverage-screens
+          ./build/src/ui/Sigmos --check-design-screenshots build/coverage-screens
+
       - name: Coverage report
         run: |
           set -o pipefail
-          gcovr --root . --filter 'src/core/' --print-summary build | tee coverage.txt
-          gcovr --root . --filter 'src/core/' --xml-pretty --output coverage.xml build
+          gcovr --root . --filter 'src/core/' --filter 'src/data/' --filter 'src/ui/' --print-summary build | tee coverage.txt
+          gcovr --root . --filter 'src/core/' --filter 'src/data/' --filter 'src/ui/' --xml-pretty --output coverage.xml build
           {
-            echo '## Core line coverage'
+            echo '## Production line coverage (core, data, UI)'
             echo '```'
             cat coverage.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           # Also as an annotation: the artifact download is not always reachable, annotations are.
-          echo "::notice title=core coverage::$(grep -m1 -E '^lines:' coverage.txt || echo 'no line summary')"
+          echo "::notice title=workbench coverage::$(grep -m1 -E '^lines:' coverage.txt || echo 'no line summary')"
 
       - name: Keep the report
         uses: actions/upload-artifact@v4
@@ -344,7 +349,7 @@ jobs:
           # The committed baselines were rendered by the distribution Qt: a different rasteriser
           # moves the edges of glyphs, so the pixel comparison runs there and this job checks that
           # Qt 6.5 renders the same screens it just rendered, which is what its API axis is for.
-          ctest --test-dir build --output-on-failure -E gui_screenshots 2>&1 | tee ctest.log
+          ctest --test-dir build --output-on-failure -E '^gui_(design_)?screenshots$' 2>&1 | tee ctest.log
 
       - name: Report test failures
         if: failure()
@@ -365,6 +370,7 @@ jobs:
           export QT_QPA_PLATFORM=offscreen
           ./build/src/ui/Sigmos --screenshots /tmp/shots-65
           ./build/src/ui/Sigmos --check-screenshots /tmp/shots-65 2>&1 | tee self-compare.txt
+          ./build/src/ui/Sigmos --check-design-screenshots /tmp/shots-65 2>&1 | tee -a self-compare.txt
 
       - name: Report the self-comparison
         if: failure()

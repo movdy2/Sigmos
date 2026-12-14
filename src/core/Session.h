@@ -20,10 +20,13 @@ struct RunRecord {
 };
 
 /// `key=value` pairs joined by `;`, with `%`, `;` and `=` percent-encoded inside a value, so a
-/// payload survives the session file and the database unchanged.
+/// payload survives the session file and the database unchanged. For a decodable payload, callers
+/// must supply unique, non-empty keys (the decoder validates this contract).
 std::string encodePayload(const std::vector<std::pair<std::string, std::string>>& fields);
 
-/// Parses encodePayload() output. False when the text is not a payload (no `=` in any field).
+/// Parses encodePayload() output atomically: on failure `fields` is unchanged. Rejects malformed
+/// fields/escapes, empty keys and duplicate decoded keys. Empty values and one trailing semicolon
+/// (legacy payloads) are accepted; escapes accept uppercase or lowercase hexadecimal letters.
 bool decodePayload(const std::string& payload, std::map<std::string, std::string>& fields);
 
 /// The value for `key`, or `fallback` when the payload has no such field.
