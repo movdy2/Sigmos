@@ -706,9 +706,12 @@ bool MainWindow::exercisePages() {
     probabilityPage_->calculate();
     probabilityPage_->simulateClt();
     pressed += 3;
-    // The analysis page: the same three modes the combo box starts on, in order.
-    analysisPage_->run();
-    ++pressed;
+    // The analysis page: every model, not only the one it opens on.
+    for (int model = 0; model < 4; ++model) {
+        analysisPage_->setModel(model);
+        analysisPage_->run();
+        ++pressed;
+    }
     // The study hub and the session: refresh the lists a saved session fills.
     sessionPage_->refreshRuns();
     sessionPage_->refreshFileList();
