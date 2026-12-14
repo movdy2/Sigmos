@@ -558,36 +558,7 @@ void MainWindow::connectSignals() {
     connect(studyHubPage_, &StudyHubPage::statusChanged, this, &MainWindow::showStatus);
     // A logged run that carries its inputs reopens the page that produced it and runs again.
     connect(studyHubPage_, &StudyHubPage::runRecallRequested, this,
-            [this](const QString& area, const QString& payload) {
-                const std::string text = sstr(payload);
-                bool replayed = false;
-                if (area == QStringLiteral("Formula solver")) {
-                    showPage(0);
-                    replayed = studyHubPage_->loadPayload(text);
-                } else if (area == QStringLiteral("Hypothesis test")) {
-                    showPage(1);
-                    replayed = hypothesisPage_->loadPayload(text);
-                } else if (area == QStringLiteral("Two-sample t-test") ||
-                           area == QStringLiteral("Chi-square test") ||
-                           area == QStringLiteral("Linear regression") ||
-                           area == QStringLiteral("Estimation")) {
-                    showPage(2);
-                    replayed = analysisPage_->loadPayload(text);
-                } else if (area == QStringLiteral("Probability Lab") ||
-                           area == QStringLiteral("Sampling / CLT")) {
-                    showPage(3);
-                    replayed = probabilityPage_->loadPayload(text);
-                } else if (area == QStringLiteral("Calculator")) {
-                    showPage(4);
-                    replayed = notesPage_->loadPayload(text);
-                } else {
-                    showNotice(QStringLiteral("%1 keeps no inputs to replay.").arg(area));
-                    return;
-                }
-                if (!replayed) {
-                    showNotice(QStringLiteral("This run's inputs could not be restored."));
-                }
-            });
+            [this](const QString& area, const QString& payload) { replayRun(area, payload); });
     connect(hypothesisPage_, &HypothesisPage::statusChanged, this, &MainWindow::showStatus);
     connect(hypothesisPage_, &HypothesisPage::datasetChanged, this, [this](const QString& label) {
         ui_->statusDataset->setText(label);
@@ -777,8 +748,28 @@ bool MainWindow::exercisePages() {
         ++documents;
     }
 
+    // Every run the pages just logged, replayed: the activity list's double click, without the
+    // click. A run whose inputs cannot be restored fails here rather than in a student's session.
+    int replayed = 0;
+    for (const sigmos::RunRecord& run : session_.recent(20)) {
+        if (run.payload.empty()) {
+            continue;
+        }
+        if (!replayRun(QString::fromStdString(run.area), QString::fromStdString(run.payload))) {
+            std::cerr << "sigmos exercise: could not reopen a logged run in " << run.area << " ("
+                      << run.description << ")\n";
+            return false;
+        }
+        ++replayed;
+    }
+    if (replayed == 0) {
+        std::cerr << "sigmos exercise: the handlers logged no run, so nothing could be replayed\n";
+        return false;
+    }
+
     std::cout << "sigmos exercise: " << pressed << " handlers ran with the values the forms start "
-              << "with, and " << documents << " exports built without a dialog\n";
+              << "with, " << documents << " exports built without a dialog, and " << replayed
+              << " logged runs reopened\n";
     return true;
 }
 
@@ -797,6 +788,41 @@ void MainWindow::refreshWorkspace() {
     refreshSidebar();
     studyHubPage_->refresh();
     persistSession();
+}
+
+bool MainWindow::replayRun(const QString& area, const QString& payload) {
+    // The area decides the page, and the page decides whether the payload is complete enough to fill
+    // its form. Both answers are reported: a run that cannot be reopened is a bug in the page that
+    // recorded it, not a reason to stay silent.
+    const std::string text = sstr(payload);
+    bool replayed = false;
+    // Prefix, not equality: a page records the area with its own detail after it -
+    // "Two-sample t-test (pooled, 2-TAIL)" - and an exact match stopped every one of those replays.
+    const auto is = [&area](const char* name) { return area.startsWith(QLatin1String(name)); };
+    if (is("Formula solver")) {
+        showPage(0);
+        replayed = studyHubPage_->loadPayload(text);
+    } else if (is("Hypothesis test")) {
+        showPage(1);
+        replayed = hypothesisPage_->loadPayload(text);
+    } else if (is("Two-sample t-test") || is("Chi-square test") || is("Linear regression") ||
+               is("Estimation")) {
+        showPage(2);
+        replayed = analysisPage_->loadPayload(text);
+    } else if (is("Probability Lab") || is("Sampling / CLT")) {
+        showPage(3);
+        replayed = probabilityPage_->loadPayload(text);
+    } else if (is("Calculator")) {
+        showPage(4);
+        replayed = notesPage_->loadPayload(text);
+    } else {
+        showNotice(QStringLiteral("%1 keeps no inputs to replay.").arg(area));
+        return false;
+    }
+    if (!replayed) {
+        showNotice(QStringLiteral("This run's inputs could not be restored."));
+    }
+    return replayed;
 }
 
 void MainWindow::exportActivePage() {

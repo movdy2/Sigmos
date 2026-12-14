@@ -322,7 +322,15 @@ before merging, reverted. What is genuinely missing from the cheat sheet is seve
 | 6 | done — the checked button draws its glyph in the canvas colour | `src/ui/MainWindow.cpp` |
 | 7 | done — `CHANGELOG.md`, read by the release job for the tag | `CHANGELOG.md`, `.github/workflows/release.yml` |
 | 8 | done — `sha256sum -c` in the download table | `README.md` |
-| 9 | done — a second job builds the workbench with the counters on, and `--exercise` presses the pages' buttons and asks each page for its export document; the number went **57.3% → 88.3% of `src/ui`** (3294 of 3729 lines), printed on the run page and kept as an artifact | `.github/workflows/build.yml`, `src/ui/MainWindow.cpp` |
+| 9 | done — a second job builds the workbench with the counters on, and `--exercise` presses the pages' buttons, asks each page for its export document and reopens every run the pages log; the last honest reading is **58.5% of `src/ui`** (2570 of 4394 lines) on `0236c32`, 59.0% on the branch that added the replays. An earlier 88.3% was a partial report — gcovr had left a file out of both halves of the fraction — and the job that would have caught it is the next task | `.github/workflows/build.yml`, `src/ui/MainWindow.cpp` |
 | 10 | done — `docs/project/README.md` states the relationship | `docs/project/README.md` |
 | 11 | **closed by decision** — the catalogue is cited material and stays in the book's language: `src/core/Localization.h` says so, and a translated chapter heading would claim an Arabic edition of Walpole that does not exist beside it | `src/core/Localization.h` |
 | 12 | mostly done — `NOTICE` exists and the CSV export has `testCsvExport`. The icon assertion was already there, in `--smoke` rather than in `--check-design-forms`: it asks each sidebar glyph for a pixmap and fails without the qsvg plugin. The AppImage still reads the version from `CMakeLists.txt`, which is the true source — `version.h` is generated from it — so that half needs no change either | `NOTICE`, `tests/test_statistics.cpp`, `src/ui/MainWindow.cpp` |
+
+## Open after the coverage work
+
+- [ ] **Make the coverage report prove it is complete.** A run published 88.3% of `src/ui` while gcovr
+      had left a file out of the fraction, and nothing compared the report against the tree. The first
+      attempt (`gcovr --csv` plus a per-file check) made gcovr write nothing at all and had to be
+      reverted; the next one should build the file list from `build/**/*.gcda` and compare that with
+      what the report names, and should be tested by hand before it gates a build.
