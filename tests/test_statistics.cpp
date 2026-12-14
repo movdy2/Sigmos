@@ -247,6 +247,53 @@ void testFormattingAndReport() {
     CHECK(badReport.find("Input error") != std::string::npos);
 }
 
+// The export is read by spreadsheets, which is a stricter reader than a person: a column that gains
+// a comma, a decimal point that becomes a decimal comma under a locale, or a stray blank line at the
+// end is a broken file. The header promises sixteen columns; the row has to keep the promise.
+void testCsvExport() {
+    sigmos::TestSettings settings;
+    settings.kind = sigmos::TestKind::TTest;
+    settings.mean = 12.5;
+    settings.spread = 3.25;
+    settings.n = 18.0;
+    settings.nullMean = 11.0;
+    settings.alpha = 0.05;
+    const sigmos::TestResult result = sigmos::runTest(settings);
+    const std::string csv = sigmos::csvReport(result);
+
+    const std::size_t newline = csv.find('\n');
+    CHECK(newline != std::string::npos);
+    const std::string header = csv.substr(0, newline);
+    const std::string row = csv.substr(newline + 1);
+    CHECK(row.find('\n') == row.size() - 1);   // one row, one line, nothing after it
+
+    int headerFields = 1;
+    int rowFields = 1;
+    for (const char c : header) {
+        if (c == ',') {
+            ++headerFields;
+        }
+    }
+    for (const char c : row) {
+        if (c == ',') {
+            ++rowFields;
+        }
+    }
+    CHECK(headerFields == 16);
+    CHECK(rowFields == headerFields);
+    CHECK(header.find(";") == std::string::npos);   // the separator is the comma, and only that
+    CHECK(header.find("test,n,mean,spread") == 0);
+    CHECK(header.find("decision") != std::string::npos);
+
+    // The decimal point, not a comma: a decimal comma would add a column.
+    CHECK(row.find("12.500000") != std::string::npos);
+    CHECK(row.find("3.250000") != std::string::npos);
+    CHECK(row.find(',') != 0);
+    // And the decision is one of the two phrases the report prints, never an empty cell.
+    CHECK(row.find("fail to reject H0") != std::string::npos ||
+          row.find("reject H0") != std::string::npos);
+}
+
 } // namespace
 
 int main() {
@@ -256,6 +303,7 @@ int main() {
     testTTest();
     testValidation();
     testFormattingAndReport();
+    testCsvExport();
 
     if (failures == 0) {
         std::cout << "test_statistics: all checks passed\n";
