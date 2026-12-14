@@ -796,23 +796,23 @@ bool MainWindow::replayRun(const QString& area, const QString& payload) {
     // recorded it, not a reason to stay silent.
     const std::string text = sstr(payload);
     bool replayed = false;
-    if (area == QStringLiteral("Formula solver")) {
+    // Prefix, not equality: a page records the area with its own detail after it -
+    // "Two-sample t-test (pooled, 2-TAIL)" - and an exact match stopped every one of those replays.
+    const auto is = [&area](const char* name) { return area.startsWith(QLatin1String(name)); };
+    if (is("Formula solver")) {
         showPage(0);
         replayed = studyHubPage_->loadPayload(text);
-    } else if (area == QStringLiteral("Hypothesis test")) {
+    } else if (is("Hypothesis test")) {
         showPage(1);
         replayed = hypothesisPage_->loadPayload(text);
-    } else if (area == QStringLiteral("Two-sample t-test") ||
-               area == QStringLiteral("Chi-square test") ||
-               area == QStringLiteral("Linear regression") ||
-               area == QStringLiteral("Estimation")) {
+    } else if (is("Two-sample t-test") || is("Chi-square test") || is("Linear regression") ||
+               is("Estimation")) {
         showPage(2);
         replayed = analysisPage_->loadPayload(text);
-    } else if (area == QStringLiteral("Probability Lab") ||
-               area == QStringLiteral("Sampling / CLT")) {
+    } else if (is("Probability Lab") || is("Sampling / CLT")) {
         showPage(3);
         replayed = probabilityPage_->loadPayload(text);
-    } else if (area == QStringLiteral("Calculator")) {
+    } else if (is("Calculator")) {
         showPage(4);
         replayed = notesPage_->loadPayload(text);
     } else {
