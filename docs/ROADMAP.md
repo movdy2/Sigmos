@@ -322,7 +322,7 @@ before merging, reverted. What is genuinely missing from the cheat sheet is seve
 | 6 | done — the checked button draws its glyph in the canvas colour | `src/ui/MainWindow.cpp` |
 | 7 | done — `CHANGELOG.md`, read by the release job for the tag | `CHANGELOG.md`, `.github/workflows/release.yml` |
 | 8 | done — `sha256sum -c` in the download table | `README.md` |
-| 9 | **open** — coverage still stops at the core | `.github/workflows/build.yml` |
+| 9 | done — a second job builds the workbench with the counters on; the first measurement is **57.3% of `src/ui`** (2482 of 4328 lines), printed on the run page and kept as an artifact | `.github/workflows/build.yml` |
 | 10 | done — `docs/project/README.md` states the relationship | `docs/project/README.md` |
 | 11 | **closed by decision** — the catalogue is cited material and stays in the book's language: `src/core/Localization.h` says so, and a translated chapter heading would claim an Arabic edition of Walpole that does not exist beside it | `src/core/Localization.h` |
 | 12 | mostly done — `NOTICE` exists and the CSV export has `testCsvExport`. The icon assertion was already there, in `--smoke` rather than in `--check-design-forms`: it asks each sidebar glyph for a pixmap and fails without the qsvg plugin. The AppImage still reads the version from `CMakeLists.txt`, which is the true source — `version.h` is generated from it — so that half needs no change either | `NOTICE`, `tests/test_statistics.cpp`, `src/ui/MainWindow.cpp` |
