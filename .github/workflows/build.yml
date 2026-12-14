@@ -290,31 +290,28 @@ jobs:
           set -o pipefail
           gcovr --root . --filter 'src/ui/' --print-summary build | tee ui-coverage.txt
           gcovr --root . --filter 'src/ui/' --xml-pretty --output ui-coverage.xml build
-          # A percentage is only worth reading if every instrumented file is in it. One run published
-          # 88.3% while gcovr had left a file out of both halves of the fraction. The check asks the
-          # report to name every source that has a .gcda beside it in the build tree - the file list
-          # comes from the build, not from the report that might be missing one.
-          instrumented=0
+          # `--print-summary` prints totals only, which is how an earlier version of this step ended up
+          # "checking" a file list that was never in the file. The per-file table is its own report.
+          gcovr --root . --filter 'src/ui/' --txt --output ui-coverage-files.txt build
+
+          # A percentage is only worth reading if every file is in it: one run published 88.3% while
+          # gcovr had left a file out of both halves of the fraction. The expected list is the tree,
+          # not something derived from the report that might be missing one.
+          expected=0
           named=0
           missing=""
           for source in src/ui/*.cpp; do
             base=$(basename "$source")
-            if [ -z "$(find build -name "${base}.gcda" -print -quit)" ]; then
-              continue
-            fi
-            instrumented=$((instrumented + 1))
-            # gcovr prints the path it was given; accept the bare name too, so a change of root or
-            # of gcovr's formatting does not turn a complete report into a red job.
-            if grep -q "src/ui/${base}" ui-coverage.txt ||
-               grep -qE "(^|/)${base}([[:space:]]|$)" ui-coverage.txt; then
+            expected=$((expected + 1))
+            if grep -q "${base}" ui-coverage-files.txt; then
               named=$((named + 1))
             else
               missing="${missing} ${base}"
             fi
           done
-          echo "report names ${named} of ${instrumented} instrumented files"
-          if [ "${named}" != "${instrumented}" ]; then
-            echo "::error::the coverage report is incomplete, it does not name:${missing}"
+          echo "the report names ${named} of ${expected} sources under src/ui"
+          if [ "${named}" != "${expected}" ]; then
+            echo "::error::the coverage report does not name:${missing}"
             exit 1
           fi
 
@@ -324,10 +321,10 @@ jobs:
             cat ui-coverage.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # Also as an annotation: the artifact download is not always reachable, annotations are.
           echo "::notice title=workbench coverage::$(grep -m1 -E '^lines:' ui-coverage.txt || echo 'no line summary')"
-          # The five files with the least coverage, as annotations: the artifact download is not always
-          # reachable, and "which page has no test" is the question the number is asked to answer.
-          grep -E '^src/ui/.*%' ui-coverage.txt | sort -k4 -n | head -5 |
+          # And which files are worst, because the next question after "how much" is "where".
+          grep '%' ui-coverage-files.txt | grep -v '^TOTAL' | sort -k4 -n | head -5 |
             while read -r file _lines _exec cover _rest; do
               echo "::notice title=least covered::${file} ${cover}"
             done
@@ -340,6 +337,7 @@ jobs:
           path: |
             ui-coverage.txt
             ui-coverage.xml
+            ui-coverage-files.txt
 
   coverage:
     # Line coverage over src/core, where the maths lives: the summary lands on the run page and
