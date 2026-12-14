@@ -133,23 +133,35 @@ jobs:
       # commits them to the branch that asked for them. Afterwards the check gates every build and
       # this step never runs again. The design screens have their own set, bootstrapped the same way.
       - name: Bootstrap the screenshot baselines
-        if: github.event_name == 'push'
+        # always(): when a baseline is missing the GUI tests fail first, and without this the step
+        # that renders the missing ones never runs - the job that would have healed the branch stops
+        # before it. It still only writes on a push, where the token can push the commit back.
+        if: always() && github.event_name == 'push'
         run: |
           set -euo pipefail
-          # `hashFiles` in a step condition said the baselines were there when they were not, so the
-          # answer is taken from the disk the renderer will actually look at.
-          need_pages=0
-          need_design=0
-          compgen -G "tests/screenshots/baseline/*.png" > /dev/null || need_pages=1
-          compgen -G "tests/screenshots/design/*.png" > /dev/null || need_design=1
-          if [ "$need_pages" = 0 ] && [ "$need_design" = 0 ]; then
-            echo "the baselines are already committed"
-            exit 0
-          fi
+          # `hashFiles` in a step condition said the baselines were there when they were not, and then
+          # "any PNG is a full set" said the same thing about a folder that had lost two files. The
+          # answer is now taken page by page: render the set, and ask whether every page it wrote is
+          # already committed.
           export QT_QPA_PLATFORM=offscreen
           export XDG_DATA_HOME=$PWD/probe-data XDG_CONFIG_HOME=$PWD/probe-config
           rm -rf /tmp/sigmos-shots
           ./build/src/ui/Sigmos --screenshots /tmp/sigmos-shots
+          pages=$(ls /tmp/sigmos-shots/[0-9][0-9]_*.png 2>/dev/null | wc -l)
+          design=$(ls /tmp/sigmos-shots/design_*.png 2>/dev/null | wc -l)
+          need_pages=0
+          need_design=0
+          for file in /tmp/sigmos-shots/[0-9][0-9]_*.png; do
+            [ -f "tests/screenshots/baseline/$(basename "$file")" ] || need_pages=1
+          done
+          for file in /tmp/sigmos-shots/design_*.png; do
+            [ -f "tests/screenshots/design/$(basename "$file")" ] || need_design=1
+          done
+          if [ "$need_pages" = 0 ] && [ "$need_design" = 0 ]; then
+            echo "the baselines are already committed: $pages pages, $design design screens"
+            exit 0
+          fi
+          echo "rendering $pages pages and $design design screens"
           if [ "$need_pages" = 1 ]; then
             rm -rf tests/screenshots/baseline
             mkdir -p tests/screenshots/baseline
@@ -169,6 +181,7 @@ jobs:
           git add tests/screenshots
           git commit -m "Render the golden screenshot baselines" -- tests/screenshots
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
   compilers:
     # The core is plain C++20, so it has to build and pass on both compilers the course machines use.
     name: core (${{ matrix.compiler }})
