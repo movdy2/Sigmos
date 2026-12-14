@@ -32,6 +32,10 @@ sigmos_add_test(test_layering)
 if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
     add_test(NAME gui_smoke COMMAND Sigmos --smoke)
 
+    # The formula sheet and its reading pane, without a window: the only dialog added since the
+    # design forms, and the only one no other test opens.
+    add_test(NAME gui_formula_sheet COMMAND Sigmos --check-formula-sheet)
+
     # Screenshot regression: the baselines are PNGs a person reviews and commits, so the check
     # turns itself on the moment they are there. `Sigmos --screenshots <dir>` writes the candidates.
     # They were rendered by the Linux Qt (`tools/screenshots.yml`, `build.yml`): another platform's
@@ -60,7 +64,7 @@ if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
     # each one has to come up with the name and the size the design states.
     add_test(NAME gui_design_forms COMMAND Sigmos --check-design-forms)
 
-    set_tests_properties(gui_smoke gui_design_forms PROPERTIES
+    set_tests_properties(gui_smoke gui_design_forms gui_formula_sheet PROPERTIES
         ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
         TIMEOUT 120)

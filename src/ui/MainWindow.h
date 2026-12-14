@@ -42,6 +42,9 @@ public:
     /// Returns false (and names the first missing widget) when the window is not whole.
     bool smokeVisitPages();
 
+    /// Builds the formula-sheet document and its reading pane in both languages, without a window.
+    bool checkFormulaSheet();
+
     /// `Sigmos --screenshots <dir>`: writes one PNG per page in English and in Arabic, at a fixed
     /// size, so a review can see every screen and `--check-screenshots` has something to compare.
     bool captureScreens(const QString& directory);
