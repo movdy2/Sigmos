@@ -12,9 +12,13 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QVBoxLayout>
 
 #include <iostream>
+
+namespace sigmos {
+namespace ui {
 
 void MainWindow::showDesignPreview() {
     DesignPreview dialog(language_, this);
@@ -132,3 +136,5 @@ bool MainWindow::checkFormulaSheet() {
     return true;
 }
 
+} // namespace ui
+} // namespace sigmos
