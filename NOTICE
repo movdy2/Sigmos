@@ -1,0 +1,28 @@
+Sigmos
+======
+
+The program's own code is this repository's work. The repository carries no licence file yet, so
+nothing here grants a right to redistribute it; add one before publishing a build. What the program
+stands on is gathered below.
+
+Qt 6 - LGPL-3.0, with the exceptions Qt publishes
+    The interface is built on Qt 6 (Widgets, Sql, Svg). Dynamically linked and shipped as the
+    packaging scripts find it; the licence text ships with Qt.
+
+SQLite - public domain
+    A copy is vendored in third_party/sqlite and used through Qt's SQL driver for the session
+    database and the course content.
+
+Lucide 1.91.0 - ISC
+    The navigation icons in assets/icons/nav/. The licence text is beside them, in
+    assets/icons/nav/LICENSE.
+
+Walpole, Myers, Myers and Ye, *Probability and Statistics for Engineers and Scientists*, 9th edition
+(Pearson, 2012) - the course's textbook
+    The catalogue names the chapter each formula belongs to and where the book treats it, so a
+    student can read the two side by side. No text from the book is reproduced, and the page
+    numbers the notes do not give are not guessed.
+
+The course pack for Math 105 (lecture notes, the assignment brief and the eight-section rubric)
+    Quoted and paraphrased in docs/ as the requirements the workbench answers; the course material
+    itself is not redistributed.
