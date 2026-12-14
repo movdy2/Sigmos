@@ -595,8 +595,18 @@ bool HypothesisPage::loadPayload(const std::string& payload) {
 
 // ------------------------------------------------------------------------- export --------
 
-void HypothesisPage::exportMarkdown() {
+QString HypothesisPage::exportDocument() {
     if (!lastValid_) {
+        return QString();
+    }
+    TestSettings settings;
+    collectSettings(settings);
+    return QString::fromStdString(markdownReport(settings, lastResult_, sstr(datasetLabel_)));
+}
+
+void HypothesisPage::exportMarkdown() {
+    const QString document = exportDocument();
+    if (document.isEmpty()) {
         emit noticeRequested(QStringLiteral("Run a valid test before exporting."));
         return;
     }
@@ -611,11 +621,8 @@ void HypothesisPage::exportMarkdown() {
         emit noticeRequested(QStringLiteral("Could not write %1").arg(path));
         return;
     }
-    TestSettings settings;
-    collectSettings(settings);
-    const std::string report = markdownReport(settings, lastResult_, sstr(datasetLabel_));
     QTextStream stream(&file);
-    stream << QString::fromStdString(report);
+    stream << document;
     file.close();
     if (session_ != nullptr) {
         session_->setLastExport(path.toStdString());

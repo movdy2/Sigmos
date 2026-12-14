@@ -748,8 +748,42 @@ bool MainWindow::exercisePages() {
     notesPage_->refreshFromSession();
     pressed += 2;
 
+    // The four exports, built but not saved: the document half of each button, which used to be
+    // reachable only through a file dialog and so was measured as untouched code.
+    // The hub's own export is asked for too, but no chapter is open in a window nobody clicked, so
+    // an empty answer is the correct one there and only the guard is measured.
+    const QString noChapter = studyHubPage_->exportDocument();
+    if (!noChapter.isEmpty()) {
+        std::cerr << "sigmos exercise: the hub exported a chapter without one being open\n";
+        return false;
+    }
+    int documents = 0;
+    const struct {
+        const char* page;
+        QString document;
+    } built[] = {
+        {"hypothesis", hypothesisPage_->exportDocument()},
+        {"analysis", analysisPage_->exportDocument()},
+        {"probability", probabilityPage_->exportDocument()},
+        {"session", sessionPage_->exportDocument()},
+    };
+    for (const auto& entry : built) {
+        if (entry.document.isEmpty()) {
+            std::cerr << "sigmos exercise: the " << entry.page << " export built nothing after its "
+                      << "own calculate\n";
+            return false;
+        }
+        if (!entry.document.startsWith(QLatin1Char('#')) &&
+            !entry.document.startsWith(QStringLiteral("SIGMOS"))) {
+            std::cerr << "sigmos exercise: the " << entry.page << " export does not open with a "
+                      << "heading: " << entry.document.left(40).toStdString() << '\n';
+            return false;
+        }
+        ++documents;
+    }
+
     std::cout << "sigmos exercise: " << pressed << " handlers ran with the values the forms start "
-              << "with, and none of them stopped to ask\n";
+              << "with, and " << documents << " exports built without a dialog\n";
     return true;
 }
 

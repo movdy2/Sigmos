@@ -43,6 +43,10 @@ public:
     void reset();
     void exportMarkdown();
 
+    /// The analysis as Markdown, for the save button and for a test that has no dialog to answer:
+    /// empty until an analysis has been run.
+    QString exportDocument();
+
 signals:
     void statusChanged(const QString& text, const QString& state);
     void noticeRequested(const QString& text);
