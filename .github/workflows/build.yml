@@ -325,6 +325,12 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=workbench coverage::$(grep -m1 -E '^lines:' ui-coverage.txt || echo 'no line summary')"
+          # The five files with the least coverage, as annotations: the artifact download is not always
+          # reachable, and "which page has no test" is the question the number is asked to answer.
+          grep -E '^src/ui/.*%' ui-coverage.txt | sort -k4 -n | head -5 |
+            while read -r file _lines _exec cover _rest; do
+              echo "::notice title=least covered::${file} ${cover}"
+            done
 
       - name: Keep the report
         if: always()
