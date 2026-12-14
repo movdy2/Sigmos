@@ -258,6 +258,55 @@ jobs:
           ASAN_OPTIONS: detect_leaks=1
         run: ctest --test-dir build --output-on-failure
 
+  ui-coverage:
+    # Roadmap item 9: coverage stopped at the core. The dialog, the pages and the screenshot runner
+    # sat outside every measurement, so a page no test opened looked exactly like a page that worked.
+    # Same build as the workbench job, with the counters on, and the report filtered to src/ui.
+    name: workbench (coverage)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools \
+            libgl1-mesa-dev lua5.4 gcovr
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="--coverage -O0 -g"
+          -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Coverage report
+        run: |
+          set -o pipefail
+          gcovr --root . --filter 'src/ui/' --print-summary build | tee ui-coverage.txt
+          gcovr --root . --filter 'src/ui/' --xml-pretty --output ui-coverage.xml build
+          {
+            echo '## Workbench line coverage'
+            echo '```'
+            cat ui-coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=workbench coverage::$(grep -m1 -E '^lines:' ui-coverage.txt || echo 'no line summary')"
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-coverage
+          path: |
+            ui-coverage.txt
+            ui-coverage.xml
+
   coverage:
     # Line coverage over src/core, where the maths lives: the summary lands on the run page and
     # the full report stays as an artifact, so a pull request shows what its tests reached.
