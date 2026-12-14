@@ -716,6 +716,43 @@ void MainWindow::showNotice(const QString& text) {
     });
 }
 
+bool MainWindow::exercisePages() {
+    // A handler that opens a modal dialog would wait forever here: nothing in a headless run can
+    // dismiss it, and a hung test tells nobody which button did it. The watchdog turns that hang into
+    // one line and exit code 2.
+    QTimer::singleShot(20000, [] {
+        std::cerr << "sigmos exercise: a page waited for input (20 s), so one of its handlers opened "
+                     "a dialog it should not need with the values the form starts with\n";
+        std::_Exit(2);
+    });
+
+    int pressed = 0;
+    // The hypothesis page: run the test the form opens with.
+    hypothesisPage_->runCalculation();
+    ++pressed;
+    // The probability lab: calculate a probability, then the simulation the page offers.
+    probabilityPage_->resetInputs();
+    probabilityPage_->calculate();
+    probabilityPage_->simulateClt();
+    pressed += 3;
+    // The analysis page: the same three modes the combo box starts on, in order.
+    analysisPage_->run();
+    ++pressed;
+    // The study hub and the session: refresh the lists a saved session fills.
+    sessionPage_->refreshRuns();
+    sessionPage_->refreshFileList();
+    sessionPage_->refreshReport();
+    pressed += 3;
+    // The notes page: the editors go into the session and come back out.
+    notesPage_->flushToSession();
+    notesPage_->refreshFromSession();
+    pressed += 2;
+
+    std::cout << "sigmos exercise: " << pressed << " handlers ran with the values the forms start "
+              << "with, and none of them stopped to ask\n";
+    return true;
+}
+
 void MainWindow::refreshSidebar() {
     ui_->sidebarMeta->setText(QStringLiteral("%1 run(s) \u00b7 %2 equation(s)")
                                   .arg(session_.runCount())
