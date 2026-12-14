@@ -209,6 +209,12 @@ jobs:
     needs: [deb, appimage, windows]
     runs-on: ubuntu-latest
     steps:
+      # The notes are read from CHANGELOG.md, so the job needs the repository as well as the
+      # artefacts. Shallow: one file is wanted, not the history.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - name: Collect the artefacts
         uses: actions/download-artifact@v4
         with:
@@ -224,6 +230,24 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh api "repos/${{ github.repository }}" --jq '.permissions' || true
+
+      # The notes used to be one body carried in this file, and the 0.3.0 notes were written by hand
+      # afterwards. The section for the tag is the notes now; the body below stays as the fallback for
+      # a tag that has no section yet.
+      - name: Read the notes for this tag
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            /^## / { if (found) exit; if ($2 == v) found = 1; next }
+            found
+          ' CHANGELOG.md > notes.md
+          if [ -s notes.md ]; then
+            echo "notes for $version: $(wc -l < notes.md) lines"
+          else
+            echo "::warning::CHANGELOG.md has no section for $version; the release falls back to the body in this workflow"
+            rm -f notes.md
+          fi
 
       - name: Create the release
         env:
@@ -254,7 +278,11 @@ jobs:
           fi
           printf '%s\n' "${files[@]}"
           # A step that fails silently costs a whole release: say what gh said.
-          if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" --notes "$notes" 2>&1); then
+          notes_args=(--notes "$notes")
+          if [ -s notes.md ]; then
+            notes_args=(--notes-file notes.md)
+          fi
+          if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" "${notes_args[@]}" 2>&1); then
             printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
               echo "::error::${line}"
             done

@@ -20,7 +20,14 @@ Every tag builds three artefacts and publishes them on the [releases page](https
 | Any x86-64 Linux | `Sigmos-x86_64.AppImage` | `chmod +x Sigmos-x86_64.AppImage && ./Sigmos-x86_64.AppImage` |
 | Windows 10/11 | `sigmos-<version>-windows-x64.zip` | unpack, run `Sigmos.exe` (the Qt libraries are inside) |
 
-Each file has a `.sha256` beside it, and each one was started headlessly with `--smoke` by the
+Every download has a `.sha256` beside it, in the format `sha256sum` reads. To check a file you already
+have, in the folder you downloaded it to:
+
+```
+sha256sum -c sigmos_0.3.0_amd64.deb.sha256
+```
+
+Each one was started headlessly with `--smoke` by the
 release workflow before it was published — the packaged build has to build its pages, find its own
 `data/` folder and apply both languages.
 
