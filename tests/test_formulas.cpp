@@ -2,7 +2,9 @@
 #include "FormulaSheet.h"
 
 #include <cmath>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <map>
 #include <string>
 
@@ -244,6 +246,25 @@ void testUniqueIds() {
     }
 }
 
+void testCommittedSheet() {
+    // docs/CHEAT_SHEET.md is generated from this catalogue. If the two disagree, the file a reader
+    // prints is not the file the solver answers from.
+    const std::string path = std::string(SIGMOS_SOURCE_DIR) + "/docs/CHEAT_SHEET.md";
+    std::ifstream file(path);
+    if (!file.good()) {
+        std::cerr << "cannot read " << path << "\n";
+        ++failures;
+        return;
+    }
+    const std::string committed((std::istreambuf_iterator<char>(file)),
+                                std::istreambuf_iterator<char>());
+    const std::string generated = sigmos::formulaSheetMarkdown(sigmos::formulaSheet());
+    if (committed != generated) {
+        std::cerr << "docs/CHEAT_SHEET.md is stale: rerun the generator\n";
+        ++failures;
+    }
+}
+
 void testSheetDocument() {
     const std::vector<sigmos::Formula> sheet = sigmos::formulaSheet();
     const std::string markdown = sigmos::formulaSheetMarkdown(sheet);
@@ -278,6 +299,7 @@ int main() {
     testReferenceNumbers();
     testSolverSteps();
     testErrors();
+    testCommittedSheet();
     testUniqueIds();
     testSheetDocument();
 
