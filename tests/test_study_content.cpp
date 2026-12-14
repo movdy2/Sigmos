@@ -90,6 +90,43 @@ void testBookOrder() {
     CHECK(sigmos::findChapter(chapters, 42) == nullptr);
 }
 
+// "Does the hub cover the course?" answered as a guard rather than as a promise. A chapter that
+// loses its second section, its third objective or its last formula is a topic the student can no
+// longer revise from, and the count alone would still say eleven.
+void testChapterDepth() {
+    const auto chapters = sigmos::studyChapters();
+    int solved = 0;
+    int displayed = 0;
+    for (const sigmos::StudyChapter& chapter : chapters) {
+        const std::string where = "chapter " + std::to_string(chapter.number);
+        CHECK(chapter.sections.size() >= 2);      // one section is a heading, not a topic
+        CHECK(chapter.objectives.size() >= 3);    // what the student must be able to do
+        int points = 0;
+        int formulas = 0;
+        for (const sigmos::StudySection& section : chapter.sections) {
+            points += static_cast<int>(section.points.size());
+            for (const sigmos::StudyFormula& formula : section.formulas) {
+                ++formulas;
+                if (!formula.formulaId.empty()) {
+                    ++solved;
+                }
+                if (!formula.displayOnly.empty()) {
+                    ++displayed;
+                }
+            }
+        }
+        CHECK(points >= 6);       // six statements, at least, before a chapter is a chapter
+        CHECK(formulas >= 1);     // every chapter names at least one equation
+        if (points < 6 || formulas < 1) {
+            std::cerr << "  thin: " << where << " (" << points << " points, " << formulas
+                      << " formulas)\n";
+        }
+    }
+    // Both kinds of block are in use: a catalogue of only SOLVE buttons and a catalogue of only
+    // display blocks would each pass the loop above and teach half the course.
+    CHECK(solved > 0 && displayed > 0);
+}
+
 void testSearch() {
     const auto chapters = sigmos::studyChapters();
     CHECK(sigmos::searchChapters(chapters, "").size() == chapters.size());
@@ -187,6 +224,7 @@ void testChapterSheet() {
 
 int main() {
     testShape();
+    testChapterDepth();
     testBookOrder();
     testSearch();
     testFormulaLinks();
