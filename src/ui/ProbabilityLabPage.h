@@ -32,6 +32,10 @@ public:
     void resetInputs();
     void exportMarkdown();
 
+    /// The report as Markdown, for the save button and for a test that has no dialog to answer: empty
+    /// until a probability has been calculated.
+    QString exportDocument();
+
 signals:
     void statusChanged(const QString& text, const QString& state);
     void noticeRequested(const QString& text);

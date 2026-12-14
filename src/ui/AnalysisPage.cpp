@@ -779,8 +779,16 @@ void AnalysisPage::reset() {
     emit statusChanged(QStringLiteral("analysis reset"), QStringLiteral("ready"));
 }
 
-void AnalysisPage::exportMarkdown() {
+QString AnalysisPage::exportDocument() {
     if (!lastValid_ || report_.isEmpty()) {
+        return QString();
+    }
+    return report_.join(QLatin1Char('\n')) + QLatin1Char('\n');
+}
+
+void AnalysisPage::exportMarkdown() {
+    const QString document = exportDocument();
+    if (document.isEmpty()) {
         emit noticeRequested(QStringLiteral("Run a valid analysis before exporting."));
         return;
     }
@@ -796,7 +804,7 @@ void AnalysisPage::exportMarkdown() {
         return;
     }
     QTextStream stream(&file);
-    stream << report_.join(QLatin1Char('\n')) << QLatin1Char('\n');
+    stream << document;
     file.close();
     if (session_ != nullptr) {
         session_->setLastExport(path.toStdString());

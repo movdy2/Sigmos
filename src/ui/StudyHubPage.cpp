@@ -298,8 +298,16 @@ void StudyHubPage::focusSearch() {
     ui_->searchEdit->selectAll();
 }
 
-void StudyHubPage::exportChapter() {
+QString StudyHubPage::exportDocument() {
     if (currentChapter_ < 0 || currentChapter_ >= static_cast<int>(visibleChapters_.size())) {
+        return QString();
+    }
+    return fmt(chapterMarkdown(*visibleChapters_[static_cast<std::size_t>(currentChapter_)]));
+}
+
+void StudyHubPage::exportChapter() {
+    const QString document = exportDocument();
+    if (document.isEmpty()) {
         emit noticeRequested(QStringLiteral("Pick a chapter first."));
         return;
     }
@@ -316,7 +324,7 @@ void StudyHubPage::exportChapter() {
         return;
     }
     QTextStream stream(&file);
-    stream << fmt(chapterMarkdown(chapter));
+    stream << document;
     file.close();
     emit noticeRequested(
         QStringLiteral("Chapter %1 exported to %2").arg(chapter.number).arg(QFileInfo(path).fileName()));
