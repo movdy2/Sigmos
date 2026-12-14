@@ -75,7 +75,7 @@ int main(int argc, char* argv[]) {
     if (checkFormulaSheet) {
         // The sheet and its reading pane, built without a window: the document comes from the engine
         // and the pane has to keep it in both languages.
-        MainWindow sheetWindow;
+        sigmos::ui::MainWindow sheetWindow;
         return sheetWindow.checkFormulaSheet() ? 0 : 1;
     }
 
