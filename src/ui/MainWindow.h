@@ -83,6 +83,10 @@ private:
     void refreshSidebar();
     void refreshWorkspace();
     void exportActivePage();
+
+    /// Opens the page that recorded `area` and fills it from `payload`. False when the page cannot
+    /// restore those inputs; a run that cannot be reopened is a bug worth naming.
+    bool replayRun(const QString& area, const QString& payload);
     void resetActivePage();
 
     Ui::MainWindow* ui_ = nullptr;

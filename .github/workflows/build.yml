@@ -290,6 +290,7 @@ jobs:
           set -o pipefail
           gcovr --root . --filter 'src/ui/' --print-summary build | tee ui-coverage.txt
           gcovr --root . --filter 'src/ui/' --xml-pretty --output ui-coverage.xml build
+
           {
             echo '## Workbench line coverage'
             echo '```'
