@@ -18,6 +18,7 @@ int main(int argc, char* argv[]) {
     // painted pages with the baselines committed under tests/screenshots/baseline.
     bool smoke = false;
     bool checkDesignForms = false;
+    bool checkFormulaSheet = false;
     QString checkDesignScreenshots;
     QString screenshots;
     QString checkScreenshots;
@@ -27,6 +28,8 @@ int main(int argc, char* argv[]) {
             smoke = true;
         } else if (std::strcmp(argument, "--check-design-forms") == 0) {
             checkDesignForms = true;
+        } else if (std::strcmp(argument, "--check-formula-sheet") == 0) {
+            checkFormulaSheet = true;
         } else if (std::strcmp(argument, "--check-design-screenshots") == 0 && index + 1 < argc) {
             checkDesignScreenshots = QString::fromLocal8Bit(argv[++index]);
         } else if (std::strcmp(argument, "--screenshots") == 0 && index + 1 < argc) {
@@ -35,7 +38,7 @@ int main(int argc, char* argv[]) {
             checkScreenshots = QString::fromLocal8Bit(argv[++index]);
         }
     }
-    const bool headless = smoke || checkDesignForms || !screenshots.isEmpty()
+    const bool headless = smoke || checkDesignForms || checkFormulaSheet || !screenshots.isEmpty()
                           || !checkScreenshots.isEmpty() || !checkDesignScreenshots.isEmpty();
     if (headless) {
         // Every headless mode renders the same window twice and compares it: the report preview
@@ -68,6 +71,13 @@ int main(int argc, char* argv[]) {
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/sigmos.svg")));
 
     sigmos::ui::applyTheme(app);
+
+    if (checkFormulaSheet) {
+        // The sheet and its reading pane, built without a window: the document comes from the engine
+        // and the pane has to keep it in both languages.
+        sigmos::ui::MainWindow sheetWindow;
+        return sheetWindow.checkFormulaSheet() ? 0 : 1;
+    }
 
     if (checkDesignForms) {
         // The forms converted from the Figma exports: build each one, check it against the size the
