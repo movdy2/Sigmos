@@ -1,6 +1,7 @@
 // The Arabic interface table: complete, unique, written in Arabic, and reversible in both
 // directions so a language switch never leaves a half-translated label behind.
 #include "Localization.h"
+#include "FormulaSheet.h"
 
 #include <iostream>
 #include <set>
@@ -52,6 +53,13 @@ bool hasArabicLetters(const std::string& text) {
 }
 
 void testTable() {
+    for (const auto& heading : sigmos::formulaChapters(sigmos::allFormulas())) {
+        const auto arabic = sigmos::localize(heading, sigmos::Language::Arabic);
+        check(arabic != heading && hasArabicLetters(arabic), "translated catalogue heading: " + heading);
+        check(sigmos::localize(arabic, sigmos::Language::English) == heading,
+              "reversible catalogue heading: " + heading);
+    }
+
     const auto& table = sigmos::translationTable();
     check(table.size() >= 180, "the table covers the interface (" +
                                    std::to_string(table.size()) + " strings)");

@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cmath>
 #include <fstream>
+#include <limits>
 #include <sstream>
 
 namespace sigmos {
@@ -22,48 +23,64 @@ std::string lower(std::string text) {
     return text;
 }
 
-/// Splits one row, honouring double quotes. `""` inside quotes means a literal quote.
-std::vector<std::string> splitRow(const std::string& line, char delimiter) {
-    std::vector<std::string> cells;
-    std::string current;
+/// Only punctuation outside quoted fields may choose the file's delimiter.
+char detectDelimiter(const std::string& row) {
+    int commas = 0, semicolons = 0, tabs = 0;
     bool quoted = false;
-    for (std::size_t i = 0; i < line.size(); ++i) {
-        const char ch = line[i];
-        if (quoted) {
-            if (ch == '"') {
-                if (i + 1 < line.size() && line[i + 1] == '"') {
-                    current.push_back('"');
-                    ++i;
-                } else {
-                    quoted = false;
-                }
+    for (std::size_t i = 0; i < row.size(); ++i) {
+        const char ch = row[i];
+        if (ch == '"') {
+            if (quoted && i + 1 < row.size() && row[i + 1] == '"') {
+                ++i;
             } else {
-                current.push_back(ch);
+                quoted = !quoted;
             }
-        } else if (ch == '"') {
-            quoted = true;
-        } else if (ch == delimiter) {
-            cells.push_back(trim(current));
-            current.clear();
-        } else {
-            current.push_back(ch);
+        } else if (!quoted) {
+            commas += ch == ',';
+            semicolons += ch == ';';
+            tabs += ch == '\t';
         }
     }
-    cells.push_back(trim(current));
-    return cells;
+    if (semicolons > commas && semicolons >= tabs) return ';';
+    if (tabs > commas && tabs > semicolons) return '\t';
+    return ',';
 }
 
-char detectDelimiter(const std::string& line) {
-    const int commas = static_cast<int>(std::count(line.begin(), line.end(), ','));
-    const int semicolons = static_cast<int>(std::count(line.begin(), line.end(), ';'));
-    const int tabs = static_cast<int>(std::count(line.begin(), line.end(), '\t'));
-    if (semicolons > commas && semicolons >= tabs) {
-        return ';';
+/// Parse a complete logical record. Whitespace around fields is tolerated, broken quoting is not.
+bool splitRow(const std::string& row, char delimiter, std::vector<std::string>& cells) {
+    enum class State { Start, Plain, Quoted, Closed };
+    State state = State::Start;
+    std::string cell;
+    for (std::size_t i = 0; i < row.size(); ++i) {
+        const char ch = row[i];
+        if (state == State::Quoted) {
+            if (ch != '"') {
+                cell.push_back(ch);
+            } else if (i + 1 < row.size() && row[i + 1] == '"') {
+                cell.push_back('"');
+                ++i;
+            } else {
+                state = State::Closed;
+            }
+        } else if (ch == delimiter) {
+            cells.push_back(trim(cell));
+            cell.clear();
+            state = State::Start;
+        } else if (ch == '"') {
+            if (state != State::Start) return false;
+            cell.clear();
+            state = State::Quoted;
+        } else if (std::isspace(static_cast<unsigned char>(ch))) {
+            cell.push_back(ch);
+        } else {
+            if (state == State::Closed) return false;
+            cell.push_back(ch);
+            state = State::Plain;
+        }
     }
-    if (tabs > commas && tabs > semicolons) {
-        return '\t';
-    }
-    return ',';
+    if (state == State::Quoted) return false;
+    cells.push_back(trim(cell));
+    return true;
 }
 
 bool parseNumber(const std::string& cell, char delimiter, double& value) {
@@ -105,7 +122,7 @@ double percentile(const std::vector<double>& sorted, double fraction) {
     const auto low = static_cast<std::size_t>(std::floor(position));
     const auto high = static_cast<std::size_t>(std::ceil(position));
     const double weight = position - static_cast<double>(low);
-    return sorted[low] * (1.0 - weight) + sorted[high] * weight;
+    return std::lerp(sorted[low], sorted[high], weight);
 }
 
 } // namespace
@@ -119,38 +136,49 @@ CsvParseResult parseCsv(const std::string& text) {
         body.erase(0, 3);
     }
 
-    std::vector<std::string> lines;
-    std::istringstream stream(body);
-    std::string line;
-    while (std::getline(stream, line)) {
-        if (!line.empty() && line.back() == '\r') {
-            line.pop_back();
-        }
-        lines.push_back(line);
-    }
-
-    // First meaningful line picks the delimiter.
-    char delimiter = ',';
-    for (const auto& candidate : lines) {
-        const std::string trimmed = trim(candidate);
-        if (trimmed.empty() || trimmed.front() == '#') {
-            continue;
-        }
-        delimiter = detectDelimiter(trimmed);
-        break;
-    }
-
     struct Row {
         int line = 0;
         std::vector<std::string> cells;
     };
     std::vector<Row> rows;
-    for (std::size_t i = 0; i < lines.size(); ++i) {
-        const std::string trimmed = trim(lines[i]);
-        if (trimmed.empty() || trimmed.front() == '#') {
-            continue;
+    std::istringstream stream(body);
+    std::string line, record;
+    char delimiter = ',';
+    bool quoted = false;
+    int physicalLine = 0, recordLine = 0;
+    while (std::getline(stream, line)) {
+        ++physicalLine;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (!quoted) {
+            const std::string trimmed = trim(line);
+            if (trimmed.empty() || trimmed.front() == '#') continue;
+            recordLine = physicalLine;
+            record.clear();
+        } else {
+            record.push_back('\n');
         }
-        rows.push_back({static_cast<int>(i) + 1, splitRow(lines[i], delimiter)});
+        record += line;
+        for (std::size_t i = 0; i < line.size(); ++i) {
+            if (line[i] == '"') {
+                if (quoted && i + 1 < line.size() && line[i + 1] == '"') ++i;
+                else quoted = !quoted;
+            }
+        }
+        if (quoted) continue;
+        if (rows.empty()) delimiter = detectDelimiter(record);
+        Row row;
+        row.line = recordLine;
+        if (!splitRow(record, delimiter, row.cells)) {
+            data.error = "Malformed quoted field in CSV record.";
+            data.errorLine = recordLine;
+            return data;
+        }
+        rows.push_back(std::move(row));
+    }
+    if (quoted) {
+        data.error = "Unterminated quoted field in CSV record.";
+        data.errorLine = recordLine;
+        return data;
     }
 
     if (rows.empty()) {
@@ -266,28 +294,58 @@ int scoreColumnIndex(const CsvParseResult& data) {
 
 SampleSummary summarize(const std::vector<double>& values) {
     SampleSummary summary;
-    if (values.empty()) {
+    if (values.empty() || values.size() > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
         return summary;
+    }
+    double scale = 0.0;
+    for (double value : values) {
+        if (!std::isfinite(value)) return summary;
+        scale = std::max(scale, std::abs(value));
+    }
+    const double count = static_cast<double>(values.size());
+    // Compensated, scaled summation avoids overflowing a finite mean (e.g. two 1e308 scores).
+    double total = 0.0, compensation = 0.0;
+    if (scale != 0.0) {
+        for (double value : values) {
+            const double term = value / scale;
+            const double next = total + term;
+            // Neumaier compensation retains a small middle term when large opposite values cancel.
+            compensation += std::abs(total) >= std::abs(term) ? (total - next) + term
+                                                              : (term - next) + total;
+            total = next;
+        }
+        summary.mean = scale * std::clamp((total + compensation) / count, -1.0, 1.0);
+    }
+    // Correct rounding only for tightly clustered, large-offset observations. With mixed signs,
+    // subtracting a tiny mean from huge values loses the residual and would bias this correction.
+    double correction = 0.0;
+    compensation = 0.0;
+    bool correctable = true;
+    for (double value : values) {
+        const double delta = value - summary.mean;
+        if (!std::isfinite(delta) || std::abs(delta) > scale * 0.5) {
+            correctable = false;
+            break;
+        }
+        const double adjusted = delta / count - compensation;
+        const double next = correction + adjusted;
+        compensation = (next - correction) - adjusted;
+        correction = next;
+    }
+    if (correctable && std::isfinite(summary.mean + correction)) summary.mean += correction;
+    if (values.size() > 1) {
+        const double divisor = std::sqrt(count - 1.0);
+        for (double value : values) {
+            const double delta = value - summary.mean;
+            const double term = std::isfinite(delta) ? delta / divisor
+                                                     : value / divisor - summary.mean / divisor;
+            summary.standardDeviation = std::hypot(summary.standardDeviation, term);
+        }
+        if (!std::isfinite(summary.standardDeviation)) return SampleSummary{};
+        summary.standardError = summary.standardDeviation / std::sqrt(count);
     }
     summary.ok = true;
     summary.count = static_cast<int>(values.size());
-
-    double sum = 0.0;
-    for (const double value : values) {
-        sum += value;
-    }
-    summary.mean = sum / static_cast<double>(values.size());
-
-    if (values.size() > 1) {
-        double squares = 0.0;
-        for (const double value : values) {
-            const double delta = value - summary.mean;
-            squares += delta * delta;
-        }
-        summary.standardDeviation =
-            std::sqrt(squares / static_cast<double>(values.size() - 1));
-        summary.standardError = summary.standardDeviation / std::sqrt(static_cast<double>(values.size()));
-    }
 
     std::vector<double> sorted = values;
     std::sort(sorted.begin(), sorted.end());

@@ -27,10 +27,30 @@ sigmos_add_test(test_session_store sigmos_data)
 sigmos_add_test(test_database sigmos_data)
 sigmos_add_test(test_layering)
 
+# The Linux assembly contract is testable without Qt or external deployment binaries.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_program(SIGMOS_BASH_EXECUTABLE NAMES bash)
+    if(SIGMOS_BASH_EXECUTABLE)
+        add_test(NAME packaging_appimage
+                 COMMAND ${SIGMOS_BASH_EXECUTABLE}
+                         ${CMAKE_SOURCE_DIR}/packaging/test-appimage.sh ${CMAKE_SOURCE_DIR})
+        set_tests_properties(packaging_appimage PROPERTIES LABELS packaging TIMEOUT 30)
+        find_program(SIGMOS_DPKG_DEB_EXECUTABLE NAMES dpkg-deb)
+        find_program(SIGMOS_TAR_EXECUTABLE NAMES tar)
+        if(SIGMOS_DPKG_DEB_EXECUTABLE AND SIGMOS_TAR_EXECUTABLE)
+            add_test(NAME packaging_deb
+                     COMMAND ${SIGMOS_BASH_EXECUTABLE}
+                             ${CMAKE_SOURCE_DIR}/packaging/test-deb.sh ${CMAKE_SOURCE_DIR})
+            set_tests_properties(packaging_deb PROPERTIES LABELS packaging TIMEOUT 60)
+        endif()
+    endif()
+endif()
+
 # The Qt workbench builds the whole window offscreen: a broken form or a renamed widget fails here
 # instead of shipping. Only when the GUI is part of the build.
 if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
     add_test(NAME gui_smoke COMMAND Sigmos --smoke)
+    add_test(NAME gui_formula_sheet COMMAND Sigmos --check-formula-sheet)
 
     # Screenshot regression: the baselines are PNGs a person reviews and commits, so the check
     # turns itself on the moment they are there. `Sigmos --screenshots <dir>` writes the candidates.
@@ -60,7 +80,7 @@ if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
     # each one has to come up with the name and the size the design states.
     add_test(NAME gui_design_forms COMMAND Sigmos --check-design-forms)
 
-    set_tests_properties(gui_smoke gui_design_forms PROPERTIES
+    set_tests_properties(gui_smoke gui_design_forms gui_formula_sheet PROPERTIES
         ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
         TIMEOUT 120)
@@ -69,6 +89,18 @@ endif()
 # The Lua helper tools double as checks: the same reference values the C++ tests use, plus the
 # architecture guards (no Qt in core/data, no HTML reports, no Python build scripts).
 if(SIGMOS_LUA_EXECUTABLE)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND SIGMOS_BASH_EXECUTABLE)
+        add_test(NAME packaging_release_notes
+                 COMMAND ${SIGMOS_BASH_EXECUTABLE}
+                         ${CMAKE_SOURCE_DIR}/packaging/test-release-notes.sh
+                         ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR})
+        set_tests_properties(packaging_release_notes PROPERTIES LABELS packaging TIMEOUT 30)
+    endif()
+    add_test(NAME lua_release_notes
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/release_notes.lua --self-test)
+    add_test(NAME lua_release_notes_current
+             COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/release_notes.lua
+                     v${PROJECT_VERSION} ${CMAKE_SOURCE_DIR}/CHANGELOG.md)
     # The helpers read data/lab04_scores.csv by relative path, so they run from the source tree.
     add_test(NAME lua_reference_values
              COMMAND ${SIGMOS_LUA_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reference_values.lua --check

@@ -3,6 +3,8 @@
 
 #include <cmath>
 #include <iostream>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <string>
 
@@ -34,7 +36,7 @@ std::map<std::string, double> defaultsExcept(const sigmos::Formula& formula,
 }
 
 void testCatalogue() {
-    const auto formulas = sigmos::formulaSheet();
+    const auto formulas = sigmos::allFormulas();
     CHECK(formulas.size() >= 10);
 
     const auto chapters = sigmos::formulaChapters(formulas);
@@ -83,7 +85,7 @@ void testCatalogue() {
 }
 
 void testReferenceNumbers() {
-    const auto formulas = sigmos::formulaSheet();
+    const auto formulas = sigmos::allFormulas();
 
     const sigmos::Formula* standardError = sigmos::findFormula(formulas, "standard-error");
     CHECK(standardError != nullptr);
@@ -154,7 +156,7 @@ void testReferenceNumbers() {
 }
 
 void testSolverSteps() {
-    const auto formulas = sigmos::formulaSheet();
+    const auto formulas = sigmos::allFormulas();
 
     // A three-form formula: the answer is checked through the symbol the student typed.
     const sigmos::Formula* standardError = sigmos::findFormula(formulas, "standard-error");
@@ -195,7 +197,7 @@ void testSolverSteps() {
 }
 
 void testErrors() {
-    const auto formulas = sigmos::formulaSheet();
+    const auto formulas = sigmos::allFormulas();
     const sigmos::Formula* standardError = sigmos::findFormula(formulas, "standard-error");
     CHECK(standardError != nullptr);
     if (standardError == nullptr) {
@@ -229,7 +231,7 @@ void testErrors() {
 } // namespace
 
 void testUniqueIds() {
-    const std::vector<sigmos::Formula> sheet = sigmos::formulaSheet();
+    const std::vector<sigmos::Formula> sheet = sigmos::allFormulas();
     int duplicates = 0;
     for (size_t i = 0; i < sheet.size(); ++i) {
         for (size_t j = i + 1; j < sheet.size(); ++j) {
@@ -244,10 +246,54 @@ void testUniqueIds() {
     }
 }
 
+void testRevisionNumbers() {
+    const auto all = sigmos::allFormulas();
+    const auto solve = [&](const char* id, const char* unknown,
+                           const std::map<std::string, double>& inputs, double expected) {
+        const auto* formula = sigmos::findFormula(all, id);
+        CHECK(formula != nullptr);
+        if (formula != nullptr) {
+            const auto result = sigmos::solveFormula(*formula, unknown, inputs);
+            CHECK(result.ok);
+            CHECK(near(result.value, expected));
+        }
+    };
+    solve("complement-rule", "pNotA", {{"pA", 0.35}}, 0.65);
+    solve("bayes-two-cases", "pBgivenA", {{"pAgivenB", 0.9}, {"pB", 0.02},
+          {"pAgivenNotB", 0.05}, {"pNotB", 0.98}}, 0.018 / 0.067);
+    solve("binomial-variance", "var", {{"n", 36}, {"p", 0.5}}, 9);
+    solve("uniform-mean", "mu", {{"a", -2}, {"b", 10}}, 4);
+    solve("exponential-cdf", "F", {{"x", 1}, {"theta", 2}}, 1 - std::exp(-0.5));
+    solve("correlation-coefficient", "rho", {{"cov", 4.8}, {"sigmax", 2}, {"sigmay", 3}}, 0.8);
+    solve("ci-half-width", "E", {{"z", 1.96}, {"sigma", 12}, {"n", 36}}, 3.92);
+}
+
+void testCataloguePartitions() {
+    const auto book = sigmos::formulaSheet();
+    const auto reference = sigmos::referenceFormulas();
+    const auto all = sigmos::allFormulas();
+    CHECK(!book.empty());
+    CHECK(reference.size() == 6);
+    CHECK(all.size() == book.size() + reference.size());
+    for (const auto& formula : book) {
+        CHECK(sigmos::findFormula(reference, formula.id) == nullptr);
+        CHECK(sigmos::findFormula(all, formula.id) != nullptr);
+    }
+    for (const auto& formula : reference) {
+        CHECK(sigmos::findFormula(book, formula.id) == nullptr);
+        CHECK(sigmos::findFormula(all, formula.id) != nullptr);
+    }
+}
+
 void testSheetDocument() {
-    const std::vector<sigmos::Formula> sheet = sigmos::formulaSheet();
+    const std::vector<sigmos::Formula> sheet = sigmos::allFormulas();
     const std::string markdown = sigmos::formulaSheetMarkdown(sheet);
     CHECK(markdown.rfind("# Formula sheet", 0) == 0);
+    std::ifstream file(std::string(SIGMOS_SOURCE_DIR) + "/docs/CHEAT_SHEET.md");
+    CHECK(file.is_open());
+    const std::string checkedIn((std::istreambuf_iterator<char>(file)),
+                               std::istreambuf_iterator<char>());
+    CHECK(checkedIn == markdown);
     int missing = 0;
     for (const sigmos::Formula& formula : sheet) {
         if (markdown.find(formula.title) == std::string::npos) {
@@ -279,6 +325,8 @@ int main() {
     testSolverSteps();
     testErrors();
     testUniqueIds();
+    testCataloguePartitions();
+    testRevisionNumbers();
     testSheetDocument();
 
     if (failures == 0) {
