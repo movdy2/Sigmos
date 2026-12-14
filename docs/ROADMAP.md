@@ -329,8 +329,8 @@ before merging, reverted. What is genuinely missing from the cheat sheet is seve
 
 ## Open after the coverage work
 
-- [ ] **Make the coverage report prove it is complete.** A run published 88.3% of `src/ui` while gcovr
-      had left a file out of the fraction, and nothing compared the report against the tree. The first
-      attempt (`gcovr --csv` plus a per-file check) made gcovr write nothing at all and had to be
-      reverted; the next one should build the file list from `build/**/*.gcda` and compare that with
-      what the report names, and should be tested by hand before it gates a build.
+- [x] **Make the coverage report prove it is complete.** The check walks `src/ui/*.cpp`, keeps the ones
+      that have a `.gcda` beside them in the build tree — the list comes from the build, not from the
+      report that might be missing one — and fails naming any file the report does not mention. Both
+      directions were exercised against a stub before it was wired in: a complete report passes, one
+      short a file fails with the file's name.
