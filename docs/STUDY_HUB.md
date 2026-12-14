@@ -40,3 +40,10 @@ applies instead of offering a button that cannot work.
   read, never guessed.
 - **Arabic.** Chapter text is cited material and stays in the language of the book — see
   `src/core/Localization.h`. The interface around it is translated.
+
+## What the coverage job measures
+
+`docs/ROADMAP.md` item 9 added a second job that builds the workbench with the counters on. The page
+above is the content side of the same question: `--exercise` presses each page's buttons with the
+values the forms start with and asks each page for its export document without a file dialog, which
+is what moved `src/ui` from 57.3% to 88.3% covered.
