@@ -19,6 +19,7 @@ int main(int argc, char* argv[]) {
     bool smoke = false;
     bool checkDesignForms = false;
     bool checkFormulaSheet = false;
+    bool exercise = false;
     QString checkDesignScreenshots;
     QString screenshots;
     QString checkScreenshots;
@@ -30,6 +31,8 @@ int main(int argc, char* argv[]) {
             checkDesignForms = true;
         } else if (std::strcmp(argument, "--check-formula-sheet") == 0) {
             checkFormulaSheet = true;
+        } else if (std::strcmp(argument, "--exercise") == 0) {
+            exercise = true;
         } else if (std::strcmp(argument, "--check-design-screenshots") == 0 && index + 1 < argc) {
             checkDesignScreenshots = QString::fromLocal8Bit(argv[++index]);
         } else if (std::strcmp(argument, "--screenshots") == 0 && index + 1 < argc) {
@@ -38,7 +41,7 @@ int main(int argc, char* argv[]) {
             checkScreenshots = QString::fromLocal8Bit(argv[++index]);
         }
     }
-    const bool headless = smoke || checkDesignForms || checkFormulaSheet || !screenshots.isEmpty()
+    const bool headless = smoke || checkDesignForms || checkFormulaSheet || exercise || !screenshots.isEmpty()
                           || !checkScreenshots.isEmpty() || !checkDesignScreenshots.isEmpty();
     if (headless) {
         // Every headless mode renders the same window twice and compares it: the report preview
@@ -71,6 +74,12 @@ int main(int argc, char* argv[]) {
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/sigmos.svg")));
 
     sigmos::ui::applyTheme(app);
+
+    if (exercise) {
+        // The pages opened, then pressed: the values the forms start with, no window, no question.
+        sigmos::ui::MainWindow pressedWindow;
+        return pressedWindow.exercisePages() ? 0 : 1;
+    }
 
     if (checkFormulaSheet) {
         // The sheet and its reading pane, built without a window: the document comes from the engine

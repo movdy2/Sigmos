@@ -36,6 +36,10 @@ if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
     # design forms, and the only one no other test opens.
     add_test(NAME gui_formula_sheet COMMAND Sigmos --check-formula-sheet)
 
+    # --smoke opens the pages; this presses their buttons with the values the forms start with, so the
+    # handlers a student uses in the first minute are covered rather than only compiled.
+    add_test(NAME gui_exercise COMMAND Sigmos --exercise)
+
     # Screenshot regression: the baselines are PNGs a person reviews and commits, so the check
     # turns itself on the moment they are there. `Sigmos --screenshots <dir>` writes the candidates.
     # They were rendered by the Linux Qt (`tools/screenshots.yml`, `build.yml`): another platform's
@@ -64,7 +68,7 @@ if(SIGMOS_BUILD_GUI AND TARGET Sigmos)
     # each one has to come up with the name and the size the design states.
     add_test(NAME gui_design_forms COMMAND Sigmos --check-design-forms)
 
-    set_tests_properties(gui_smoke gui_design_forms gui_formula_sheet PROPERTIES
+    set_tests_properties(gui_smoke gui_design_forms gui_formula_sheet gui_exercise PROPERTIES
         ENVIRONMENT
             "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/smoke-data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/smoke-config"
         TIMEOUT 120)
