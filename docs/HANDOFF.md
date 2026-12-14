@@ -2,10 +2,13 @@
 
 ## Result
 
-All twelve items in the December improvement list are implemented. `docs/ROADMAP.md` records the
-files and checks for each. The remaining content task needs the actual lecture notes; nothing
-was invented to fill that gap. No commit, push, release, tag, merge or external publication was
-performed. All source changes are on the current working branch.
+All twelve items in the December improvement list are implemented. `docs/ROADMAP.md` now lists
+only unfinished work; completed implementation and verification details are retained here. The
+remaining content task needs the actual lecture notes; nothing was invented to fill that gap.
+Implementation commit `85613cdbad38102901794bdbf3f20abd06e16a63` was pushed to
+`arena/c54cbd57-sigmos` for normal GitHub CI. No release, tag or merge was performed.
+Earlier sections below describe local validation before that push; the GitHub follow-up supersedes
+their pending-CI status.
 
 ### Main changes
 
@@ -123,15 +126,49 @@ match the original base commit rendered with the same local Qt/fonts. Production
 The five tasks introduce no new request for human input; the pre-existing handoff below still
 applies.
 
+## GitHub CI and screenshot-review follow-up
+
+[Build run 49391294800](https://github.com/movdy2/Sigmos/actions/runs/49391294800)
+passed for implementation commit `85613cdbad38102901794bdbf3f20abd06e16a63`.
+All seven jobs succeeded:
+
+- Core: GCC, Clang, and AddressSanitizer + UndefinedBehaviorSanitizer.
+- Workbench: distribution Qt/GCC, Qt 6.5 LTS, Windows/MSVC, and coverage.
+
+The distribution-Qt job passed its tests, both stored screenshot comparisons, install-tree and
+Debian-package checks, and CLI smokes. Qt 6.5 passed its fresh-render comparisons. Windows build
+and tests passed; this is not verification of the deployed release ZIP. GitHub production line
+coverage was **74.0% (6,521 / 8,809)**; the earlier 74.4% figure is the separate local environment.
+No screenshot baseline or comparison tolerance was changed.
+
+Visual inspection covered contact sheets of all **12 checked-in English/Arabic page references**
+and **7 design references**, plus full-size page references `00_en`, `01_ar`, `04_ar` and the
+StyleGuide design reference. The layouts were consistent at overview scale, with LTR math and
+charts retained inside mirrored Arabic navigation. A pre-existing issue is visible in `01_ar`:
+the sample-summary confidence interval is clipped at its beginning. Some reference text is small
+or low contrast; passing regression comparisons does not constitute an accessibility audit.
+These observations are not newly introduced regressions, and baselines were not regenerated.
+
+**Review limit:** downloading the current run's screenshot artifacts and raw job logs failed with
+EOF responses from GitHub's backing storage hosts. Thus the visual review above is of committed
+references, not fresh CI images. Successful current-versus-reference automated comparisons are
+confirmed by GitHub job/step metadata, not by manual inspection of downloaded artifacts.
+A future visual polish pass should address the Arabic summary clipping and inspect fresh captures.
+
+The normal build workflow has now run successfully. The separate release workflow, real
+linuxdeploy/AppImage execution and deployed Windows ZIP smoke remain unrun; no release was
+published. GitHub also reported a non-blocking Node 20 action-runtime deprecation warning.
+
 ## Human input / review for later
 
 1. **Supply the actual lecture PDFs/slides or notes.** For each chapter, confirm summary,
    objectives and section statements, and provide slide/page locators for `StudyChapter::notesRef`.
    Run `test_study_content` after reconciliation. This is the only remaining open content task in
    the roadmap.
-2. **Before merging, run/review normal CI**, especially distribution-Qt goldens, Qt 6.5, Windows
-   packaging and real AppImage smoke. The tests remain enabled; do not accept a visual regression
-   merely because a different renderer can reproduce itself.
+2. **Before shipping, validate real release packaging**: run the release workflow checks for
+   linuxdeploy/AppImage and the deployed Windows ZIP. Normal CI, including distribution-Qt
+   goldens, Qt 6.5 and Windows build/tests, has passed as recorded above. Manual fresh-artifact
+   review remains limited by artifact-host access; the known reference clipping is recorded above.
 3. **Before publishing a new release**, review the Unreleased changelog entries, move them into
    the intended version section, bump the version through the repository's normal process, and
    review redistribution obligations for the exact Qt binaries/design assets shipped. The new
