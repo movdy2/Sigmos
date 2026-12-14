@@ -262,8 +262,16 @@ void SessionPage::deleteSelectedSession() {
     setStatusLine(QStringLiteral("deleted %1").arg(QFileInfo(path).fileName()));
 }
 
-void SessionPage::exportCurrentSession() {
+QString SessionPage::exportDocument() {
     if (session_ == nullptr) {
+        return QString();
+    }
+    return fmt(sessionMarkdown(*session_, timestamp().toStdString()));
+}
+
+void SessionPage::exportCurrentSession() {
+    const QString document = exportDocument();
+    if (document.isEmpty()) {
         return;
     }
     const QString path = askSavePath(this, QStringLiteral("Export session report"),
@@ -278,7 +286,7 @@ void SessionPage::exportCurrentSession() {
         return;
     }
     QTextStream stream(&file);
-    stream << fmt(sessionMarkdown(*session_, timestamp().toStdString()));
+    stream << document;
     file.close();
     session_->setLastExport(path.toStdString());
     setStatusLine(QStringLiteral("exported %1").arg(QFileInfo(path).fileName()));

@@ -62,6 +62,10 @@ public:
 
     /// Writes the selected chapter to a Markdown study sheet.
     void exportChapter();
+
+    /// The chapter sheet as Markdown, for the save button and for a test that has no dialog to answer:
+    /// empty when no chapter is on screen.
+    QString exportDocument();
     /// Prints the selected chapter through QPainter (plain text, no HTML).
     void printChapter();
 

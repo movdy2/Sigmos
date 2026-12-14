@@ -37,6 +37,10 @@ public:
     void loadSampleDataset();
     void resetInputs();
     void exportMarkdown();
+
+    /// The report as Markdown, for the save button and for a test that has no dialog to answer: empty
+    /// until a valid test has been run.
+    QString exportDocument();
     void exportCsv();
     void focusManualSource();
     void focusCsvSource();

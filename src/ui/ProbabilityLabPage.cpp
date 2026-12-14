@@ -559,8 +559,16 @@ void ProbabilityLabPage::simulateClt() {
     publishClt(result);
 }
 
-void ProbabilityLabPage::exportMarkdown() {
+QString ProbabilityLabPage::exportDocument() {
     if (!lastValid_) {
+        return QString();
+    }
+    return fmt(probabilityMarkdown(lastSpec_, lastResult_));
+}
+
+void ProbabilityLabPage::exportMarkdown() {
+    const QString document = exportDocument();
+    if (document.isEmpty()) {
         emit noticeRequested(QStringLiteral("Calculate a probability before exporting."));
         return;
     }
@@ -576,7 +584,7 @@ void ProbabilityLabPage::exportMarkdown() {
         return;
     }
     QTextStream stream(&file);
-    stream << fmt(probabilityMarkdown(lastSpec_, lastResult_));
+    stream << document;
     file.close();
     if (session_ != nullptr) {
         session_->setLastExport(path.toStdString());

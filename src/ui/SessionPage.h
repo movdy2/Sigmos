@@ -36,6 +36,10 @@ public:
     void openSelectedSession();
     void deleteSelectedSession();
     void exportCurrentSession();
+
+    /// The session report as Markdown, for the save button and for a test that has no dialog to
+    /// answer: empty without a session.
+    QString exportDocument();
     void exportRunsCsv();
     /// The activity log, a summary and the report as one `.xlsx` workbook.
     void exportWorkbook();
