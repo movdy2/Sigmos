@@ -133,7 +133,10 @@ jobs:
       # commits them to the branch that asked for them. Afterwards the check gates every build and
       # this step never runs again. The design screens have their own set, bootstrapped the same way.
       - name: Bootstrap the screenshot baselines
-        if: github.event_name == 'push'
+        # always(): when a baseline is missing the GUI tests fail first, and without this the step
+        # that renders the missing ones never runs - the job that would have healed the branch stops
+        # before it. It still only writes on a push, where the token can push the commit back.
+        if: always() && github.event_name == 'push'
         run: |
           set -euo pipefail
           # `hashFiles` in a step condition said the baselines were there when they were not, so the
