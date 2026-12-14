@@ -45,6 +45,11 @@ public:
     /// Builds the formula-sheet document and its reading pane in both languages, without a window.
     bool checkFormulaSheet();
 
+    /// Presses the buttons on every page, with the values the forms start with (`--exercise`).
+    /// `--smoke` opens the pages; this makes them do the work, which is what a student's first
+    /// minute actually is.
+    bool exercisePages();
+
     /// `Sigmos --screenshots <dir>`: writes one PNG per page in English and in Arabic, at a fixed
     /// size, so a review can see every screen and `--check-screenshots` has something to compare.
     bool captureScreens(const QString& directory);
