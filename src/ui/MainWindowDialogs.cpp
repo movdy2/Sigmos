@@ -16,6 +16,9 @@
 
 #include <iostream>
 
+namespace sigmos {
+namespace ui {
+
 void MainWindow::showDesignPreview() {
     DesignPreview dialog(language_, this);
     dialog.exec();
@@ -132,3 +135,5 @@ bool MainWindow::checkFormulaSheet() {
     return true;
 }
 
+} // namespace ui
+} // namespace sigmos
