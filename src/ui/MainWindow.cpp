@@ -26,6 +26,8 @@
 #include <QCloseEvent>
 #include <QButtonGroup>
 #include <QIcon>
+#include <QColor>
+#include <QPainter>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QCoreApplication>
@@ -51,6 +53,30 @@
 #include <QtGlobal>
 
 namespace sigmos::ui {
+
+namespace {
+
+/// The glyph drawn twice: the guide's primary text for the resting button, and the canvas colour for
+/// the checked one, where the accent plate sits behind it and #ebdbb2 on #458588 is thin.
+QIcon navGlyph(const QString& path) {
+    const QPixmap base(path);
+    if (base.isNull()) {
+        return QIcon(path);   // --smoke reports a null icon, and it should stay reportable
+    }
+    const QPixmap scaled = base.scaled(16, 16, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QIcon icon(scaled);
+    QPixmap on(scaled.size());
+    on.fill(Qt::transparent);
+    QPainter painter(&on);
+    painter.drawPixmap(0, 0, scaled);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(on.rect(), QColor(0x28, 0x28, 0x28));
+    painter.end();
+    icon.addPixmap(on, QIcon::Normal, QIcon::On);
+    return icon;
+}
+
+}  // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainWindow) {
     ui_->setupUi(this);
@@ -514,7 +540,7 @@ void MainWindow::buildPages() {
         {ui_->btnNavSession, ":/icons/nav/session.svg"},
     };
     for (const auto& entry : navIcons) {
-        entry.button->setIcon(QIcon(QString::fromLatin1(entry.icon)));
+        entry.button->setIcon(navGlyph(QString::fromLatin1(entry.icon)));
         entry.button->setIconSize(navIcon);
     }
 }
