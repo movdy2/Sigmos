@@ -228,6 +228,22 @@ void testErrors() {
 
 } // namespace
 
+void testUniqueIds() {
+    const std::vector<sigmos::Formula> sheet = sigmos::formulaSheet();
+    int duplicates = 0;
+    for (size_t i = 0; i < sheet.size(); ++i) {
+        for (size_t j = i + 1; j < sheet.size(); ++j) {
+            if (sheet[i].id == sheet[j].id) {
+                ++duplicates;
+                std::cerr << "duplicate formula id: " << sheet[i].id << "\n";
+            }
+        }
+    }
+    if (duplicates != 0) {
+        ++failures;
+    }
+}
+
 void testSheetDocument() {
     const std::vector<sigmos::Formula> sheet = sigmos::formulaSheet();
     const std::string markdown = sigmos::formulaSheetMarkdown(sheet);
@@ -262,6 +278,7 @@ int main() {
     testReferenceNumbers();
     testSolverSteps();
     testErrors();
+    testUniqueIds();
     testSheetDocument();
 
     if (failures == 0) {
