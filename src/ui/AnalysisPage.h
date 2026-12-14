@@ -40,6 +40,11 @@ public:
     void refresh();
 
     void run();
+
+    /// Switches the page to one of its four models (0 two-sample, 1 chi-square, 2 regression,
+    /// 3 estimation) the way the combo box does. Public so a headless check can ask for each model
+    /// instead of only the one the page opens on.
+    void setModel(int index);
     void reset();
     void exportMarkdown();
 
