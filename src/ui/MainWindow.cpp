@@ -750,18 +750,13 @@ bool MainWindow::exercisePages() {
 
     // The four exports, built but not saved: the document half of each button, which used to be
     // reachable only through a file dialog and so was measured as untouched code.
-    // The hub's own export is asked for too, but no chapter is open in a window nobody clicked, so
-    // an empty answer is the correct one there and only the guard is measured.
-    const QString noChapter = studyHubPage_->exportDocument();
-    if (!noChapter.isEmpty()) {
-        std::cerr << "sigmos exercise: the hub exported a chapter without one being open\n";
-        return false;
-    }
+    // The hub opens on its first chapter, so its export has a chapter to build.
     int documents = 0;
     const struct {
         const char* page;
         QString document;
     } built[] = {
+        {"study hub", studyHubPage_->exportDocument()},
         {"hypothesis", hypothesisPage_->exportDocument()},
         {"analysis", analysisPage_->exportDocument()},
         {"probability", probabilityPage_->exportDocument()},
