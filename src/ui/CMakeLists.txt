@@ -44,8 +44,6 @@ add_library(sigmos_ui STATIC
     NotesPage.cpp
     SessionPage.cpp
     MainWindow.cpp
-    MainWindowScreens.cpp
-    MainWindowDialogs.cpp
     ${SIGMOS_FORMS}
     # The preview sits beside the forms it builds: AUTOUIC looks for a form in the directory of the
     # source that includes its header.
