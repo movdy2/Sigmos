@@ -1837,9 +1837,14 @@ bool MainWindow::exercisePages() {
         std::string savedPage;
         std::string savedGeometry;
         if (!database_->setting("ui.lastPage", savedPage) || savedPage != "2" ||
-            !database_->setting("ui.geometry", savedGeometry) || savedGeometry.empty() ||
-            !database_->setSetting("ui.geometry", "not base64")) {
-            std::cerr << "sigmos exercise: saving or seeding window geometry failed\n";
+            !database_->setting("ui.geometry", savedGeometry) || savedGeometry.empty()) {
+            std::cerr << "sigmos exercise: saving window geometry failed\n";
+            return false;
+        }
+        QCloseEvent closeRequest;
+        closeEvent(&closeRequest);
+        if (!closeRequest.isAccepted() || !database_->setSetting("ui.geometry", "not base64")) {
+            std::cerr << "sigmos exercise: closing did not persist UI state or invalid geometry setup failed\n";
             return false;
         }
         restoreUiState();
