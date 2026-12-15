@@ -1249,6 +1249,63 @@ bool MainWindow::exercisePages() {
         return false;
     }
 
+    // The session delete action asks for confirmation. Isolate its list under a temporary XDG data
+    // directory so the affirmative branch can remove its fixture without touching a user's files.
+    {
+        struct RestoreXdgDataHome {
+            bool wasSet;
+            QByteArray previous;
+            ~RestoreXdgDataHome() {
+                if (wasSet) {
+                    qputenv("XDG_DATA_HOME", previous);
+                } else {
+                    qunsetenv("XDG_DATA_HOME");
+                }
+            }
+        } restoreXdg{qEnvironmentVariableIsSet("XDG_DATA_HOME"), qgetenv("XDG_DATA_HOME")};
+        const QString isolatedHome = sessionExports.filePath(QStringLiteral("isolated-xdg"));
+        if (!qputenv("XDG_DATA_HOME", isolatedHome.toUtf8())) {
+            std::cerr << "sigmos exercise: could not isolate session-delete storage\n";
+            return false;
+        }
+        sigmos::Session deleteFixture;
+        deleteFixture.setTitle("delete confirmation exercise");
+        deleteFixture.addRun("Exercise", "delete this fixture", "ok", true, "fixture=1");
+        SessionPage deletePage;
+        deletePage.attachSession(&deleteFixture);
+        const QString deletePath = QString::fromStdString(
+            sigmos::data::sessionPath("delete-confirmation-exercise"));
+        auto* deleteList = deletePage.findChild<QListWidget*>(QStringLiteral("sessionList"));
+        if (deleteList == nullptr || !deletePage.saveSessionTo(deletePath) || deleteList->count() != 1) {
+            std::cerr << "sigmos exercise: could not prepare an isolated session-delete fixture\n";
+            return false;
+        }
+        deleteList->setCurrentRow(0);
+        const auto answerDeletePrompt = [&deletePage](QMessageBox::StandardButton answer) {
+            bool answered = false;
+            QTimer::singleShot(0, &deletePage, [&deletePage, &answered, answer] {
+                for (QMessageBox* box : deletePage.findChildren<QMessageBox*>()) {
+                    if (box->windowTitle() != QStringLiteral("Delete session")) {
+                        continue;
+                    }
+                    if (QAbstractButton* button = box->button(answer)) {
+                        answered = true;
+                        button->click();
+                        return;
+                    }
+                }
+            });
+            deletePage.deleteSelectedSession();
+            return answered;
+        };
+        if (!answerDeletePrompt(QMessageBox::No) || !QFileInfo::exists(deletePath) ||
+            deleteList->count() != 1 || !answerDeletePrompt(QMessageBox::Yes) ||
+            QFileInfo::exists(deletePath) || deleteList->count() != 0) {
+            std::cerr << "sigmos exercise: cancelling or confirming session deletion failed\n";
+            return false;
+        }
+    }
+
     const QString sessionPath = sessionExports.filePath(QStringLiteral("roundtrip.sigmos"));
     if (!sessionPage_->saveSessionTo(sessionPath)) {
         std::cerr << "sigmos exercise: the session file could not be saved\n";
