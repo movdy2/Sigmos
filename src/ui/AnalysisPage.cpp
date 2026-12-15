@@ -110,6 +110,14 @@ void AnalysisPage::connectSignals() {
     }
 }
 
+void AnalysisPage::setModel(int index) {
+    if (index < 0 || index >= ui_->modeCombo->count()) {
+        return;
+    }
+    ui_->modeCombo->setCurrentIndex(index);   // the combo's own handler calls showModel()
+    showModel(index);
+}
+
 void AnalysisPage::showModel(int index) {
     ui_->inputStack->setCurrentIndex(index);
     lastValid_ = false;
