@@ -1820,8 +1820,9 @@ bool MainWindow::replayRun(const QString& area, const QString& payload) {
     } else if (is("Hypothesis test")) {
         showPage(1);
         replayed = hypothesisPage_->loadPayload(text);
-    } else if (is("Two-sample t-test") || is("Chi-square test") || is("Linear regression") ||
-               is("Estimation") || is("Interval for a") || is("Sample size for a")) {
+    } else if (is("Two-sample t-test") || is("Chi-square test") || is("One-way ANOVA") ||
+               is("Linear regression") || is("Estimation") || is("Interval for a") ||
+               is("Sample size for a")) {
         // The estimation model records the interval it produced, not the model's name: "Interval for a
         // mean ([79.15, 85.65])". Its areas are listed by what they start with, the same way every
         // other area is matched.
