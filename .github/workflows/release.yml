@@ -277,12 +277,14 @@ jobs:
               Write-Output "::error::Extracted ZIP is missing '$path'; root entries: $rootEntries"
               throw "Extracted ZIP is missing $path"
             }
+            Write-Output "::notice::Verified extracted ZIP path: $path"
           }
           if (-not (Get-ChildItem zip-check -Filter qwindows.dll -Recurse -File)) {
             $plugins = Get-ChildItem zip-check -Directory -Recurse | Where-Object { $_.Name -match 'platform|plugin' } | ForEach-Object { $_.FullName }
             Write-Output "::error::Extracted ZIP lacks qwindows.dll; plugin folders: $($plugins -join ', ')"
             throw "Extracted ZIP lacks the Qt Windows platform plugin"
           }
+          Write-Output "::notice::Verified extracted ZIP contains qwindows.dll"
           Get-ChildItem zip-check -Recurse -File | ForEach-Object { Write-Output $_.FullName }
           $env:QT_QPA_PLATFORM = 'offscreen'
           # Capture the native exit code and diagnostics instead of allowing pwsh's native-command
