@@ -772,7 +772,9 @@ bool MainWindow::exercisePages() {
             probabilityChart->accessibleDescription().contains(
                 QStringLiteral("No distribution drawn yet."))) {
             std::cerr << "sigmos exercise: distribution " << index
-                      << " did not produce a chart\n";
+                      << " did not produce a chart (" << rendered.width() << 'x' << rendered.height()
+                      << ", alpha " << rendered.pixelColor(1, 1).alpha() << ", "
+                      << probabilityChart->accessibleDescription().toStdString() << ")\n";
             return false;
         }
         ++pressed;
