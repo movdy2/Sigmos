@@ -34,6 +34,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QTableWidget>
+#include <QScrollArea>
 #include <QLabel>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -1119,8 +1120,34 @@ bool MainWindow::exercisePages() {
         return false;
     }
     DesignPreview preview(sigmos::Language::Arabic, this);
-    if (preview.windowTitle().isEmpty()) {
-        std::cerr << "sigmos exercise: the design preview built without a title\n";
+    auto* designSelector = preview.findChild<QComboBox*>(QStringLiteral("designScreenSelector"));
+    auto* designSize = preview.findChild<QLabel*>(QStringLiteral("designScreenSize"));
+    auto* designCanvas = preview.findChild<QScrollArea*>(QStringLiteral("designScreenCanvas"));
+    if (preview.windowTitle().isEmpty() || designSelector == nullptr || designSize == nullptr ||
+        designCanvas == nullptr || designSelector->count() != 7) {
+        std::cerr << "sigmos exercise: the design preview lost its title, selector or canvas\n";
+        return false;
+    }
+    const char* designRoots[] = {"MainShell", "StyleGuide", "OneSampleTTest", "TwoSampleTTest",
+                                 "OneSampleReady", "OneSampleEdited", "OneSampleInputError"};
+    for (int index = 0; index < designSelector->count(); ++index) {
+        designSelector->setCurrentIndex(index);
+        QCoreApplication::processEvents();
+        const int expectedHeight = index == 1 ? 1213 : 800;
+        const QString expectedSize = QStringLiteral("1280 \u00b7 %1").arg(expectedHeight);
+        if (designCanvas->widget() == nullptr ||
+            designCanvas->widget()->objectName() != QLatin1String(designRoots[index]) ||
+            designSize->text() != expectedSize) {
+            std::cerr << "sigmos exercise: design selector " << index
+                      << " did not build the expected screen and size\n";
+            return false;
+        }
+    }
+    const QString lastDesignSize = designSize->text();
+    designSelector->setCurrentIndex(-1);  // invalid selector values leave the last screen intact
+    if (designSize->text() != lastDesignSize || designCanvas->widget() == nullptr ||
+        designCanvas->widget()->objectName() != QLatin1String("OneSampleInputError")) {
+        std::cerr << "sigmos exercise: an invalid design selection damaged the preview\n";
         return false;
     }
 
