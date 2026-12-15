@@ -1643,6 +1643,18 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: a visibly changed design screenshot was accepted\n";
         return false;
     }
+    if (replayRun(QStringLiteral("Untracked area"), QString()) ||
+        !statusNotice->text().contains(QStringLiteral("keeps no inputs to replay"))) {
+        std::cerr << "sigmos exercise: a run from an unsupported area was not explained\n";
+        return false;
+    }
+    if (replayRun(QStringLiteral("Hypothesis test"), QStringLiteral("kind=unknown")) ||
+        pages->currentIndex() != 1 ||
+        !statusNotice->text().contains(QStringLiteral("could not be restored"))) {
+        std::cerr << "sigmos exercise: an unreplayable known run was not reported\n";
+        return false;
+    }
+    showPage(0);
 
     std::cout << "sigmos exercise: " << pressed << " handlers ran with the values the forms start "
               << "with, " << sessionFiles << " session files exported without a dialog, " << documents
