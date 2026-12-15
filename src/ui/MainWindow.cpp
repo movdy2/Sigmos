@@ -23,6 +23,7 @@
 #include "version.h"
 
 #include <QAbstractButton>
+#include <QComboBox>
 #include <QCloseEvent>
 #include <QButtonGroup>
 #include <QIcon>
@@ -30,6 +31,7 @@
 #include <QPainter>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QLineEdit>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QFile>
@@ -698,8 +700,54 @@ bool MainWindow::exercisePages() {
     });
 
     int pressed = 0;
-    // The hypothesis page: run the test the form opens with.
+    // The hypothesis page: ask the actual controls for both distributions, all three tails, an
+    // invalid field, and the bundled CSV path. These same slots are connected to the visible form.
     hypothesisPage_->runCalculation();
+    ++pressed;
+    auto* testKind = hypothesisPage_->findChild<QComboBox*>(QStringLiteral("kindCombo"));
+    auto* leftTail = hypothesisPage_->findChild<QPushButton*>(QStringLiteral("btnLeft"));
+    auto* rightTail = hypothesisPage_->findChild<QPushButton*>(QStringLiteral("btnRight"));
+    auto* twoTail = hypothesisPage_->findChild<QPushButton*>(QStringLiteral("btnTwo"));
+    auto* sampleSize = hypothesisPage_->findChild<QLineEdit*>(QStringLiteral("nEdit"));
+    if (testKind == nullptr || leftTail == nullptr || rightTail == nullptr || twoTail == nullptr ||
+        sampleSize == nullptr) {
+        std::cerr << "sigmos exercise: the hypothesis form lost a control the test needs\n";
+        return false;
+    }
+    testKind->setCurrentIndex(1);  // Z-test; the combo's handler updates its caption and hint.
+    hypothesisPage_->runCalculation();
+    ++pressed;
+    leftTail->click();
+    hypothesisPage_->runCalculation();
+    ++pressed;
+    rightTail->click();
+    hypothesisPage_->runCalculation();
+    ++pressed;
+    twoTail->click();
+    testKind->setCurrentIndex(0);  // Student t, two-tailed.
+    hypothesisPage_->runCalculation();
+    ++pressed;
+
+    sampleSize->setText(QStringLiteral("not a number"));
+    hypothesisPage_->runCalculation();
+    ++pressed;
+    if (!hypothesisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: an invalid hypothesis input still produced an export\n";
+        return false;
+    }
+    hypothesisPage_->resetInputs();
+    ++pressed;
+    hypothesisPage_->loadSampleDataset();
+    ++pressed;
+    hypothesisPage_->runCalculation();
+    ++pressed;
+    if (hypothesisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: the bundled score CSV produced no hypothesis report\n";
+        return false;
+    }
+    hypothesisPage_->focusManualSource();
+    ++pressed;
+    hypothesisPage_->resetInputs();
     ++pressed;
     // The probability lab: calculate a probability, then the simulation the page offers.
     probabilityPage_->resetInputs();
