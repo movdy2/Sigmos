@@ -837,7 +837,33 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: the session exports were empty or had the wrong signature\n";
         return false;
     }
-    sessionFiles = 2;
+    const sigmos::Session savedSession = session_;
+    const QString sessionPath = sessionExports.filePath(QStringLiteral("roundtrip.sigmos"));
+    if (!sessionPage_->saveSessionTo(sessionPath)) {
+        std::cerr << "sigmos exercise: the session file could not be saved\n";
+        return false;
+    }
+    session_.setTitle("exercise mutation");
+    session_.clearRuns();
+    if (!sessionPage_->openSessionFrom(sessionPath) || session_.title() != savedSession.title() ||
+        session_.runCount() != savedSession.runCount() || session_.notes() != savedSession.notes() ||
+        session_.equations().size() != savedSession.equations().size()) {
+        std::cerr << "sigmos exercise: the session file did not restore the saved work\n";
+        return false;
+    }
+    session_ = savedSession;
+    sessionPage_->refreshRuns();
+    sessionPage_->refreshReport();
+    const QString reportPath = sessionExports.filePath(QStringLiteral("session.md"));
+    QFile markdownFile(reportPath);
+    if (!sessionPage_->exportCurrentSessionTo(reportPath) ||
+        !markdownFile.open(QIODevice::ReadOnly) ||
+        !markdownFile.readLine().startsWith(QByteArray("#"))) {
+        std::cerr << "sigmos exercise: the session Markdown report was not written\n";
+        return false;
+    }
+    session_ = savedSession;
+    sessionFiles = 4;
     // The notes page: validate/add/send/remove an equation, then use the visible calculator keypad
     // for an answer, `ans`, and a division error. Restore the session content after this exercise.
     const std::string savedNotes = session_.notes();
