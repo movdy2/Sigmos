@@ -283,13 +283,11 @@ entry is never shown.
 
 All five screens of the workbench are in place on Designer `.ui` forms — Study hub (chapters,
 formula solver, overview), Hypothesis test, Probability Lab, Notes and Session — on top of a
-Qt-free engine, a SQLite store, a bilingual interface, the CLI and five Lua guards. What is still
-open is tracked in `docs/ROADMAP.md`:
-
-* the lecture notes themselves, which the hub's chapter text still has to be reconciled with;
-* the continuous distributions beyond the normal (exponential, uniform, gamma, t, chi-square, F)
-  in the Probability Lab — the statistics exist, the distribution browser does not;
-* sample-size and one-sided-interval extras for a proportion (chapter 9).
+Qt-free engine, a SQLite store, a bilingual interface, the CLI and five Lua guards. The Probability
+Lab includes continuous distributions beyond the normal, and the Analysis page includes proportion
+intervals and sample-size estimation. The only remaining project task is tracked in
+`docs/ROADMAP.md`: reconcile the chapter text against the actual lecture notes and add verified
+slide/page references. That work is waiting for the course notes.
 
 ### Updating the formula sheet
 
