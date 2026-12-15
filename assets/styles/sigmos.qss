@@ -1542,15 +1542,10 @@ QLabel#chapterReference {
 }
 
 QLabel#chapterFormula {
-    background: #20333b;
-    border: 1px solid #3f4b53;
-    border-left: 3px solid #458588;
-    border-radius: 5px;
-    color: #83a598;
+    color: #a89984;
     font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
-    font-size: 11px;
-    padding: 6px 10px;
-    margin-top: 2px;
+    font-size: 9px;
+    padding: 1px 5px;
 }
 
 QLabel#chapterFormulaCondition {
