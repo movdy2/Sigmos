@@ -27,6 +27,16 @@ namespace sigmos {
 namespace ui {
 namespace {
 
+std::unique_ptr<QMessageBox> makeAboutDialog(QWidget* parent, const QString& text) {
+    auto dialog = std::make_unique<QMessageBox>(parent);
+    dialog->setWindowTitle(QStringLiteral("About Sigmos"));
+    dialog->setIcon(QMessageBox::Information);
+    dialog->setTextFormat(Qt::PlainText);
+    dialog->setText(text);
+    dialog->setStandardButtons(QMessageBox::Ok);
+    return dialog;
+}
+
 bool writeFormulaSheet(const QString& path, const QString& markdown, QString* error = nullptr) {
     QSaveFile file(path);
     const QByteArray bytes = markdown.toUtf8();
@@ -113,14 +123,18 @@ QString MainWindow::aboutText() const {
 }
 
 void MainWindow::showAbout() {
+    auto dialog = makeAboutDialog(this, aboutText());
+    dialog->exec();
+}
+
+bool MainWindow::checkAboutDialog() {
     const QString text = aboutText();
-    QMessageBox box(this);
-    box.setWindowTitle(QStringLiteral("About Sigmos"));
-    box.setIcon(QMessageBox::Information);
-    box.setTextFormat(Qt::PlainText);
-    box.setText(text);
-    box.setStandardButtons(QMessageBox::Ok);
-    box.exec();
+    const auto dialog = makeAboutDialog(this, text);
+    return dialog->windowTitle() == QStringLiteral("About Sigmos") &&
+           dialog->icon() == QMessageBox::Information && dialog->textFormat() == Qt::PlainText &&
+           dialog->text() == text && dialog->button(QMessageBox::Ok) != nullptr &&
+           dialog->button(QMessageBox::Cancel) == nullptr &&
+           text.contains(QString::fromLatin1(kVersion)) && text.contains(QStringLiteral("Walpole"));
 }
 
 
@@ -144,6 +158,13 @@ bool MainWindow::checkFormulaSheet() {
         std::cerr << "sigmos formula sheet: cannot create a temporary directory\n";
         return false;
     }
+    QString saveError;
+    const QString invalidPath = directory.filePath(QStringLiteral("missing/subdirectory/sheet.md"));
+    if (writeFormulaSheet(invalidPath, markdown, &saveError) || saveError.isEmpty()) {
+        std::cerr << "sigmos formula sheet: an unwritable destination was reported as saved\n";
+        return false;
+    }
+
     int checked = 0;
     for (const sigmos::Language language : {sigmos::Language::English, sigmos::Language::Arabic}) {
         const auto dialog = makeFormulaSheetDialog(this, language, markdown);

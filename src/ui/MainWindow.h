@@ -70,6 +70,8 @@ private:
     void showStatus(const QString& text, const QString& state);
     void showNotice(const QString& text);
     void showAbout();
+    /// Builds and checks the configured About dialog without entering its modal event loop.
+    bool checkAboutDialog();
 
     /// The about box's text: the versions, the references and what the workbench does, without a
     /// dialog to show it in.
