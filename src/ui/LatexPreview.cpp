@@ -367,6 +367,17 @@ void LatexPreview::setAlignment(Qt::Alignment alignment) {
     update();
 }
 
+void LatexPreview::setCompact(bool compact) {
+    if (compact_ == compact) {
+        return;
+    }
+    compact_ = compact;
+    setMinimumHeight(compact ? 52 : 120);
+    setMaximumHeight(compact ? 72 : QWIDGETSIZE_MAX);
+    updateGeometry();
+    update();
+}
+
 void LatexPreview::setErrorText(const QString& text) {
     errorText_ = text;
     setAccessibleDescription(!text.isEmpty() ? text
@@ -376,11 +387,11 @@ void LatexPreview::setErrorText(const QString& text) {
 }
 
 QSize LatexPreview::sizeHint() const {
-    return QSize(420, 170);
+    return compact_ ? QSize(420, 66) : QSize(420, 170);
 }
 
 QSize LatexPreview::minimumSizeHint() const {
-    return QSize(180, 110);
+    return compact_ ? QSize(180, 52) : QSize(180, 110);
 }
 
 void LatexPreview::paintEvent(QPaintEvent*) {
@@ -389,9 +400,11 @@ void LatexPreview::paintEvent(QPaintEvent*) {
     painter.setRenderHint(QPainter::TextAntialiasing, true);
     painter.fillRect(rect(), Palette::panelDeep());
 
-    const QRectF canvas = QRectF(rect()).adjusted(14, 12, -14, -12);
-    painter.setPen(Palette::border());
-    painter.drawRoundedRect(canvas, 6, 6);
+    const qreal inset = compact_ ? 6.0 : 14.0;
+    const QRectF canvas = QRectF(rect()).adjusted(inset, compact_ ? 5.0 : 12.0,
+                                                 -inset, compact_ ? -5.0 : -12.0);
+    painter.setPen(compact_ ? Palette::accent() : Palette::border());
+    painter.drawRoundedRect(canvas, compact_ ? 5.0 : 6.0, compact_ ? 5.0 : 6.0);
 
     if (!errorText_.isEmpty()) {
         painter.setPen(Palette::red());
@@ -425,17 +438,27 @@ void LatexPreview::paintEvent(QPaintEvent*) {
     QFont base = font();
     base.setPointSizeF(points_);
     const Metrics metrics = measureRow(base, row, 1.0);
+    const qreal availableWidth = std::max<qreal>(1.0, canvas.width() - (compact_ ? 18.0 : 28.0));
+    const qreal renderScale = metrics.width > availableWidth
+                                  ? std::max<qreal>(0.45, availableWidth / metrics.width)
+                                  : 1.0;
+    const qreal renderedWidth = metrics.width * renderScale;
+    const qreal renderedAscent = metrics.ascent * renderScale;
+    const qreal renderedDescent = metrics.descent * renderScale;
 
-    qreal x = canvas.left() + 14;
+    qreal x = canvas.left() + (compact_ ? 9.0 : 14.0);
     if (alignment_ & Qt::AlignHCenter) {
-        x = canvas.center().x() - metrics.width / 2.0;
+        x = canvas.center().x() - renderedWidth / 2.0;
     } else if (alignment_ & Qt::AlignRight) {
-        x = canvas.right() - 14 - metrics.width;
+        x = canvas.right() - (compact_ ? 9.0 : 14.0) - renderedWidth;
     }
-    const qreal baseline = canvas.center().y() + (metrics.ascent - metrics.descent) / 2.0;
+    const qreal baseline = canvas.center().y() + (renderedAscent - renderedDescent) / 2.0;
 
-    painter.setPen(Palette::text());
-    drawRow(painter, base, row, x, baseline, 1.0);
+    painter.save();
+    painter.setClipRect(canvas.adjusted(2.0, 2.0, -2.0, -2.0));
+    painter.setPen(Palette::accentSoft());
+    drawRow(painter, base, row, x, baseline, renderScale);
+    painter.restore();
 }
 
 } // namespace sigmos::ui

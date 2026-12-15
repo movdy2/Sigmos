@@ -20,6 +20,8 @@ public:
 
     void setPointSize(qreal points);
     void setAlignment(Qt::Alignment alignment);
+    /// Compact cards keep the formula preview readable in lists and calculation summaries.
+    void setCompact(bool compact);
     void setErrorText(const QString& text);   // shown instead of the formula
 
     QSize sizeHint() const override;
@@ -33,6 +35,7 @@ private:
     QString errorText_;
     qreal points_ = 18.0;
     Qt::Alignment alignment_ = Qt::AlignCenter;
+    bool compact_ = false;
 };
 
 } // namespace sigmos::ui
