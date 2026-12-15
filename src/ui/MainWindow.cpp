@@ -1655,6 +1655,23 @@ bool MainWindow::exercisePages() {
         return false;
     }
     showPage(0);
+    QTemporaryDir brokenScreens;
+    if (!brokenScreens.isValid() || captureScreens(blockedDirectory) ||
+        compareScreens(brokenScreens.path())) {
+        std::cerr << "sigmos exercise: screenshot failure paths accepted an unusable destination\n";
+        return false;
+    }
+    QFile badShapeManifest(brokenScreens.filePath(QStringLiteral("pages.txt")));
+    if (!badShapeManifest.open(QIODevice::WriteOnly | QIODevice::Text) ||
+        badShapeManifest.write("00_en 0 deadbeef\n") < 0) {
+        std::cerr << "sigmos exercise: could not create a bad screenshot shape manifest\n";
+        return false;
+    }
+    badShapeManifest.close();
+    if (compareScreens(brokenScreens.path())) {
+        std::cerr << "sigmos exercise: a missing screenshot set with a false shape was accepted\n";
+        return false;
+    }
 
     std::cout << "sigmos exercise: " << pressed << " handlers ran with the values the forms start "
               << "with, " << sessionFiles << " session files exported without a dialog, " << documents
