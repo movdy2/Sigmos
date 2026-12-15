@@ -41,8 +41,12 @@ public:
     /// answer: empty without a session.
     QString exportDocument();
     void exportRunsCsv();
+    /// Write the activity log to a chosen path; shared by the menu action and the headless exercise.
+    bool exportRunsCsvTo(const QString& path);
     /// The activity log, a summary and the report as one `.xlsx` workbook.
     void exportWorkbook();
+    /// Write the workbook to a chosen path; shared by the menu action and the headless exercise.
+    bool exportWorkbookTo(const QString& path);
     void printReport();
 
 signals:
