@@ -1514,6 +1514,28 @@ bool MainWindow::exercisePages() {
         return false;
     }
     showPage(0);
+    auto* languageAction = findChild<QAction*>(QStringLiteral("actionLanguage"));
+    if (languageAction == nullptr) {
+        std::cerr << "sigmos exercise: the language action is missing\n";
+        return false;
+    }
+    const sigmos::Language originalLanguage = language_;
+    languageAction->trigger();
+    const Qt::LayoutDirection toggledDirection =
+        language_ == sigmos::Language::Arabic ? Qt::RightToLeft : Qt::LeftToRight;
+    if (language_ == originalLanguage || layoutDirection() != toggledDirection ||
+        languageAction->text() !=
+            QString::fromStdString(sigmos::languageName(originalLanguage))) {
+        std::cerr << "sigmos exercise: the language menu did not switch the interface direction\n";
+        return false;
+    }
+    languageAction->trigger();
+    const Qt::LayoutDirection restoredDirection =
+        originalLanguage == sigmos::Language::Arabic ? Qt::RightToLeft : Qt::LeftToRight;
+    if (language_ != originalLanguage || layoutDirection() != restoredDirection) {
+        std::cerr << "sigmos exercise: the language menu did not restore the original language\n";
+        return false;
+    }
 
     // The about box and the design preview are built, not shown: a modal dialog would wait for a
     // person who is not there. Building them is where a missing reference or a broken form shows up.
