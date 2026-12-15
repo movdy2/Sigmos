@@ -44,7 +44,7 @@ std::unique_ptr<QDialog> makeFormulaSheetDialog(QWidget* parent, sigmos::Languag
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog.get());
     auto* save = buttons->addButton(QStringLiteral("SHEET .MD"), QDialogButtonBox::ActionRole);
     save->setObjectName(QStringLiteral("saveFormulaSheet"));
-    connect(save, &QPushButton::clicked, parent, [parent, markdown] {
+    QObject::connect(save, &QPushButton::clicked, parent, [parent, markdown] {
         const QString path = QFileDialog::getSaveFileName(parent, QStringLiteral("Formula sheet"),
                                                           QStringLiteral("sigmos-formulas.md"),
                                                           QStringLiteral("Markdown (*.md)"));
