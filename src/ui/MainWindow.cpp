@@ -755,8 +755,7 @@ bool MainWindow::exercisePages() {
     // Rendering explicitly calls the chart's paintEvent even though this window is not shown.
     auto* distribution = probabilityPage_->findChild<QComboBox*>(QStringLiteral("distCombo"));
     auto* query = probabilityPage_->findChild<QLineEdit*>(QStringLiteral("queryEdit"));
-    auto* probabilityChart = probabilityPage_->findChild<ProbabilityChart*>(
-        QStringLiteral("probabilityChart"));
+    auto* probabilityChart = probabilityPage_->findChild<ProbabilityChart*>(QStringLiteral("chart"));
     if (distribution == nullptr || query == nullptr || probabilityChart == nullptr) {
         std::cerr << "sigmos exercise: the probability form lost a chart or an input control\n";
         return false;
