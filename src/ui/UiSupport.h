@@ -229,7 +229,7 @@ inline bool restoreForm(QWidget* root, const std::map<std::string, std::string>&
         if (auto* combo = root->findChild<QComboBox*>(name)) {
             bool ok = false;
             const int index = qstr(value).toInt(&ok);
-            if (!ok) {
+            if (!ok || index < 0 || index >= combo->count()) {
                 return false;
             }
             combos.emplace_back(combo, index);
