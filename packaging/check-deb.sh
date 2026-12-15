@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check exact, regular, non-empty installed files without extracting a package onto the host.
-# Usage: packaging/check-deb.sh build/sigmos_0.3.0_amd64.deb
+# Usage: packaging/check-deb.sh build/sigmos_0.4.0_amd64.deb
 set -euo pipefail
 export LC_ALL=C
 

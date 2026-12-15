@@ -16,7 +16,7 @@ Every tag builds three artefacts and publishes them on the [releases page](https
 
 | Platform | File | How |
 | --- | --- | --- |
-| Debian / Ubuntu | `sigmos_<version>_amd64.deb` | `sudo apt install ./sigmos_0.3.0_amd64.deb` |
+| Debian / Ubuntu | `sigmos_<version>_amd64.deb` | `sudo apt install ./sigmos_0.4.0_amd64.deb` |
 | Any x86-64 Linux | `Sigmos-x86_64.AppImage` | `chmod +x Sigmos-x86_64.AppImage && ./Sigmos-x86_64.AppImage` |
 | Windows 10/11 | `sigmos-<version>-windows-x64.zip` | unpack, run `Sigmos.exe` (the Qt libraries are inside) |
 
@@ -24,7 +24,7 @@ Every download has a `.sha256` beside it, in the format `sha256sum` reads. To ch
 have, in the folder you downloaded it to:
 
 ```
-sha256sum -c sigmos_0.3.0_amd64.deb.sha256
+sha256sum -c sigmos_0.4.0_amd64.deb.sha256
 ```
 
 Each one was started headlessly with `--smoke` by the
@@ -35,11 +35,11 @@ Download the archive/package **and its matching `.sha256` file** into the same f
 running or installing it, verify it there (replace the example filename with your download):
 
 ```sh
-sha256sum -c sigmos_0.3.0_amd64.deb.sha256
+sha256sum -c sigmos_0.4.0_amd64.deb.sha256
 ```
 
-The result must say `OK`. On Windows, run `Get-FileHash .\sigmos-0.3.0-windows-x64.zip -Algorithm SHA256`
-in PowerShell and compare the complete hash with `Get-Content .\sigmos-0.3.0-windows-x64.zip.sha256`.
+The result must say `OK`. On Windows, run `Get-FileHash .\sigmos-0.4.0-windows-x64.zip -Algorithm SHA256`
+in PowerShell and compare the complete hash with `Get-Content .\sigmos-0.4.0-windows-x64.zip.sha256`.
 A checksum detects corruption; only trust sidecars downloaded from the official release.
 
 ```
