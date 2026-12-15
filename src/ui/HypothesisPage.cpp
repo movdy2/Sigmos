@@ -540,6 +540,9 @@ void HypothesisPage::runCalculation() {
         failed.mean = settings.mean;
         failed.spread = settings.spread;
         failed.nullMean = settings.nullMean;
+        // Parsing failures are collected before runTest() can populate structured validation issues.
+        // Preserve their combined field-level message when publishInvalid() redraws the result.
+        failed.issues.push_back({"inputs", ui_->errorLabel->text().toStdString()});
         publishInvalid(failed);
         return;
     }

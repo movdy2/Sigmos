@@ -799,8 +799,15 @@ bool MainWindow::exercisePages() {
     auto* rightTail = hypothesisPage_->findChild<QPushButton*>(QStringLiteral("btnRight"));
     auto* twoTail = hypothesisPage_->findChild<QPushButton*>(QStringLiteral("btnTwo"));
     auto* sampleSize = hypothesisPage_->findChild<QLineEdit*>(QStringLiteral("nEdit"));
+    auto* sampleMean = hypothesisPage_->findChild<QLineEdit*>(QStringLiteral("meanEdit"));
+    auto* sampleSpread = hypothesisPage_->findChild<QLineEdit*>(QStringLiteral("spreadEdit"));
+    auto* nullMean = hypothesisPage_->findChild<QLineEdit*>(QStringLiteral("nullEdit"));
+    auto* confidence = hypothesisPage_->findChild<QLineEdit*>(QStringLiteral("confidenceEdit"));
+    auto* alpha = hypothesisPage_->findChild<QLineEdit*>(QStringLiteral("alphaEdit"));
+    auto* hypothesisError = hypothesisPage_->findChild<QLabel*>(QStringLiteral("errorLabel"));
     if (testKind == nullptr || leftTail == nullptr || rightTail == nullptr || twoTail == nullptr ||
-        sampleSize == nullptr) {
+        sampleSize == nullptr || sampleMean == nullptr || sampleSpread == nullptr || nullMean == nullptr ||
+        confidence == nullptr || alpha == nullptr || hypothesisError == nullptr) {
         std::cerr << "sigmos exercise: the hypothesis form lost a control the test needs\n";
         return false;
     }
@@ -825,6 +832,36 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: an invalid hypothesis input still produced an export\n";
         return false;
     }
+    sampleMean->setText(QStringLiteral("not a number"));
+    sampleSpread->setText(QStringLiteral("not a number"));
+    nullMean->setText(QStringLiteral("not a number"));
+    confidence->setText(QStringLiteral("not a number"));
+    alpha->setText(QStringLiteral("not a number"));
+    hypothesisPage_->runCalculation();
+    if (hypothesisError->isHidden() || !hypothesisError->text().contains(QStringLiteral("x\u0304")) ||
+        !hypothesisError->text().contains(QStringLiteral("standard deviation")) ||
+        !hypothesisError->text().contains(QStringLiteral("\u03bc0")) ||
+        !hypothesisError->text().contains(QStringLiteral("confidence")) ||
+        !hypothesisError->text().contains(QStringLiteral("\u03b1")) ||
+        !hypothesisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: multiple invalid hypothesis fields were not reported together\n";
+        return false;
+    }
+    hypothesisPage_->resetInputs();
+    ++pressed;
+    sampleSize->setText(QStringLiteral("1"));
+    hypothesisPage_->runCalculation();
+    if (!hypothesisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: a one-observation t-test was accepted\n";
+        return false;
+    }
+    sampleSize->setText(QStringLiteral("36"));
+    sampleSpread->setText(QStringLiteral("0"));
+    hypothesisPage_->runCalculation();
+    if (!hypothesisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: a zero-spread hypothesis test was accepted\n";
+        return false;
+    }
     hypothesisPage_->resetInputs();
     ++pressed;
     hypothesisPage_->loadSampleDataset();
@@ -833,6 +870,56 @@ bool MainWindow::exercisePages() {
     ++pressed;
     if (hypothesisPage_->exportDocument().isEmpty()) {
         std::cerr << "sigmos exercise: the bundled score CSV produced no hypothesis report\n";
+        return false;
+    }
+    QTemporaryDir hypothesisFiles;
+    if (!hypothesisFiles.isValid()) {
+        std::cerr << "sigmos exercise: could not create CSV fixtures\n";
+        return false;
+    }
+    HypothesisPage csvProbe;
+    auto* csvError = csvProbe.findChild<QLabel*>(QStringLiteral("errorLabel"));
+    auto* csvColumn = csvProbe.findChild<QComboBox*>(QStringLiteral("columnCombo"));
+    auto* csvMean = csvProbe.findChild<QLabel*>(QStringLiteral("csvMean"));
+    const QString missingCsv = hypothesisFiles.filePath(QStringLiteral("missing.csv"));
+    if (csvError == nullptr || csvColumn == nullptr || csvMean == nullptr ||
+        csvProbe.loadCsvFile(missingCsv) || csvError->isHidden()) {
+        std::cerr << "sigmos exercise: a missing CSV file did not show the read error\n";
+        return false;
+    }
+    const QString malformedCsv = hypothesisFiles.filePath(QStringLiteral("malformed.csv"));
+    QFile malformedCsvFile(malformedCsv);
+    if (!malformedCsvFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        std::cerr << "sigmos exercise: could not create a malformed CSV fixture\n";
+        return false;
+    }
+    malformedCsvFile.write("name,city\nAli,Tanta\nMona,Cairo\n");
+    malformedCsvFile.close();
+    if (csvProbe.loadCsvFile(malformedCsv) || csvError->text().isEmpty()) {
+        std::cerr << "sigmos exercise: a text-only CSV was accepted as score data\n";
+        return false;
+    }
+    const QString numericCsv = hypothesisFiles.filePath(QStringLiteral("scores.csv"));
+    QFile numericCsvFile(numericCsv);
+    if (!numericCsvFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        std::cerr << "sigmos exercise: could not create a numeric CSV fixture\n";
+        return false;
+    }
+    numericCsvFile.write("score,other\n10,100\n20,200\n30,300\n");
+    numericCsvFile.close();
+    if (!csvProbe.loadCsvFile(numericCsv) || csvColumn->count() != 2) {
+        std::cerr << "sigmos exercise: a two-column numeric CSV was not loaded\n";
+        return false;
+    }
+    csvColumn->setCurrentIndex(1);
+    if (csvMean->text() != QStringLiteral("200.0000")) {
+        std::cerr << "sigmos exercise: selecting another score column did not refresh the summary\n";
+        return false;
+    }
+    csvProbe.focusCsvSource();
+    csvProbe.runCalculation();
+    if (csvProbe.exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: the alternate numeric score column did not run\n";
         return false;
     }
     hypothesisPage_->focusManualSource();
