@@ -47,6 +47,7 @@
 #include <QKeySequence>
 #include <QShortcut>
 #include <QStringList>
+#include <QTemporaryDir>
 
 #include <algorithm>
 #include <cstdlib>
@@ -700,6 +701,7 @@ bool MainWindow::exercisePages() {
     });
 
     int pressed = 0;
+    int sessionFiles = 0;
     // The hypothesis page: ask the actual controls for both distributions, all three tails, an
     // invalid field, and the bundled CSV path. These same slots are connected to the visible form.
     hypothesisPage_->runCalculation();
@@ -765,6 +767,32 @@ bool MainWindow::exercisePages() {
     sessionPage_->refreshFileList();
     sessionPage_->refreshReport();
     pressed += 3;
+
+    // The CSV and workbook buttons normally stop at a save dialog. Send them through the exact same
+    // writers in a temporary directory, then check the file signatures without leaving artifacts.
+    QTemporaryDir sessionExports;
+    if (!sessionExports.isValid()) {
+        std::cerr << "sigmos exercise: could not create a temporary folder for session exports\n";
+        return false;
+    }
+    const std::string previousExport = session_.lastExport();
+    const QString csvPath = sessionExports.filePath(QStringLiteral("runs.csv"));
+    const QString workbookPath = sessionExports.filePath(QStringLiteral("session.xlsx"));
+    const bool csvWritten = sessionPage_->exportRunsCsvTo(csvPath);
+    const bool workbookWritten = csvWritten && sessionPage_->exportWorkbookTo(workbookPath);
+    session_.setLastExport(previousExport);
+    if (!csvWritten || !workbookWritten) {
+        std::cerr << "sigmos exercise: the session CSV or workbook export failed\n";
+        return false;
+    }
+    QFile csvFile(csvPath);
+    QFile workbookFile(workbookPath);
+    if (!csvFile.open(QIODevice::ReadOnly) || csvFile.readLine().isEmpty() ||
+        !workbookFile.open(QIODevice::ReadOnly) || workbookFile.read(2) != QByteArray("PK")) {
+        std::cerr << "sigmos exercise: the session exports were empty or had the wrong signature\n";
+        return false;
+    }
+    sessionFiles = 2;
     // The notes page: the editors go into the session and come back out.
     notesPage_->flushToSession();
     notesPage_->refreshFromSession();
@@ -832,8 +860,8 @@ bool MainWindow::exercisePages() {
     }
 
     std::cout << "sigmos exercise: " << pressed << " handlers ran with the values the forms start "
-              << "with, " << documents << " exports built without a dialog, and " << replayed
-              << " logged runs reopened\n";
+              << "with, " << sessionFiles << " session files exported without a dialog, " << documents
+              << " page exports built, and " << replayed << " logged runs reopened\n";
     return true;
 }
 
