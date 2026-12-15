@@ -705,6 +705,50 @@ bool MainWindow::exercisePages() {
 
     int pressed = 0;
     int sessionFiles = 0;
+
+    // Exercise the shared form serializer independently of any one page: capture named controls,
+    // restore them, and reject an out-of-range combo payload without partially editing the form.
+    QWidget supportForm;
+    auto* supportMode = new QComboBox(&supportForm);
+    supportMode->setObjectName(QStringLiteral("mode"));
+    supportMode->addItems({QStringLiteral("first"), QStringLiteral("second")});
+    auto* supportValue = new QLineEdit(&supportForm);
+    supportValue->setObjectName(QStringLiteral("value"));
+    supportMode->setCurrentIndex(1);
+    supportValue->setText(QStringLiteral("saved"));
+    const auto captured = captureForm(&supportForm);
+    std::map<std::string, std::string> supportFields(captured.begin(), captured.end());
+    supportMode->setCurrentIndex(0);
+    supportValue->setText(QStringLiteral("changed"));
+    if (captured.size() != 2 || !restoreForm(&supportForm, supportFields) ||
+        supportMode->currentIndex() != 1 || supportValue->text() != QStringLiteral("saved") ||
+        !captureForm(nullptr).empty() || restoreForm(nullptr, supportFields)) {
+        std::cerr << "sigmos exercise: shared form capture/restore did not round-trip\n";
+        return false;
+    }
+    const std::map<std::string, std::string> invalidCombo = {
+        {"f.mode", "99"}, {"f.value", "partial mutation"}};
+    supportMode->setCurrentIndex(0);
+    supportValue->setText(QStringLiteral("keep"));
+    if (restoreForm(&supportForm, invalidCombo) || supportMode->currentIndex() != 0 ||
+        supportValue->text() != QStringLiteral("keep")) {
+        std::cerr << "sigmos exercise: an invalid combo payload partially restored the form\n";
+        return false;
+    }
+    const std::map<std::string, std::string> movedField = {
+        {"f.mode", "1"}, {"f.removedControl", "old value"}};
+    if (restoreForm(&supportForm, movedField) || supportMode->currentIndex() != 0 ||
+        supportValue->text() != QStringLiteral("keep")) {
+        std::cerr << "sigmos exercise: a removed form field partially restored the form\n";
+        return false;
+    }
+    QLabel helperBadge;
+    setBadge(&helperBadge, QStringLiteral("READY"), QStringLiteral("ready"));
+    setDecision(&helperBadge, QStringLiteral("KEEP"), QStringLiteral("keep"));
+    setBadge(nullptr, QStringLiteral("ignored"), QStringLiteral("ready"));
+    setDecision(nullptr, QStringLiteral("ignored"), QStringLiteral("keep"));
+    repolish(nullptr);
+
     // The hypothesis page: ask the actual controls for both distributions, all three tails, an
     // invalid field, and the bundled CSV path. These same slots are connected to the visible form.
     hypothesisPage_->runCalculation();
