@@ -285,6 +285,9 @@ jobs:
           }
           Get-ChildItem zip-check -Recurse -File | ForEach-Object { Write-Output $_.FullName }
           $env:QT_QPA_PLATFORM = 'offscreen'
+          # Capture the native exit code and diagnostics instead of allowing pwsh's native-command
+          # error preference to terminate the step before the helpful annotation below is emitted.
+          $PSNativeCommandUseErrorActionPreference = $false
           $exe = (Resolve-Path zip-check/Sigmos.exe).Path
           $smokeOutput = & $exe --smoke 2>&1
           $smokeExit = $LASTEXITCODE
