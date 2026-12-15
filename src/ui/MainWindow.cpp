@@ -923,7 +923,7 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: the notes page lost its LaTeX preview\n";
         return false;
     }
-    showPage(5);
+    showPage(4);
     QCoreApplication::processEvents();
     latexPreview->setLatex(QStringLiteral(
         "\\bar{x}_{i}^2 + \\frac{\\hat{\\mu}+\\vec{x}}{\\sqrt{n}} + \\text{SE} + \\mathrm{df}"));
