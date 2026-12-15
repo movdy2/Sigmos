@@ -35,6 +35,7 @@
 #include <QListWidget>
 #include <QTableWidget>
 #include <QScrollArea>
+#include <QTabWidget>
 #include <QLabel>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -1111,6 +1112,101 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: the handlers logged no run, so nothing could be replayed\n";
         return false;
     }
+
+    // Walk the hub's course list, search empty/non-empty states, invoke a chapter's SOLVE shortcut,
+    // and test the three table levels plus validation paths through their real controls.
+    auto* chapterSearch = studyHubPage_->findChild<QLineEdit*>(QStringLiteral("searchEdit"));
+    auto* chapterList = studyHubPage_->findChild<QListWidget*>(QStringLiteral("chapterList"));
+    auto* formulaTabs = studyHubPage_->findChild<QTabWidget*>(QStringLiteral("hubTabs"));
+    auto* formulaCombo = studyHubPage_->findChild<QComboBox*>(QStringLiteral("formulaCombo"));
+    auto* alphaCombo = studyHubPage_->findChild<QComboBox*>(QStringLiteral("tablesAlphaCombo"));
+    auto* df2Edit = studyHubPage_->findChild<QLineEdit*>(QStringLiteral("tablesDf2Edit"));
+    auto* tableRows = studyHubPage_->findChild<QLineEdit*>(QStringLiteral("tablesRowsEdit"));
+    auto* tableText = studyHubPage_->findChild<QPlainTextEdit*>(QStringLiteral("tablesText"));
+    auto* activityList = studyHubPage_->findChild<QListWidget*>(QStringLiteral("activityList"));
+    if (chapterSearch == nullptr || chapterList == nullptr || formulaTabs == nullptr ||
+        formulaCombo == nullptr || alphaCombo == nullptr || df2Edit == nullptr || tableRows == nullptr ||
+        tableText == nullptr || activityList == nullptr) {
+        std::cerr << "sigmos exercise: the Study Hub lost a control the exercise needs\n";
+        return false;
+    }
+    chapterSearch->setText(QStringLiteral("no course chapter has this phrase"));
+    if (chapterList->count() != 0 || !studyHubPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: a no-match chapter search left stale content visible\n";
+        return false;
+    }
+    chapterSearch->clear();
+    if (chapterList->count() == 0) {
+        std::cerr << "sigmos exercise: clearing the chapter search did not restore the catalogue\n";
+        return false;
+    }
+    for (int row = 0; row < chapterList->count(); ++row) {
+        chapterList->setCurrentRow(row);
+        if (studyHubPage_->exportDocument().isEmpty()) {
+            std::cerr << "sigmos exercise: chapter " << row << " built no study sheet\n";
+            return false;
+        }
+    }
+    chapterList->setCurrentRow(0);
+    auto* chapterSolve = studyHubPage_->findChild<QPushButton*>(QStringLiteral("btnChapterSolve"));
+    if (chapterSolve == nullptr) {
+        std::cerr << "sigmos exercise: the first chapter has no solver shortcut\n";
+        return false;
+    }
+    chapterSolve->click();
+    const int selectedFormula = formulaCombo->currentIndex();
+    studyHubPage_->selectFormula("not-a-formula");
+    if (formulaTabs->currentIndex() != 2 || selectedFormula < 0 ||
+        formulaCombo->currentIndex() != selectedFormula) {
+        std::cerr << "sigmos exercise: chapter SOLVE or unknown formula selection failed\n";
+        return false;
+    }
+    for (int level = 0; level < alphaCombo->count(); ++level) {
+        alphaCombo->setCurrentIndex(level);
+        if (!tableText->toPlainText().contains(
+                QStringLiteral("alpha = %1").arg(alphaCombo->currentText()))) {
+            std::cerr << "sigmos exercise: the sampling table ignored alpha level " << level << '\n';
+            return false;
+        }
+    }
+    df2Edit->setText(QStringLiteral("not a number"));
+    studyHubPage_->refreshTables();
+    if (!tableText->toPlainText().contains(QStringLiteral("F df2 must be a positive number"))) {
+        std::cerr << "sigmos exercise: invalid F denominator df was not reported\n";
+        return false;
+    }
+    df2Edit->setText(QStringLiteral("6"));
+    tableRows->setText(QStringLiteral("0"));
+    studyHubPage_->refreshTables();
+    if (!tableText->toPlainText().contains(QStringLiteral("ROWS must be between 1 and 60"))) {
+        std::cerr << "sigmos exercise: invalid sampling-table row count was not reported\n";
+        return false;
+    }
+    tableRows->setText(QStringLiteral("15"));
+    studyHubPage_->refreshTables();
+
+    // The activity double-click and CLEAR ALL slots are wired to the same routes as the visible hub.
+    studyHubPage_->refresh();
+    const std::size_t beforeOpen = session_.runCount();
+    if (activityList->count() == 0 || !activityList->item(0)->data(Qt::UserRole).isValid()) {
+        std::cerr << "sigmos exercise: the Study Hub did not list the recorded activity\n";
+        return false;
+    }
+    activityList->setCurrentRow(0);
+    studyHubPage_->openSelectedActivity();
+    if (session_.runCount() != beforeOpen) {
+        std::cerr << "sigmos exercise: opening activity logged an extra run\n";
+        return false;
+    }
+    const sigmos::Session savedHubSession = session_;
+    studyHubPage_->clearActivity();
+    if (session_.runCount() != 0) {
+        std::cerr << "sigmos exercise: the Study Hub did not clear the activity list\n";
+        return false;
+    }
+    studyHubPage_->clearActivity();  // the already-empty branch is also a no-op
+    session_ = savedHubSession;
+    refreshWorkspace();
 
     // The about box and the design preview are built, not shown: a modal dialog would wait for a
     // person who is not there. Building them is where a missing reference or a broken form shows up.
