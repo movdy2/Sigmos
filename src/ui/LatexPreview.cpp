@@ -369,6 +369,9 @@ void LatexPreview::setAlignment(Qt::Alignment alignment) {
 
 void LatexPreview::setErrorText(const QString& text) {
     errorText_ = text;
+    setAccessibleDescription(!text.isEmpty() ? text
+                                             : (latex_.isEmpty() ? QStringLiteral("No formula yet.")
+                                                                 : latex_));
     update();
 }
 
