@@ -23,6 +23,7 @@
 #include "version.h"
 
 #include <QAbstractButton>
+#include <QAction>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCloseEvent>
@@ -36,6 +37,7 @@
 #include <QListWidget>
 #include <QTableWidget>
 #include <QScrollArea>
+#include <QStackedWidget>
 #include <QTabWidget>
 #include <QLabel>
 #include <QCoreApplication>
@@ -1486,6 +1488,32 @@ bool MainWindow::exercisePages() {
     studyHubPage_->clearActivity();  // the already-empty branch is also a no-op
     session_ = savedHubSession;
     refreshWorkspace();
+
+    // Exercise the menu's RESET action on each page and EXPORT on the notes page, whose empty-export
+    // notice is the only route that should not open a file dialog.
+    auto* resetAction = findChild<QAction*>(QStringLiteral("actionResetInputs"));
+    auto* exportAction = findChild<QAction*>(QStringLiteral("actionExportMarkdown"));
+    auto* pages = findChild<QStackedWidget*>(QStringLiteral("pages"));
+    auto* statusNotice = findChild<QLabel*>(QStringLiteral("statusRight"));
+    if (resetAction == nullptr || exportAction == nullptr || pages == nullptr || statusNotice == nullptr) {
+        std::cerr << "sigmos exercise: a page action or its status control is missing\n";
+        return false;
+    }
+    for (int page = 0; page < pages->count(); ++page) {
+        showPage(page);
+        resetAction->trigger();
+        if (pages->currentIndex() != page) {
+            std::cerr << "sigmos exercise: RESET navigated away from page " << page << '\n';
+            return false;
+        }
+    }
+    showPage(4);
+    exportAction->trigger();
+    if (!statusNotice->text().contains(QStringLiteral("no export"))) {
+        std::cerr << "sigmos exercise: the notes export action did not explain its empty report\n";
+        return false;
+    }
+    showPage(0);
 
     // The about box and the design preview are built, not shown: a modal dialog would wait for a
     // person who is not there. Building them is where a missing reference or a broken form shows up.
