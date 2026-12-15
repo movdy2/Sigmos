@@ -259,14 +259,24 @@ jobs:
       - name: Smoke-test the extracted ZIP
         shell: pwsh
         run: |
-          $zip = Get-ChildItem -File sigmos-*-windows-x64.zip
-          if (@($zip).Count -ne 1) { throw "Expected exactly one Windows ZIP" }
-          Expand-Archive -Path $zip.FullName -DestinationPath zip-check
+          trap {
+            $message = ($_.ToString() -replace '%', '%25' -replace "`r", '%0D' -replace "`n", '%0A')
+            Write-Output "::error title=Extracted Windows package::$message"
+            exit 1
+          }
+          $zip = @(Get-ChildItem -File sigmos-*-windows-x64.zip)
+          if ($zip.Count -ne 1) { throw "Expected exactly one Windows ZIP; found $($zip.Count)" }
+          Expand-Archive -Path $zip[0].FullName -DestinationPath zip-check
           $env:QT_QPA_PLATFORM = 'offscreen'
-          & .\zip-check\Sigmos.exe --smoke
-          if ($LASTEXITCODE -ne 0) { throw "Extracted ZIP smoke failed: $LASTEXITCODE" }
-          & .\zip-check\Sigmos.exe --check-formula-sheet
-          if ($LASTEXITCODE -ne 0) { throw "Extracted ZIP formula sheet failed: $LASTEXITCODE" }
+          foreach ($mode in @('--smoke', '--check-formula-sheet')) {
+            $output = & .\zip-check\Sigmos.exe $mode 2>&1
+            $code = $LASTEXITCODE
+            $output | ForEach-Object { Write-Output $_ }
+            if ($code -ne 0) {
+              $detail = ($output | Select-Object -Last 20) -join '; '
+              throw "Extracted ZIP $mode failed (exit $code): $detail"
+            }
+          }
           if (-not (Test-Path zip-check/notices/NOTICE)) { throw "ZIP lacks notices" }
           if (-not ((Get-Content zip-check/notices/AUTHORS -ErrorAction Stop) -ccontains 'Omar Ali')) {
             throw "ZIP lacks the project author credit"
