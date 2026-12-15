@@ -23,6 +23,7 @@
 #include "version.h"
 
 #include <QAbstractButton>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QCloseEvent>
 #include <QButtonGroup>
@@ -848,11 +849,83 @@ bool MainWindow::exercisePages() {
     probabilityPage_->resetInputs();
     probabilityPage_->simulateClt();
     pressed += 2;
-    // The analysis page: every model, not only the one it opens on.
+    // The analysis page: every model, estimation kind and interval side, including validation branches.
     for (int model = 0; model < 4; ++model) {
         analysisPage_->setModel(model);
         analysisPage_->run();
         ++pressed;
+    }
+    analysisPage_->setModel(3);
+    auto* estimateKind = analysisPage_->findChild<QComboBox*>(QStringLiteral("estKindCombo"));
+    auto* estimateSide = analysisPage_->findChild<QComboBox*>(QStringLiteral("estSideCombo"));
+    auto* estimateConf = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estConfEdit"));
+    auto* estimateMargin = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estMarginEdit"));
+    auto* estimateGuess = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estGuessEdit"));
+    auto* estimateSd = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estSdEdit"));
+    auto* estimateZ = analysisPage_->findChild<QCheckBox*>(QStringLiteral("estZBox"));
+    if (estimateKind == nullptr || estimateSide == nullptr || estimateConf == nullptr ||
+        estimateMargin == nullptr || estimateGuess == nullptr || estimateSd == nullptr ||
+        estimateZ == nullptr) {
+        std::cerr << "sigmos exercise: estimation controls are missing\n";
+        return false;
+    }
+    for (int kind = 0; kind < estimateKind->count(); ++kind) {
+        estimateKind->setCurrentIndex(kind);
+        const int sides = kind < 2 ? estimateSide->count() : 1;
+        for (int side = 0; side < sides; ++side) {
+            estimateSide->setCurrentIndex(side);
+            analysisPage_->run();
+            if (analysisPage_->exportDocument().isEmpty()) {
+                std::cerr << "sigmos exercise: estimation kind " << kind << " side " << side
+                          << " did not produce a report\n";
+                return false;
+            }
+            ++pressed;
+        }
+    }
+    estimateKind->setCurrentIndex(0);
+    estimateSide->setCurrentIndex(0);
+    estimateZ->setChecked(true);
+    analysisPage_->run();
+    if (analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: known-sigma mean interval failed\n";
+        return false;
+    }
+    estimateZ->setChecked(false);
+    estimateConf->setText(QStringLiteral("100"));
+    analysisPage_->run();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: invalid confidence still produced an estimate\n";
+        return false;
+    }
+    estimateConf->setText(QStringLiteral("95"));
+    estimateKind->setCurrentIndex(2);
+    estimateMargin->setText(QStringLiteral("not a number"));
+    analysisPage_->run();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: invalid sizing margin still produced an estimate\n";
+        return false;
+    }
+    estimateMargin->setText(QStringLiteral("4.9"));
+    estimateKind->setCurrentIndex(3);
+    estimateGuess->setText(QStringLiteral("not a number"));
+    analysisPage_->run();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: invalid planning guess still produced an estimate\n";
+        return false;
+    }
+    estimateGuess->setText(QStringLiteral("0.3"));
+    estimateKind->setCurrentIndex(2);
+    estimateSd->setText(QStringLiteral("not a number"));
+    analysisPage_->run();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: invalid sizing spread still produced an estimate\n";
+        return false;
+    }
+    analysisPage_->reset();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: reset left a stale analysis report\n";
+        return false;
     }
     // The study hub and the session: refresh the lists a saved session fills.
     sessionPage_->refreshRuns();
