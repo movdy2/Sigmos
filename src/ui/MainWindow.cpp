@@ -1210,9 +1210,8 @@ bool MainWindow::exercisePages() {
 
     // The about box and the design preview are built, not shown: a modal dialog would wait for a
     // person who is not there. Building them is where a missing reference or a broken form shows up.
-    const QString about = aboutText();
-    if (!about.contains(QString::fromLatin1(kVersion)) || !about.contains(QStringLiteral("Walpole"))) {
-        std::cerr << "sigmos exercise: the about text lost its version or its references\n";
+    if (!checkAboutDialog()) {
+        std::cerr << "sigmos exercise: the About dialog lost its title, plain-text mode or references\n";
         return false;
     }
     DesignPreview preview(sigmos::Language::Arabic, this);
