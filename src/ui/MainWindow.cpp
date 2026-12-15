@@ -751,11 +751,54 @@ bool MainWindow::exercisePages() {
     ++pressed;
     hypothesisPage_->resetInputs();
     ++pressed;
-    // The probability lab: calculate a probability, then the simulation the page offers.
+    // The probability lab: all nine distributions, the empty/error chart, and the CLT simulation.
+    // Rendering explicitly calls the chart's paintEvent even though this window is not shown.
+    auto* distribution = probabilityPage_->findChild<QComboBox*>(QStringLiteral("distCombo"));
+    auto* query = probabilityPage_->findChild<QLineEdit*>(QStringLiteral("queryEdit"));
+    auto* probabilityChart = probabilityPage_->findChild<ProbabilityChart*>(QStringLiteral("chart"));
+    if (distribution == nullptr || query == nullptr || probabilityChart == nullptr) {
+        std::cerr << "sigmos exercise: the probability form lost a chart or an input control\n";
+        return false;
+    }
     probabilityPage_->resetInputs();
+    // QWidget::render skips hidden children. The GUI test runs offscreen, so showing this page renders
+    // it into the virtual display without opening a window on anyone's desktop.
+    showPage(3);
+    show();
+    QCoreApplication::processEvents();
+    probabilityChart->resize(660, 320);
+    for (int index = 0; index < distribution->count(); ++index) {
+        distribution->setCurrentIndex(index);
+        probabilityPage_->calculate();
+        QImage rendered(probabilityChart->size(), QImage::Format_ARGB32_Premultiplied);
+        rendered.fill(Qt::transparent);
+        probabilityChart->render(&rendered);
+        if (rendered.isNull() || rendered.pixelColor(1, 1).alpha() == 0 ||
+            probabilityChart->accessibleDescription().contains(
+                QStringLiteral("No distribution drawn yet."))) {
+            std::cerr << "sigmos exercise: distribution " << index
+                      << " did not produce a chart (" << rendered.width() << 'x' << rendered.height()
+                      << ", alpha " << rendered.pixelColor(1, 1).alpha() << ", "
+                      << probabilityChart->accessibleDescription().toStdString() << ")\n";
+            return false;
+        }
+        ++pressed;
+    }
+    query->setText(QStringLiteral("not a number"));
     probabilityPage_->calculate();
+    QImage emptyChart(probabilityChart->size(), QImage::Format_ARGB32_Premultiplied);
+    emptyChart.fill(Qt::transparent);
+    probabilityChart->render(&emptyChart);
+    if (emptyChart.isNull() || emptyChart.pixelColor(1, 1).alpha() == 0 ||
+        !probabilityChart->accessibleDescription().contains(
+            QStringLiteral("No distribution drawn yet."))) {
+        std::cerr << "sigmos exercise: an invalid query did not clear the chart\n";
+        return false;
+    }
+    distribution->setCurrentIndex(0);
+    probabilityPage_->resetInputs();
     probabilityPage_->simulateClt();
-    pressed += 3;
+    pressed += 2;
     // The analysis page: every model, not only the one it opens on.
     for (int model = 0; model < 4; ++model) {
         analysisPage_->setModel(model);
