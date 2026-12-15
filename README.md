@@ -87,9 +87,11 @@ design's own fonts registered and its text kept in English because that is what 
 The same screens are rendered into the `screenshots` artifact, and they are guarded twice: a
 picture they paint has to be in `assets/design.qrc`, and a pixel that moves is a failed test.
 
-**Notes, LaTeX writer and calculator** — notes with `$…$` maths, the LaTeX writer
-(`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\sigma / \sqrt{n}`), a `QPainter`-based
-LaTeX preview (no web engine), and a scientific calculator with history and `Ans`.
+**Math typesetting throughout the workbench** — chapter formulas, the selected solver equation and
+its answer, and the live one-sample test statistic use the same native LaTeX renderer, with proper
+fractions, roots, accents, scripts and Greek symbols. Notes accept `$…$` maths, the LaTeX writer
+(`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\\sigma / \\sqrt{n}`), and the preview is painted
+with `QPainter` (no web view); the scientific calculator keeps its history and `Ans`.
 
 **Analysis page** — the inference beyond one sample:
 

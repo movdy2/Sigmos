@@ -233,6 +233,13 @@ bool MainWindow::smokeVisitPages() {
         std::cerr << "sigmos smoke: the hypothesis run did not replay\n";
         return false;
     }
+    const auto* testEquation =
+        hypothesisPage_->findChild<LatexPreview*>(QStringLiteral("testEquationPreview"));
+    if (testEquation == nullptr || !testEquation->latex().contains(QStringLiteral("\\frac")) ||
+        !testEquation->latex().contains(QStringLiteral("\\bar{x}"))) {
+        std::cerr << "sigmos smoke: the hypothesis result is missing its rendered test equation\n";
+        return false;
+    }
     if (!probabilityPage_->loadPayload("dist=norm;x=115;mu=100;sigma=15")) {
         std::cerr << "sigmos smoke: the probability run did not replay\n";
         return false;
@@ -247,6 +254,12 @@ bool MainWindow::smokeVisitPages() {
     }
     if (!studyHubPage_->loadPayload("formula=standard-error;unknown=n;v.SE=2;v.s=9.6")) {
         std::cerr << "sigmos smoke: the formula-solver run did not replay\n";
+        return false;
+    }
+    const auto* solvedEquation =
+        findChild<LatexPreview*>(QStringLiteral("solverResultPreview"));
+    if (solvedEquation == nullptr || !solvedEquation->latex().contains(QStringLiteral("="))) {
+        std::cerr << "sigmos smoke: the formula result is missing its rendered equation\n";
         return false;
     }
     // The solver panel shows the working: formula, substitution, answer and the round-trip check.

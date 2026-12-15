@@ -18,6 +18,8 @@ QT_END_NAMESPACE
 
 namespace sigmos::ui {
 
+class LatexPreview;
+
 class HypothesisPage : public QWidget {
     Q_OBJECT
 
@@ -64,6 +66,7 @@ private:
 
     Ui::HypothesisPage* ui_ = nullptr;
     sigmos::Session* session_ = nullptr;
+    LatexPreview* testEquationPreview_ = nullptr;
 
     CsvParseResult csv_;
     int csvColumn_ = -1;
