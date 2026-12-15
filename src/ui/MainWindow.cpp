@@ -1287,7 +1287,7 @@ bool MainWindow::exercisePages() {
                     if (box->windowTitle() != QStringLiteral("Delete session")) {
                         continue;
                     }
-                    if (QPushButton* button = box->button(answer)) {
+                    if (QAbstractButton* button = box->button(answer)) {
                         answered = true;
                         button->click();
                         return;
