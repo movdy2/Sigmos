@@ -164,7 +164,7 @@ involved. Search filters the chapter list through `searchChapters()`.
 
 `src/data/Database` owns one SQLite file. Tables: `formulas` / `formula_forms` / `formula_vars`,
 `chapters` / `objectives` / `sections` / `points` / `section_formulas`, and `runs` / `equations` /
-`notes` / `session_meta`. The catalogue tables are seeded from `formulaSheet()` and
+`notes` / `session_meta`. The catalogue tables are seeded from `allFormulas()` and
 `studyChapters()`; `contentSignature()` hashes the compiled catalogue, and `prepare()` rewrites the
 content only when that hash differs from the stored `meta.content_signature`, inside one
 transaction. Session rows are replaced by `saveSession()` on every change and read back by
@@ -215,3 +215,54 @@ bar shows the full build identity; `sigmos_cli` prints it in every banner.
 | Qt-free core/data, no optics, no HTML, Lua-only tools, AUTOUIC | `tests/test_layering.cpp`, `tools/check_layering.lua` |
 | Reference numbers recomputed independently | `tools/reference_values.lua` |
 | Session writer round-trip | `tools/session_fixture.lua`, `tests/test_session.cpp` |
+
+## Formula catalogue and sheet
+
+`formulaSheet()` is the textbook-linked set: every entry must be reachable from a chapter.
+`referenceFormulas()` is the revision-only set: no chapter may link one accidentally.
+`allFormulas()` combines the two in stable order for the solver, SQLite seed and sheet dialog.
+IDs must be globally unique; all forms in both sets go through the same solver tests.
+The correlation coefficient belongs to the textbook set because chapter 11 already links it.
+
+`formulaSheetMarkdown(allFormulas())` is the document generator. `docs/CHEAT_SHEET.md` is its
+checked-in output, checked byte-for-byte (with platform text newline handling) by `test_formulas`.
+Regenerate it using `sigmos_cli --formula-sheet`; do not transcribe a second copy.
+
+`ui/MainWindow.cpp` owns navigation, page wiring and persistence; `MainWindowDialogs.cpp` owns
+modal launchers and About; `MainWindowChecks.cpp` owns GUI smoke and screenshot checks.
+`FormulaSheetDialog` owns the native reader and atomic UTF-8 save. Its headless check uses a
+private temporary directory and covers both interface languages, document direction and I/O
+failure. The Markdown document remains Latin/LTR while the surrounding dialog can mirror.
+
+CI coverage includes core, persistence and UI code. The coverage job explicitly renders and
+compares a fresh screenshot set as well as running ctest, so screenshot code is measured even
+when reviewed baselines are absent. Stored baselines still run in the distribution-Qt job.
+
+## Input robustness contracts
+
+`CsvData` chooses a delimiter only from punctuation outside quotes in the first logical record.
+It assembles multiline quoted records before splitting fields and reports a malformed record's
+one-based starting physical line. CRLF is normalized; comments/blank lines are ignored only
+outside a quoted record. Non-numeric cells are still skipped as before, but malformed quote
+structure rejects the entire import rather than returning a partial numeric sample.
+
+`summarize()` uses a scaled, Neumaier-compensated mean, with a residual correction limited to
+closely clustered observations; mixed-sign cancellation must not receive that correction.
+Deviations are accumulated with `hypot` instead of squaring potentially huge values, and quartiles
+use `std::lerp`. Empty/non-finite samples and deviations beyond double range return `ok=false`.
+This is still floating-point arithmetic, not arbitrary-precision statistics.
+
+Run payloads keep the same stored encoding: `%25`, `%3B` and `%3D` escape punctuation. The decoder
+accepts either hex letter case, empty values and one legacy trailing semicolon. Every field must
+have one unescaped equals sign, keys must be non-empty and unique after decoding, and unknown or
+incomplete escapes fail. Decode into a temporary map and publish it only on success; a failed
+parse leaves the caller's map unchanged. Existing correctly encoded database/session records need
+no migration. Malformed records are retained in storage but refused for replay.
+
+The Debian layout checker lists the archive without extracting it and checks exact names, regular
+non-empty files, uniqueness and executable mode for the application. `packaging_deb` builds real
+small Debian fixtures to reject missing files disguised by backups, regex lookalikes, symlinks,
+directories or empty content. `packaging_release_notes` exercises the actual Lua CLI's output,
+exit statuses and failure diagnostics. Changelog sections must use ATX headings; fenced examples
+and four-space-indented code cannot introduce a release heading, and any real level 1/2 heading
+ends a selected section. Incomplete fenced release notes fail rather than being published.

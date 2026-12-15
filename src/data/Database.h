@@ -2,7 +2,7 @@
 // Persistence layer, SQLite edition: the session, the formula sheet and the Study Hub course text
 // in one database file. Still Qt-free and still testable without a GUI.
 //
-// The compiled-in catalogues (`sigmos::formulaSheet()`, `sigmos::studyChapters()`) are the seed,
+// The compiled-in catalogues (`sigmos::allFormulas()`, `sigmos::studyChapters()`) are the seed,
 // never the runtime source: `prepare()` copies them into the database, and the application reads
 // them back through `formulas()` / `chapters()`. The seed runs again when the signature of the
 // compiled catalogue changes, without touching runs, equations or notes.

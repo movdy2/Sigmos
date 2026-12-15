@@ -23,7 +23,8 @@ struct CsvParseResult {
 
 /// Parses a delimited text file. Supports `,`, `;` and tab delimiters, quoted fields,
 /// UTF-8 BOM, blank lines, and `#` comment lines. The first row becomes the header when
-/// at least one of its cells is not numeric.
+/// at least one of its cells is not numeric. Delimiter detection ignores quoted punctuation;
+/// multiline quoted fields are supported. Malformed quotes fail with the record's starting line.
 CsvParseResult parseCsv(const std::string& text);
 
 /// Case-insensitive column lookup, -1 when absent.
@@ -45,6 +46,8 @@ struct SampleSummary {
     double q3 = 0.0;
 };
 
+/// Empty/non-finite input or an unrepresentable standard deviation returns ok=false.
+/// Finite large-offset samples use scaled/compensated means and overflow-safe deviations.
 SampleSummary summarize(const std::vector<double>& values);
 
 /// Reads a whole file; on failure `error` explains why (missing file, permissions).

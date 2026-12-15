@@ -5,6 +5,7 @@
 #include <cmath>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <string>
 
 namespace {
@@ -132,6 +133,93 @@ void testSkippedCellsAndFailures() {
     CHECK(near(single.standardDeviation, 0.0));
 }
 
+void testLogicalRecordsAndDelimiterDetection() {
+    const auto semicolon = sigmos::parseCsv("\"name,with,many,commas\";score\nAlice;7,5\nBob;8,5\n");
+    CHECK(semicolon.ok);
+    CHECK(semicolon.delimiter == ';');
+    CHECK(semicolon.columnNames.size() == 2);
+    CHECK(near(semicolon.columns[1][0], 7.5));
+    const auto tab = sigmos::parseCsv("\"name;with;many;semicolons\"\tscore\nAlice\t80\n");
+    CHECK(tab.ok);
+    CHECK(tab.delimiter == '\t');
+    CHECK(tab.columns.size() == 2);
+    const auto multiline = sigmos::parseCsv(
+        "# comment\r\nname,score\r\n\"first line\r\n# not a comment\r\n\r\nlast \"\"quoted\"\" line\",80\r\nBob,90");
+    CHECK(multiline.ok);
+    CHECK(multiline.dataRows == 2);
+    CHECK(multiline.columns.size() == 2);
+    CHECK(multiline.columns[1].size() == 2);
+    CHECK(near(multiline.columns[1][0], 80));
+    CHECK(near(multiline.columns[1][1], 90));
+    const auto header = sigmos::parseCsv("\"name\ncontinued\",score\nAlice,82\n");
+    CHECK(header.ok);
+    CHECK(header.columnNames[0] == "name\ncontinued");
+    const auto padded = sigmos::parseCsv("name,score\n  \"Alice\"  ,  \"80\"  \n");
+    CHECK(padded.ok);
+    CHECK(padded.columns[1][0] == 80);
+    const auto escaped = sigmos::parseCsv("\"name\"\";still name\",score\nAlice,85\n");
+    CHECK(escaped.ok);
+    CHECK(escaped.delimiter == ',');
+    CHECK(escaped.columnNames[0] == "name\";still name");
+}
+
+void testMalformedQuotes() {
+    for (const std::string record : {"\"Alice,80", "Ali\"ce\",80", "\"Alice\"junk,80"}) {
+        const auto data = sigmos::parseCsv("# source\n\nname,score\n" + record);
+        CHECK(!data.ok);
+        CHECK(!data.error.empty());
+        CHECK(data.errorLine == 4);
+        CHECK(data.columns.empty());
+    }
+    const auto data = sigmos::parseCsv("name,score\n\"first\nsecond\"junk,80\n");
+    CHECK(!data.ok);
+    CHECK(data.errorLine == 2);
+    const auto unfinished = sigmos::parseCsv("name,score\nAlice,80\n\"unfinished\n\n# continuation");
+    CHECK(!unfinished.ok);
+    CHECK(unfinished.errorLine == 3);
+}
+
+void testStableSummaries() {
+    const auto large = sigmos::summarize({1e308, 1e308});
+    CHECK(large.ok);
+    CHECK(large.mean == 1e308);
+    CHECK(large.standardDeviation == 0);
+    const auto balanced = sigmos::summarize({-1e308, 1e308});
+    CHECK(balanced.ok);
+    CHECK(balanced.mean == 0);
+    CHECK(near(balanced.standardDeviation / 1e308, std::sqrt(2.0)));
+    CHECK(std::isfinite(balanced.q1));
+    CHECK(std::isfinite(balanced.q3));
+    const auto cancellation = sigmos::summarize({1e308, 1.0, -1e308});
+    CHECK(cancellation.ok);
+    CHECK(near(cancellation.mean, 1.0 / 3.0));
+    const auto residual = sigmos::summarize({1e308, 1e308, -1e308, -1e308, 1.0});
+    CHECK(residual.ok);
+    CHECK(near(residual.mean, 0.2));
+    const auto offset = sigmos::summarize({1e12, 1e12 + 1, 1e12 + 2, 1e12 + 3, 1e12 + 4});
+    CHECK(offset.ok);
+    CHECK(offset.mean == 1e12 + 2);
+    CHECK(near(offset.standardDeviation, std::sqrt(2.5)));
+    const auto tiny = sigmos::summarize({-1e-310, 1e-310});
+    CHECK(tiny.ok);
+    CHECK(near(tiny.standardDeviation / 1e-310, std::sqrt(2.0), 1e-12));
+    const double maximum = std::numeric_limits<double>::max();
+    CHECK(!sigmos::summarize({-maximum, maximum}).ok);
+    // The direct subtraction max - mean overflows here, but the final sample SD is representable.
+    const auto extreme = sigmos::summarize({maximum, -maximum, -maximum, -maximum, -maximum});
+    CHECK(extreme.ok);
+    CHECK(near(extreme.mean / maximum, -0.6));
+    CHECK(near(extreme.standardDeviation / maximum, std::sqrt(0.8)));
+    for (double invalid : {std::numeric_limits<double>::infinity(),
+                           -std::numeric_limits<double>::infinity(),
+                           std::numeric_limits<double>::quiet_NaN()}) {
+        const auto rejected = sigmos::summarize({1.0, invalid, 2.0});
+        CHECK(!rejected.ok);
+        CHECK(rejected.count == 0);
+    }
+    CHECK(sigmos::summarize({0, 0, 0}).standardDeviation == 0);
+}
+
 void testShippedLab04Dataset() {
     const std::string path = std::string(SIGMOS_SOURCE_DIR) + "/data/lab04_scores.csv";
     std::string text;
@@ -172,6 +260,9 @@ int main() {
     testQuotesBomAndComments();
     testSkippedCellsAndFailures();
     testShippedLab04Dataset();
+    testLogicalRecordsAndDelimiterDetection();
+    testMalformedQuotes();
+    testStableSummaries();
 
     if (failures == 0) {
         std::cout << "test_csv: all checks passed\n";

@@ -11,6 +11,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QTabWidget>
 #include <QWidget>
 
@@ -59,6 +60,14 @@ void applyToWidget(QWidget& widget, sigmos::Language language) {
     } else if (auto* tabs = qobject_cast<QTabWidget*>(&widget)) {
         for (int index = 0; index < tabs->count(); ++index) {
             tabs->setTabText(index, translate(tabs->tabText(index), language));
+        }
+    }
+
+    if (auto* combo = qobject_cast<QComboBox*>(&widget);
+        combo != nullptr && combo->objectName() == QStringLiteral("formulaChapterCombo")) {
+        const QSignalBlocker blocker(combo);
+        for (int row = 0; row < combo->count(); ++row) {
+            combo->setItemText(row, translate(combo->itemText(row), language));
         }
     }
 

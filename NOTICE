@@ -1,28 +1,62 @@
-Sigmos
-======
+Sigmos — references and third-party notices
+===========================================
 
-The program's own code is this repository's work. The repository carries no licence file yet, so
-nothing here grants a right to redistribute it; add one before publishing a build. What the program
-stands on is gathered below.
+Academic references
+-------------------
+The statistics catalogue and numerical methods refer to:
 
-Qt 6 - LGPL-3.0, with the exceptions Qt publishes
-    The interface is built on Qt 6 (Widgets, Sql, Svg). Dynamically linked and shipped as the
-    packaging scripts find it; the licence text ships with Qt.
+* Ronald E. Walpole, Raymond H. Myers, Sharon L. Myers and Keying Ye,
+  Probability & Statistics for Engineers & Scientists, 9th edition,
+  Pearson/Prentice Hall, 2012.
+* Douglas C. Montgomery and George C. Runger,
+  Applied Statistics and Probability for Engineers, 6th edition,
+  Wiley, 2013. ISBN-13 978-1118539712.
 
-SQLite - public domain
-    A copy is vendored in third_party/sqlite and used through Qt's SQL driver for the session
-    database and the course content.
+These are bibliographic acknowledgements, not a claim that the textbooks or lecture notes are
+licensed with this software. No textbook license is granted by this notice. See docs/FORMULAS.md
+for formula locators. Lecture-note provenance is still pending receipt of the actual notes.
 
-Lucide 1.91.0 - ISC
-    The navigation icons in assets/icons/nav/. The licence text is beside them, in
-    assets/icons/nav/LICENSE.
+SQLite
+------
+third_party/sqlite contains SQLite 3.38.2, the public-domain amalgamation. The original notices
+are preserved in sqlite3.c and sqlite3.h. Upstream: https://sqlite.org/
 
-Walpole, Myers, Myers and Ye, *Probability and Statistics for Engineers and Scientists*, 9th edition
-(Pearson, 2012) - the course's textbook
-    The catalogue names the chapter each formula belongs to and where the book treats it, so a
-    student can read the two side by side. No text from the book is reproduced, and the page
-    numbers the notes do not give are not guessed.
+Qt
+--
+The native interface uses Qt 6. Binary distributions include Qt libraries/plugins under their
+applicable upstream license terms. Qt's license, attribution and relinking obligations are
+separate from Sigmos; packagers must retain the license files for the exact Qt distribution they
+ship. See https://www.qt.io/licensing/ and https://doc.qt.io/qt-6/licenses-used-in-qt.html
 
-The course pack for Math 105 (lecture notes, the assignment brief and the eight-section rubric)
-    Quoted and paraphrased in docs/ as the requirements the workbench answers; the course material
-    itself is not redistributed.
+Fonts and design assets
+----------------------
+assets/fonts contains Inter and JetBrains Mono, registered by the design preview. Their upstream
+license notices live beside the fonts. Design-export graphics are in assets/design; their
+presence does not grant rights to third-party trademarks or textbook material.
+
+Lucide navigation icons
+-----------------------
+assets/icons/nav contains recoloured Lucide icons. The following notice is reproduced from
+assets/icons/nav/LICENSE and applies to those icons, including the checked-state recolouring:
+
+The icons in this folder are from Lucide (https://lucide.dev), version 1.91.0.
+
+ISC Licence
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of
+Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with
+or without fee is hereby granted, provided that the above copyright notice and this
+permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO
+THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO
+EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL
+DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER
+IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+The Math 105 brief is cited in the course-project files only as the group's assignment constraints;
+no lecture-note text or textbook passages are redistributed. Sigmos is supporting evidence, not the
+`.pptx` the group leader must upload.

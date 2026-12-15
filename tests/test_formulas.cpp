@@ -258,12 +258,52 @@ void testCommittedSheet() {
     }
     const std::string committed((std::istreambuf_iterator<char>(file)),
                                 std::istreambuf_iterator<char>());
-    const std::string generated = sigmos::formulaSheetMarkdown(sigmos::formulaSheet());
+    const std::string generated = sigmos::formulaSheetMarkdown(sigmos::allFormulas());
     if (committed != generated) {
         std::cerr << "docs/CHEAT_SHEET.md is stale: rerun the generator\n";
         ++failures;
     }
 }
+
+void testRevisionNumbers() {
+    const auto all = sigmos::allFormulas();
+    const auto solve = [&](const char* id, const char* unknown,
+                           const std::map<std::string, double>& inputs, double expected) {
+        const auto* formula = sigmos::findFormula(all, id);
+        CHECK(formula != nullptr);
+        if (formula != nullptr) {
+            const auto result = sigmos::solveFormula(*formula, unknown, inputs);
+            CHECK(result.ok);
+            CHECK(near(result.value, expected));
+        }
+    };
+    solve("complement-rule", "pNotA", {{"pA", 0.35}}, 0.65);
+    solve("bayes-two-cases", "pBgivenA", {{"pAgivenB", 0.9}, {"pB", 0.02},
+          {"pAgivenNotB", 0.05}, {"pNotB", 0.98}}, 0.018 / 0.067);
+    solve("binomial-variance", "var", {{"n", 36}, {"p", 0.5}}, 9);
+    solve("uniform-mean", "mu", {{"a", -2}, {"b", 10}}, 4);
+    solve("exponential-cdf", "F", {{"x", 1}, {"theta", 2}}, 1 - std::exp(-0.5));
+    solve("correlation-coefficient", "rho", {{"cov", 4.8}, {"sigmax", 2}, {"sigmay", 3}}, 0.8);
+    solve("ci-half-width", "E", {{"z", 1.96}, {"sigma", 12}, {"n", 36}}, 3.92);
+}
+
+void testCataloguePartitions() {
+    const auto book = sigmos::formulaSheet();
+    const auto reference = sigmos::referenceFormulas();
+    const auto all = sigmos::allFormulas();
+    CHECK(!book.empty());
+    CHECK(reference.size() == 6);
+    CHECK(all.size() == book.size() + reference.size());
+    for (const auto& formula : book) {
+        CHECK(sigmos::findFormula(reference, formula.id) == nullptr);
+        CHECK(sigmos::findFormula(all, formula.id) != nullptr);
+    }
+    for (const auto& formula : reference) {
+        CHECK(sigmos::findFormula(book, formula.id) == nullptr);
+        CHECK(sigmos::findFormula(all, formula.id) != nullptr);
+    }
+}
+
 
 void testSheetDocument() {
     const std::vector<sigmos::Formula> sheet = sigmos::formulaSheet();
@@ -301,6 +341,8 @@ int main() {
     testErrors();
     testCommittedSheet();
     testUniqueIds();
+    testRevisionNumbers();
+    testCataloguePartitions();
     testSheetDocument();
 
     if (failures == 0) {
