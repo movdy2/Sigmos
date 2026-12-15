@@ -547,7 +547,8 @@ void MainWindow::buildPages() {
     navGroup_->addButton(ui_->btnNavNotes, 4);
     navGroup_->addButton(ui_->btnNavSession, 5);
     for (QPushButton* button : {ui_->btnNavStudyHub, ui_->btnNavHypothesis,
-                               ui_->btnNavProbability, ui_->btnNavNotes, ui_->btnNavSession}) {
+                               ui_->btnNavAnalysis, ui_->btnNavProbability,
+                               ui_->btnNavNotes, ui_->btnNavSession}) {
         button->setCheckable(true);
         button->setProperty("active", QStringLiteral("false"));
     }

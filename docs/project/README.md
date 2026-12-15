@@ -1,5 +1,8 @@
 # Course deliverables
 
+See [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) for what the repository says to submit and
+which assignment-specific details still need confirmation.
+
 This folder is not part of the program. It holds what the Math 105 course asks the group to hand in:
 the slide deck outline (`SLIDES.md`) and the simulation that one of the sections demonstrates
 (`simulate.py`).
@@ -25,4 +28,6 @@ plus 5 minutes of Q&A, with eight required sections. The group leader uploads on
 substitutes for it. Confirm the current brief before submission.
 
 Run the reproducible experiment from the repository root with `python3 docs/project/simulate.py`;
-it prints its seeded results to standard output.
+it prints its seeded results to standard output. To create a data file for the Sigmos CSV import demo,
+run `python3 docs/project/simulate.py --csv-output /tmp/math105-rounds.csv`. The optional file has a
+header plus one row per round; it is generated on demand and should not be committed as a large dataset.

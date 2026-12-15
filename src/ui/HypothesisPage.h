@@ -9,6 +9,7 @@
 #include <QWidget>
 
 #include <string>
+#include <vector>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -37,6 +38,7 @@ public:
     void importCsv();
     bool loadCsvFile(const QString& path);
     void loadSampleDataset();
+    void loadIrisDataset();
     void resetInputs();
     void exportMarkdown();
 
@@ -69,6 +71,7 @@ private:
     LatexPreview* testEquationPreview_ = nullptr;
 
     CsvParseResult csv_;
+    std::vector<int> csvNumericColumns_;
     int csvColumn_ = -1;
     QString csvFileName_;
     QString datasetLabel_ = QStringLiteral("MANUAL INPUT");

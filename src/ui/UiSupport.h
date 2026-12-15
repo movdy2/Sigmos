@@ -93,6 +93,21 @@ inline QString dataDirectory() {
     return beside;
 }
 
+/// Downloaded, attributed datasets ship separately from the app's own lab data.
+inline QString sourcesDirectory() {
+    const QString beside = QCoreApplication::applicationDirPath() + QStringLiteral("/sources");
+    if (QFileInfo::exists(beside + QStringLiteral("/iris.csv"))) {
+        return beside;
+    }
+#ifdef SIGMOS_SOURCE_DIR
+    const QString source = QStringLiteral(SIGMOS_SOURCE_DIR) + QStringLiteral("/sources");
+    if (QFileInfo::exists(source + QStringLiteral("/iris.csv"))) {
+        return source;
+    }
+#endif
+    return beside;
+}
+
 /// Minimal plain-text print target: the report is drawn with QPainter, never HTML.
 /// Returns false when the dialog was cancelled or the printer could not be opened.
 inline bool printPlainText(QWidget* parent, const QString& title, const QString& text) {

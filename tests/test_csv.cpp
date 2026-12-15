@@ -220,6 +220,33 @@ void testStableSummaries() {
     CHECK(sigmos::summarize({0, 0, 0}).standardDeviation == 0);
 }
 
+void testShippedIrisDataset() {
+    const std::string path = std::string(SIGMOS_SOURCE_DIR) + "/sources/iris.csv";
+    std::string text;
+    std::string error;
+    CHECK(sigmos::readTextFile(path, text, error));
+    CHECK(error.empty());
+
+    const sigmos::CsvParseResult data = sigmos::parseCsv(text);
+    CHECK(data.ok);
+    CHECK(data.hasHeader);
+    CHECK(data.dataRows == 150);
+    CHECK(data.columnNames.size() == 5);
+    CHECK(data.columnNames[0] == "sepal_length");
+    CHECK(data.columnNames[4] == "species");
+    CHECK(data.columns.size() == 5);
+    CHECK(data.numericCounts[4] == 0);
+    CHECK(sigmos::scoreColumnIndex(data) == 0);
+
+    const sigmos::SampleSummary summary = sigmos::summarize(data.columns[0]);
+    CHECK(summary.ok);
+    CHECK(summary.count == 150);
+    CHECK(near(summary.mean, 5.843333333333335, 1e-12));
+    CHECK(near(summary.standardDeviation, 0.828066127977863, 1e-12));
+    CHECK(near(summary.minimum, 4.3));
+    CHECK(near(summary.maximum, 7.9));
+}
+
 void testShippedLab04Dataset() {
     const std::string path = std::string(SIGMOS_SOURCE_DIR) + "/data/lab04_scores.csv";
     std::string text;
@@ -259,6 +286,7 @@ int main() {
     testHeaderlessSingleColumn();
     testQuotesBomAndComments();
     testSkippedCellsAndFailures();
+    testShippedIrisDataset();
     testShippedLab04Dataset();
     testLogicalRecordsAndDelimiterDetection();
     testMalformedQuotes();
