@@ -1,8 +1,7 @@
 # Remaining work
 
-This list contains unfinished work only. Completed tasks have been removed.
-Implementation history, validation results and outstanding pre-merge/release checks are recorded
-in [HANDOFF.md](HANDOFF.md); release changes are tracked in [CHANGELOG.md](../CHANGELOG.md).
+This list contains unfinished work only. Completed tasks have been removed; release changes are tracked
+in [CHANGELOG.md](../CHANGELOG.md).
 
 ## P0 — course content (waiting for lecture notes)
 

@@ -1704,6 +1704,23 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: the language menu did not restore the original language\n";
         return false;
     }
+    auto* summaryCi = hypothesisPage_->findChild<QLabel*>(QStringLiteral("summaryCi"));
+    if (summaryCi == nullptr || summaryCi->text().isEmpty()) {
+        std::cerr << "sigmos exercise: the hypothesis confidence interval is missing\n";
+        return false;
+    }
+    setLanguage(sigmos::Language::Arabic);
+    hypothesisPage_->runCalculation();
+    const bool summaryStaysLeftToRight =
+        summaryCi->layoutDirection() == Qt::LeftToRight &&
+        summaryCi->text().startsWith(QLatin1Char('[')) &&
+        summaryCi->text().contains(QLatin1Char(',')) &&
+        summaryCi->text().contains(QLatin1Char(']'));
+    setLanguage(originalLanguage);
+    if (!summaryStaysLeftToRight) {
+        std::cerr << "sigmos exercise: the Arabic summary confidence interval lost its LTR order\n";
+        return false;
+    }
 
     // The about box and the design preview are built, not shown: a modal dialog would wait for a
     // person who is not there. Building them is where a missing reference or a broken form shows up.
