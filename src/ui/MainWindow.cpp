@@ -970,6 +970,75 @@ bool MainWindow::exercisePages() {
         return false;
     }
     const sigmos::Session savedSession = session_;
+
+    // Probe the session page's null, empty-log and I/O-error branches without a modal dialog or
+    // changing the live session used by the rest of this exercise.
+    SessionPage isolatedSessionPage;
+    int sessionNotices = 0;
+    connect(&isolatedSessionPage, &SessionPage::noticeRequested, &isolatedSessionPage,
+            [&sessionNotices](const QString&) { ++sessionNotices; });
+    const QString blockedDirectory = sessionExports.filePath(QStringLiteral("not-a-directory"));
+    QFile blocker(blockedDirectory);
+    if (!blocker.open(QIODevice::WriteOnly) || blocker.write("file") != 4) {
+        std::cerr << "sigmos exercise: could not create a blocked destination for session errors\n";
+        return false;
+    }
+    blocker.close();
+    isolatedSessionPage.refreshRuns();
+    isolatedSessionPage.refreshReport();
+    isolatedSessionPage.saveSessionFile();
+    isolatedSessionPage.openSelectedSession();
+    isolatedSessionPage.deleteSelectedSession();
+    isolatedSessionPage.exportRunsCsv();
+    isolatedSessionPage.exportWorkbook();
+    isolatedSessionPage.exportCurrentSession();
+    isolatedSessionPage.printReport();
+    isolatedSessionPage.removeSelectedRun();
+    isolatedSessionPage.clearRuns();
+    if (!isolatedSessionPage.exportDocument().isEmpty() ||
+        isolatedSessionPage.saveSessionTo(
+            sessionExports.filePath(QStringLiteral("unattached.sigmos"))) ||
+        isolatedSessionPage.openSessionFrom(
+            sessionExports.filePath(QStringLiteral("unattached.sigmos"))) ||
+        isolatedSessionPage.exportCurrentSessionTo(
+            sessionExports.filePath(QStringLiteral("unattached.md"))) ||
+        isolatedSessionPage.exportRunsCsvTo(csvPath) ||
+        isolatedSessionPage.exportWorkbookTo(workbookPath)) {
+        std::cerr << "sigmos exercise: an unattached session page accepted an operation\n";
+        return false;
+    }
+    sigmos::Session emptySession;
+    isolatedSessionPage.attachSession(&emptySession);
+    isolatedSessionPage.exportRunsCsv();
+    if (isolatedSessionPage.exportRunsCsvTo(csvPath)) {
+        std::cerr << "sigmos exercise: an empty activity log was exported\n";
+        return false;
+    }
+    sigmos::Session isolatedPopulatedSession = savedSession;
+    isolatedSessionPage.attachSession(&isolatedPopulatedSession);
+    isolatedSessionPage.removeSelectedRun();
+    const QString badSavePath = blockedDirectory + QStringLiteral("/nested.sigmos");
+    const QString badOutputPath = blockedDirectory + QStringLiteral("/report.md");
+    const QString badWorkbookPath = blockedDirectory + QStringLiteral("/workbook.xlsx");
+    const QString badCsvPath = blockedDirectory + QStringLiteral("/runs.csv");
+    const QString malformedPath = sessionExports.filePath(QStringLiteral("malformed.sigmos"));
+    QFile malformedFile(malformedPath);
+    if (!malformedFile.open(QIODevice::WriteOnly) ||
+        malformedFile.write("not a Sigmos session") < 0) {
+        std::cerr << "sigmos exercise: could not create a malformed session fixture\n";
+        return false;
+    }
+    malformedFile.close();
+    if (isolatedSessionPage.saveSessionTo(badSavePath) ||
+        isolatedSessionPage.openSessionFrom(sessionExports.filePath(QStringLiteral("missing.sigmos"))) ||
+        isolatedSessionPage.openSessionFrom(malformedPath) ||
+        isolatedSessionPage.exportCurrentSessionTo(badOutputPath) ||
+        isolatedSessionPage.exportRunsCsvTo(badCsvPath) ||
+        isolatedSessionPage.exportWorkbookTo(badWorkbookPath) || sessionNotices < 8) {
+        std::cerr << "sigmos exercise: a session I/O failure was not rejected and reported\n";
+        return false;
+    }
+
     const QString sessionPath = sessionExports.filePath(QStringLiteral("roundtrip.sigmos"));
     if (!sessionPage_->saveSessionTo(sessionPath)) {
         std::cerr << "sigmos exercise: the session file could not be saved\n";
