@@ -48,6 +48,7 @@
 #include <QVBoxLayout>
 #include <QDialogButtonBox>
 #include <QDialog>
+#include <QEvent>
 #include <QHash>
 #include <QDir>
 #include <QImage>
@@ -1443,6 +1444,7 @@ bool MainWindow::exercisePages() {
         return false;
     }
     studyHubPage_->selectFormula("standard-error");
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     auto* solverResult = studyHubPage_->findChild<QLabel*>(QStringLiteral("solverResult"));
     auto* solverInput = studyHubPage_->findChild<QLineEdit*>(QStringLiteral("fieldInput"));
     if (solverResult == nullptr || solverInput == nullptr) {
