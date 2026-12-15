@@ -227,14 +227,17 @@ DesignPreview::DesignPreview(sigmos::Language language, QWidget* parent) : QDial
     header->setSpacing(8);
     auto* caption = new QLabel(QStringLiteral("Screen"));
     screenBox_ = new QComboBox;
+    screenBox_->setObjectName(QStringLiteral("designScreenSelector"));
     screenBox_->addItems(screenNames());
     sizeLabel_ = new QLabel;
+    sizeLabel_->setObjectName(QStringLiteral("designScreenSize"));
     header->addWidget(caption);
     header->addWidget(screenBox_, 1);
     header->addWidget(sizeLabel_);
     layout->addLayout(header);
 
     scroll_ = new QScrollArea;
+    scroll_->setObjectName(QStringLiteral("designScreenCanvas"));
     scroll_->setWidgetResizable(false);
     scroll_->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     layout->addWidget(scroll_, 1);
