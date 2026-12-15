@@ -934,6 +934,11 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: reset left a stale analysis report\n";
         return false;
     }
+    analysisPage_->run();  // leave the shared export fixture in a valid state for the checks below
+    if (analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: reset did not restore a runnable analysis example\n";
+        return false;
+    }
     // The study hub and the session: refresh the lists a saved session fills.
     sessionPage_->refreshRuns();
     sessionPage_->refreshFileList();
