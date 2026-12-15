@@ -454,11 +454,9 @@ void LatexPreview::paintEvent(QPaintEvent*) {
     }
     const qreal baseline = canvas.center().y() + (renderedAscent - renderedDescent) / 2.0;
 
-    painter.save();
-    painter.setClipRect(canvas.adjusted(2.0, 2.0, -2.0, -2.0));
+    painter.setClipRect(canvas.adjusted(2.0, 2.0, -2.0, -2.0), Qt::IntersectClip);
     painter.setPen(Palette::accentSoft());
     drawRow(painter, base, row, x, baseline, renderScale);
-    painter.restore();
 }
 
 } // namespace sigmos::ui
