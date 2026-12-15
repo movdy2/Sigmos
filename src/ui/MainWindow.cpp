@@ -859,18 +859,25 @@ bool MainWindow::exercisePages() {
     auto* estimateKind = analysisPage_->findChild<QComboBox*>(QStringLiteral("estKindCombo"));
     auto* estimateSide = analysisPage_->findChild<QComboBox*>(QStringLiteral("estSideCombo"));
     auto* estimateConf = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estConfEdit"));
+    auto* estimateN = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estNEdit"));
+    auto* estimateMean = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estMeanEdit"));
     auto* estimateMargin = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estMarginEdit"));
     auto* estimateGuess = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estGuessEdit"));
     auto* estimateSd = analysisPage_->findChild<QLineEdit*>(QStringLiteral("estSdEdit"));
     auto* estimateZ = analysisPage_->findChild<QCheckBox*>(QStringLiteral("estZBox"));
     if (estimateKind == nullptr || estimateSide == nullptr || estimateConf == nullptr ||
-        estimateMargin == nullptr || estimateGuess == nullptr || estimateSd == nullptr ||
-        estimateZ == nullptr) {
+        estimateN == nullptr || estimateMean == nullptr || estimateMargin == nullptr ||
+        estimateGuess == nullptr || estimateSd == nullptr || estimateZ == nullptr) {
         std::cerr << "sigmos exercise: estimation controls are missing\n";
         return false;
     }
     for (int kind = 0; kind < estimateKind->count(); ++kind) {
         estimateKind->setCurrentIndex(kind);
+        if (kind == 1) {
+            // The default worked example is for a mean; use valid trial/success counts for p.
+            estimateN->setText(QStringLiteral("36"));
+            estimateMean->setText(QStringLiteral("20"));
+        }
         const int sides = kind < 2 ? estimateSide->count() : 1;
         for (int side = 0; side < sides; ++side) {
             estimateSide->setCurrentIndex(side);
