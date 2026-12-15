@@ -303,13 +303,19 @@ void SessionPage::exportRunsCsv() {
     const QString path = askSavePath(this, QStringLiteral("Export the activity log"),
                                      QStringLiteral("CSV (*.csv);;All files (*)"),
                                      QStringLiteral("sigmos-runs.csv"));
-    if (path.isEmpty()) {
-        return;
+    if (!path.isEmpty()) {
+        exportRunsCsvTo(path);
+    }
+}
+
+bool SessionPage::exportRunsCsvTo(const QString& path) {
+    if (session_ == nullptr || session_->runCount() == 0 || path.isEmpty()) {
+        return false;
     }
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         emit noticeRequested(QStringLiteral("Could not write %1").arg(path));
-        return;
+        return false;
     }
     QTextStream stream(&file);
     stream << fmt(runsCsv(*session_));
@@ -317,6 +323,7 @@ void SessionPage::exportRunsCsv() {
     session_->setLastExport(path.toStdString());
     setStatusLine(QStringLiteral("exported %1").arg(QFileInfo(path).fileName()));
     emit statusChanged(QStringLiteral("activity log exported"), QStringLiteral("calculation"));
+    return true;
 }
 
 void SessionPage::exportWorkbook() {
@@ -326,19 +333,26 @@ void SessionPage::exportWorkbook() {
     const QString path = askSavePath(this, QStringLiteral("Export the workbook"),
                                      QStringLiteral("Excel workbook (*.xlsx);;All files (*)"),
                                      QStringLiteral("sigmos-session.xlsx"));
-    if (path.isEmpty()) {
-        return;
+    if (!path.isEmpty()) {
+        exportWorkbookTo(path);
+    }
+}
+
+bool SessionPage::exportWorkbookTo(const QString& path) {
+    if (session_ == nullptr || path.isEmpty()) {
+        return false;
     }
     std::string error;
     if (!writeWorkbook(path.toStdString(), sessionWorkbook(*session_, timestamp().toStdString()),
                        error)) {
         emit noticeRequested(QStringLiteral("Could not write %1: %2")
                                  .arg(path, fmt(error)));
-        return;
+        return false;
     }
     session_->setLastExport(path.toStdString());
     setStatusLine(QStringLiteral("exported %1").arg(QFileInfo(path).fileName()));
     emit statusChanged(QStringLiteral("workbook exported"), QStringLiteral("calculation"));
+    return true;
 }
 
 void SessionPage::printReport() {
