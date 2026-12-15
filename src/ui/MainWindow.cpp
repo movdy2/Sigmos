@@ -717,6 +717,8 @@ bool MainWindow::exercisePages() {
     supportMode->addItems({QStringLiteral("first"), QStringLiteral("second")});
     auto* supportValue = new QLineEdit(&supportForm);
     supportValue->setObjectName(QStringLiteral("value"));
+    auto* unnamedSupportValue = new QLineEdit(&supportForm);
+    unnamedSupportValue->setText(QStringLiteral("runtime row"));
     supportMode->setCurrentIndex(1);
     supportValue->setText(QStringLiteral("saved"));
     const auto captured = captureForm(&supportForm);
@@ -727,6 +729,42 @@ bool MainWindow::exercisePages() {
         supportMode->currentIndex() != 1 || supportValue->text() != QStringLiteral("saved") ||
         !captureForm(nullptr).empty() || restoreForm(nullptr, supportFields)) {
         std::cerr << "sigmos exercise: shared form capture/restore did not round-trip\n";
+        return false;
+    }
+    auto withMetadata = supportFields;
+    withMetadata["session.title"] = "not a form field";
+    if (!restoreForm(&supportForm, withMetadata)) {
+        std::cerr << "sigmos exercise: non-form payload metadata blocked form restoration\n";
+        return false;
+    }
+    bool replaying = false;
+    {
+        const ReplayGuard guard(replaying);
+        if (!replaying) {
+            std::cerr << "sigmos exercise: the replay guard did not raise its flag\n";
+            return false;
+        }
+    }
+    if (replaying || qstr(sstr(QStringLiteral("round trip"))) != QStringLiteral("round trip")) {
+        std::cerr << "sigmos exercise: shared state or string conversion did not round-trip\n";
+        return false;
+    }
+    QImage screenBaseline(3, 2, QImage::Format_ARGB32);
+    screenBaseline.fill(Qt::black);
+    QImage screenFresh = screenBaseline;
+    const ScreenDifference unchanged = compareScreen(screenFresh, screenBaseline,
+                                                       kScreenshotChannelTolerance);
+    if (unchanged.moved != 0 || unchanged.right != -1 || unchanged.bottom != -1 ||
+        unchanged.share(0, 2) != 100.0 || unchanged.share(3, 2) != 0.0) {
+        std::cerr << "sigmos exercise: screenshot comparison mishandled an unchanged/empty image\n";
+        return false;
+    }
+    screenFresh.setPixelColor(2, 1, QColor(20, 0, 0));
+    const ScreenDifference moved = compareScreen(screenFresh, screenBaseline,
+                                                   kScreenshotChannelTolerance);
+    if (moved.moved != 1 || moved.left != 2 || moved.right != 2 || moved.top != 1 ||
+        moved.bottom != 1 || moved.share(3, 2) <= 0.0) {
+        std::cerr << "sigmos exercise: screenshot comparison lost the moved-pixel bounds\n";
         return false;
     }
     const std::map<std::string, std::string> invalidCombo = {
