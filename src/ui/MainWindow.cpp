@@ -1493,6 +1493,36 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: the About dialog lost its title, plain-text mode or references\n";
         return false;
     }
+    bool aboutDismissed = false;
+    QTimer::singleShot(0, this, [this, &aboutDismissed] {
+        for (QMessageBox* box : findChildren<QMessageBox*>()) {
+            if (box->windowTitle() == QStringLiteral("About Sigmos") &&
+                box->text() == aboutText()) {
+                aboutDismissed = true;
+                box->accept();
+                return;
+            }
+        }
+    });
+    showAbout();
+    if (!aboutDismissed) {
+        std::cerr << "sigmos exercise: the About action did not show its configured dialog\n";
+        return false;
+    }
+    bool formulaSheetDismissed = false;
+    QTimer::singleShot(0, this, [this, &formulaSheetDismissed] {
+        auto* view = findChild<QPlainTextEdit*>(QStringLiteral("formulaSheetText"));
+        auto* dialog = view == nullptr ? nullptr : qobject_cast<QDialog*>(view->window());
+        if (dialog != nullptr && dialog->windowTitle() == QStringLiteral("Formula sheet")) {
+            formulaSheetDismissed = true;
+            dialog->reject();
+        }
+    });
+    showFormulaSheet();
+    if (!formulaSheetDismissed) {
+        std::cerr << "sigmos exercise: the formula-sheet action did not show its configured dialog\n";
+        return false;
+    }
     DesignPreview preview(sigmos::Language::Arabic, this);
     auto* designSelector = preview.findChild<QComboBox*>(QStringLiteral("designScreenSelector"));
     auto* designSize = preview.findChild<QLabel*>(QStringLiteral("designScreenSize"));
