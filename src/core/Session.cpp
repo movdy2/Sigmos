@@ -106,31 +106,25 @@ std::string encodeValue(const std::string& value) {
     return out;
 }
 
-std::string decodeValue(const std::string& value) {
-    std::string out;
+bool decodeValue(const std::string& value, std::string& out) {
+    out.clear();
     out.reserve(value.size());
     for (std::size_t i = 0; i < value.size(); ++i) {
-        if (value[i] == '%' && i + 2 < value.size()) {
-            const std::string code = value.substr(i + 1, 2);
-            if (code == "25") {
-                out.push_back('%');
-                i += 2;
-                continue;
-            }
-            if (code == "3B") {
-                out.push_back(';');
-                i += 2;
-                continue;
-            }
-            if (code == "3D") {
-                out.push_back('=');
-                i += 2;
-                continue;
-            }
+        if (value[i] != '%') {
+            out.push_back(value[i]);
+            continue;
         }
-        out.push_back(value[i]);
+        if (i + 2 >= value.size()) return false;
+        std::string code = value.substr(i + 1, 2);
+        std::transform(code.begin(), code.end(), code.begin(),
+                       [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
+        if (code == "25") out.push_back('%');
+        else if (code == "3B") out.push_back(';');
+        else if (code == "3D") out.push_back('=');
+        else return false;
+        i += 2;
     }
-    return out;
+    return true;
 }
 
 } // namespace
@@ -149,22 +143,21 @@ std::string encodePayload(const std::vector<std::pair<std::string, std::string>>
 }
 
 bool decodePayload(const std::string& payload, std::map<std::string, std::string>& fields) {
-    fields.clear();
-    if (payload.empty()) {
-        return false;
-    }
-    bool anyPair = false;
+    if (payload.empty()) return false;
+    std::map<std::string, std::string> decoded;
     std::stringstream stream(payload);
     std::string item;
     while (std::getline(stream, item, ';')) {
         const std::size_t equals = item.find('=');
-        if (equals == std::string::npos) {
-            continue;
-        }
-        anyPair = true;
-        fields[decodeValue(item.substr(0, equals))] = decodeValue(item.substr(equals + 1));
+        if (equals == std::string::npos || item.find('=', equals + 1) != std::string::npos) return false;
+        std::string key, value;
+        if (!decodeValue(item.substr(0, equals), key) || key.empty()
+            || !decodeValue(item.substr(equals + 1), value)) return false;
+        if (!decoded.emplace(std::move(key), std::move(value)).second) return false;
     }
-    return anyPair;
+    if (decoded.empty()) return false;
+    fields.swap(decoded);
+    return true;
 }
 
 std::string payloadValue(const std::map<std::string, std::string>& fields, const std::string& key,

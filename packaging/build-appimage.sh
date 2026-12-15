@@ -1,33 +1,38 @@
 #!/usr/bin/env bash
-# Builds a single-file AppImage from a configured build tree.
-#
 # Usage: packaging/build-appimage.sh [build-dir] [output-dir]
-#
-# The install tree becomes the AppDir (`cmake --install`), the Qt libraries and plugins are collected
-# by linuxdeploy's Qt plugin, and the result is one executable file that runs on any x86-64 glibc
-# distribution without installing anything. `linuxdeploy` and `linuxdeploy-plugin-qt` must be on
-# PATH (the release workflow downloads them); the AppDir is kept so a failed run can be inspected.
+# Assemble with linuxdeploy + its Qt plugin. Keep AppDir for inspection after a failed run.
 set -euo pipefail
 
+source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 build_dir="${1:-build}"
 out_dir="${2:-dist}"
-version="$(sed -n 's/^project(Sigmos VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
-appdir="$out_dir/AppDir"
 
 if [ ! -f "$build_dir/CMakeCache.txt" ]; then
     echo "::error::no configured build tree at $build_dir"
     exit 1
 fi
+build_dir="$(cd -- "$build_dir" && pwd)"
+version_header="$build_dir/src/core/version.h"
+if [ ! -f "$version_header" ]; then
+    echo "::error::no generated version header at $version_header"
+    exit 1
+fi
+version="$(awk -F '"' '/kVersion =/ {print $2}' "$version_header")"
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "::error::invalid version in $version_header"
+    exit 1
+fi
 
-rm -rf "$appdir"
-mkdir -p "$appdir" "$out_dir"
+mkdir -p -- "$out_dir"
+out_dir="$(cd -- "$out_dir" && pwd)"
+appdir="$out_dir/AppDir"
+rm -rf -- "$appdir"
+mkdir -p -- "$appdir"
 
-# The layout the install rules already describe: bin/Sigmos with data/ beside it, the menu entry and
-# a scalable icon.
 cmake --install "$build_dir" --prefix "$appdir/usr" --strip
-install -m 0644 packaging/sigmos.desktop "$appdir/usr/share/applications/sigmos.desktop"
-install -m 0644 assets/icons/sigmos.svg "$appdir/usr/share/icons/hicolor/scalable/apps/sigmos.svg"
-install -m 0644 assets/icons/sigmos.svg "$appdir/sigmos.svg"
+install -m 0644 "$source_dir/packaging/sigmos.desktop" "$appdir/usr/share/applications/sigmos.desktop"
+install -m 0644 "$source_dir/assets/icons/sigmos.svg" "$appdir/usr/share/icons/hicolor/scalable/apps/sigmos.svg"
+install -m 0644 "$source_dir/assets/icons/sigmos.svg" "$appdir/sigmos.svg"
 
 cat > "$appdir/AppRun" <<'APPRUN'
 #!/bin/sh
@@ -41,20 +46,26 @@ if ! command -v linuxdeploy >/dev/null 2>&1; then
     exit 1
 fi
 
-# linuxdeploy writes the AppImage into the working directory and names it after the version below.
-cd "$out_dir"
-rm -f ./*.AppImage
-APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1 version="$version" \
-    linuxdeploy --appdir "$(basename "$appdir")" --plugin qt --output appimage \
-    --desktop-file "$(basename "$appdir")/usr/share/applications/sigmos.desktop" \
-    --icon-file "$(basename "$appdir")/usr/share/icons/hicolor/scalable/apps/sigmos.svg"
-cd - >/dev/null
-
-appimage="$(find "$out_dir" -maxdepth 1 -name '*.AppImage' -print -quit)"
-if [ -z "$appimage" ]; then
-    echo "::error::linuxdeploy produced no AppImage"
+# The output plugin writes into its working directory. Isolate this run so stale or unrelated
+# AppImages cannot be mistaken for its output, and never delete a user's other downloads.
+work_dir="$(mktemp -d "$out_dir/.sigmos-image.XXXXXX")"
+trap 'rm -rf -- "$work_dir"' EXIT
+(
+    cd -- "$work_dir"
+    APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1 VERSION="$version" \
+        linuxdeploy --appdir "$appdir" --plugin qt --output appimage \
+        --desktop-file "$appdir/usr/share/applications/sigmos.desktop" \
+        --icon-file "$appdir/usr/share/icons/hicolor/scalable/apps/sigmos.svg"
+)
+mapfile -t images < <(find "$work_dir" -maxdepth 1 -type f -name '*.AppImage' -print)
+if [ "${#images[@]}" -ne 1 ]; then
+    echo "::error::linuxdeploy must produce exactly one AppImage (found ${#images[@]})"
     exit 1
 fi
-chmod +x "$appimage"
-sha256sum "$appimage" | tee "$appimage.sha256"
-echo "built $appimage"
+image_name="$(basename -- "${images[0]}")"
+chmod +x "${images[0]}"
+(cd -- "$work_dir" && sha256sum -- "$image_name") > "$work_dir/$image_name.sha256"
+mv -f -- "${images[0]}" "$out_dir/$image_name"
+mv -f -- "$work_dir/$image_name.sha256" "$out_dir/$image_name.sha256"
+cat "$out_dir/$image_name.sha256"
+echo "built $out_dir/$image_name"

@@ -8,6 +8,11 @@ namespace {
 
 const std::vector<Translation>& table() {
     static const std::vector<Translation> entries = {
+    {"Descriptive", "الإحصاء الوصفي"},
+    {"Probability", "الاحتمال"},
+    {"Distributions", "التوزيعات"},
+    {"Inference", "الاستدلال الإحصائي"},
+    {"Regression", "الانحدار"},
     {"CI",
      "فترة الثقة"},
     {"EFFECT d",

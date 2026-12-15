@@ -19,6 +19,8 @@
 #include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPixmap>
+#include <QRegularExpression>
 #include <QScrollArea>
 #include <QVBoxLayout>
 
@@ -100,6 +102,28 @@ int DesignPreview::checkAllForms() {
         std::cout << (built ? "design form ok: " : "design form broken: ") << screen.root << ' '
                   << page->width() << 'x' << page->height() << " with " << widgets << " widgets\n";
         if (!built) {
+            ++failures;
+        }
+        // QSS image URLs can exist in the bundle yet fail to decode (notably without qsvg).
+        // Check every painted asset of every screen, not merely whether its form was constructed.
+        const QRegularExpression imageUrl(QStringLiteral("url\\((:/design/[^)]+)\\)"));
+        auto paintedWidgets = page->findChildren<QWidget*>();
+        paintedWidgets.prepend(page);
+        int images = 0;
+        for (QWidget* widget : paintedWidgets) {
+            auto matches = imageUrl.globalMatch(widget->styleSheet());
+            while (matches.hasNext()) {
+                const QString path = matches.next().captured(1);
+                ++images;
+                if (QPixmap(path).isNull()) {
+                    std::cerr << "design form missing image: " << screen.root << ' '
+                              << path.toStdString() << '\n';
+                    ++failures;
+                }
+            }
+        }
+        if (images == 0) {
+            std::cerr << "design form has no painted assets: " << screen.root << '\n';
             ++failures;
         }
         delete page;
