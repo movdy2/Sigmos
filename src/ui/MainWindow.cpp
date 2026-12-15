@@ -792,6 +792,23 @@ bool MainWindow::exercisePages() {
     setBadge(nullptr, QStringLiteral("ignored"), QStringLiteral("ready"));
     setDecision(nullptr, QStringLiteral("ignored"), QStringLiteral("keep"));
     repolish(nullptr);
+#ifndef Q_OS_WIN
+    // Windows uses a native print dialog that the offscreen timer harness cannot dismiss reliably.
+    QWidget printParent;
+    bool printDialogCancelled = false;
+    QTimer::singleShot(0, &printParent, [&printParent, &printDialogCancelled] {
+        const auto dialogs = printParent.findChildren<QPrintDialog*>();
+        if (!dialogs.isEmpty()) {
+            printDialogCancelled = true;
+            dialogs.front()->reject();
+        }
+    });
+    if (printPlainText(&printParent, QStringLiteral("Exercise print"),
+                       QStringLiteral("first line\nsecond line")) || !printDialogCancelled) {
+        std::cerr << "sigmos exercise: cancelling the print dialog did not return cleanly\n";
+        return false;
+    }
+#endif
 
     // The hypothesis page: ask the actual controls for both distributions, all three tails, an
     // invalid field, and the bundled CSV path. These same slots are connected to the visible form.
