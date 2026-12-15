@@ -977,11 +977,76 @@ bool MainWindow::exercisePages() {
     probabilityPage_->resetInputs();
     probabilityPage_->simulateClt();
     pressed += 2;
-    // The analysis page: every model, estimation kind and interval side, including validation branches.
+    // The analysis page: every model, chi-square family, estimation kind and interval side.
     for (int model = 0; model < 4; ++model) {
         analysisPage_->setModel(model);
         analysisPage_->run();
         ++pressed;
+    }
+    analysisPage_->setModel(1);
+    auto* chiKind = analysisPage_->findChild<QComboBox*>(QStringLiteral("chiKindCombo"));
+    auto* chiObserved = analysisPage_->findChild<QLineEdit*>(QStringLiteral("chiObservedEdit"));
+    auto* chiExpected = analysisPage_->findChild<QLineEdit*>(QStringLiteral("chiExpectedEdit"));
+    if (chiKind == nullptr || chiObserved == nullptr || chiExpected == nullptr) {
+        std::cerr << "sigmos exercise: the chi-square family controls are missing\n";
+        return false;
+    }
+    chiKind->setCurrentIndex(0);
+    chiObserved->setText(QStringLiteral("4,6,17,16,8,9"));
+    chiExpected->setText(QStringLiteral("10,10,10,10,10,10"));
+    analysisPage_->run();
+    if (analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: goodness-of-fit counts produced no report\n";
+        return false;
+    }
+    for (int kind : {1, 2}) {
+        chiKind->setCurrentIndex(kind);
+        chiObserved->setText(QStringLiteral("4,6,7;5,8,9"));
+        analysisPage_->run();
+        const QString expectedHeading = kind == 1 ? QStringLiteral("independence")
+                                                    : QStringLiteral("One-way ANOVA");
+        if (!analysisPage_->exportDocument().contains(expectedHeading)) {
+            std::cerr << "sigmos exercise: chi-square family " << kind << " produced no expected report\n";
+            return false;
+        }
+    }
+    chiKind->setCurrentIndex(1);
+    chiObserved->setText(QStringLiteral("4,not a number;5,6"));
+    analysisPage_->run();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: a nonnumeric contingency-table cell was accepted\n";
+        return false;
+    }
+    chiObserved->setText(QStringLiteral("4,5"));
+    analysisPage_->run();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: a one-row contingency table was accepted\n";
+        return false;
+    }
+    analysisPage_->setModel(2);
+    auto* regressionX = analysisPage_->findChild<QLineEdit*>(QStringLiteral("xEdit"));
+    auto* regressionY = analysisPage_->findChild<QLineEdit*>(QStringLiteral("yEdit"));
+    if (regressionX == nullptr || regressionY == nullptr) {
+        std::cerr << "sigmos exercise: regression controls are missing\n";
+        return false;
+    }
+    regressionY->setText(QStringLiteral("1,not a number,3"));
+    analysisPage_->run();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: nonnumeric regression data was accepted\n";
+        return false;
+    }
+    regressionY->setText(QStringLiteral("2.1,3.9"));
+    analysisPage_->run();
+    if (!analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: regression lists with different lengths were accepted\n";
+        return false;
+    }
+    regressionY->setText(QStringLiteral("2.1,3.9,6.2,8.1,9.8,12.3"));
+    analysisPage_->run();
+    if (analysisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: restoring the regression vectors did not run\n";
+        return false;
     }
     analysisPage_->setModel(3);
     auto* estimateKind = analysisPage_->findChild<QComboBox*>(QStringLiteral("estKindCombo"));
