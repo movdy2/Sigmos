@@ -18,3 +18,11 @@ The workbench is the *evidence* for the presentation, not the deliverable: the b
 a histogram of the lab data, a confidence interval computed live, the seeded simulation in this
 folder. Nothing in the repository depends on this folder, and deleting it would leave the program
 building and every test passing.
+
+For this course, groups have 6–8 members and lock on 17 December 2026. The presentation is 15 minutes
+plus 5 minutes of Q&A, with eight required sections. The group leader uploads one `.pptx` to Moodle by
+23:59 on 30 December 2026. The workbench and this experiment support the presentation but are not
+substitutes for it. Confirm the current brief before submission.
+
+Run the reproducible experiment from the repository root with `python3 docs/project/simulate.py`;
+it prints its seeded results to standard output.

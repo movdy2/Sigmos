@@ -30,13 +30,16 @@ struct Formula {
     std::string note;      // one sentence: when it holds
     std::vector<FormulaVariable> variables;
     std::vector<FormulaForm> forms;
-    /// False for a formula that belongs to the revision sheet rather than to a chapter of the book:
-    /// the solver answers it, the study hub does not claim it for a chapter.
-    bool fromBook = true;
 };
 
-/// The whole catalogue, in teaching order.
+/// Textbook catalogue, in teaching order. Every entry must be linked from a study chapter.
 std::vector<Formula> formulaSheet();
+
+/// Revision-only formulas; not claimed as chapter content.
+std::vector<Formula> referenceFormulas();
+
+/// Textbook plus revision entries, for the solver, database and printable document.
+std::vector<Formula> allFormulas();
 
 /// Unique chapters in catalogue order.
 std::vector<std::string> formulaChapters(const std::vector<Formula>& formulas);

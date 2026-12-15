@@ -395,14 +395,33 @@ std::vector<Formula> formulaSheet() {
         formulas.push_back(formula);
     }
 
-    // --- the revision sheet: the cheat sheet's formulas that the book chapters do not carry -------
+    {
+        Formula formula;
+        formula.id = "correlation-coefficient";
+        formula.chapter = "Inference";
+        formula.title = "Correlation coefficient";
+        formula.note = "Covariance scaled by the two standard deviations; between -1 and 1.";
+        formula.variables = {variable("rho", "correlation", "", 0.8),
+                             variable("cov", "covariance", "", 4.8),
+                             variable("sigmax", "SD of X", "", 2.0),
+                             variable("sigmay", "SD of Y", "", 3.0)};
+        formula.forms = {{"rho", "cov/(sigmax*sigmay)"},
+                         {"cov", "rho*sigmax*sigmay"},
+                         {"sigmax", "cov/(rho*sigmay)"}};
+        formulas.push_back(formula);
+    }
+    return formulas;
+}
+
+std::vector<Formula> referenceFormulas() {
+    std::vector<Formula> formulas;
+    // Revision-only entries deliberately have no textbook chapter link.
     {
         Formula formula;
         formula.id = "complement-rule";
         formula.chapter = "Probability";
         formula.title = "Complement rule";
         formula.note = "The chance an event does not happen is one minus the chance it does.";
-        formula.fromBook = false;
         formula.variables = {variable("pA", "P(A)", "", 0.35),
                              variable("pNotA", "P(not A)", "", 0.65)};
         formula.forms = {{"pA", "1 - pNotA"}, {"pNotA", "1 - pA"}};
@@ -414,7 +433,6 @@ std::vector<Formula> formulaSheet() {
         formula.chapter = "Probability";
         formula.title = "Bayes' theorem (two cases)";
         formula.note = "Reverses a conditional through the law of total probability, in two branches.";
-        formula.fromBook = false;
         formula.variables = {variable("pBgivenA", "P(B | A)", "", 0.2686567),
                              variable("pAgivenB", "P(A | B)", "", 0.9),
                              variable("pB", "P(B)", "", 0.02),
@@ -429,7 +447,6 @@ std::vector<Formula> formulaSheet() {
         formula.chapter = "Distributions";
         formula.title = "Binomial variance";
         formula.note = "n p (1 - p); the spread is widest at p = 0.5.";
-        formula.fromBook = false;
         formula.variables = {variable("var", "variance", "", 9.0),
                              variable("n", "trials", "count", 36.0),
                              variable("p", "success probability", "", 0.5)};
@@ -442,7 +459,6 @@ std::vector<Formula> formulaSheet() {
         formula.chapter = "Distributions";
         formula.title = "Uniform mean";
         formula.note = "The midpoint of the interval.";
-        formula.fromBook = false;
         formula.variables = {variable("mu", "mean", "", 5.0),
                              variable("a", "lower bound", "", 0.0),
                              variable("b", "upper bound", "", 10.0)};
@@ -455,7 +471,6 @@ std::vector<Formula> formulaSheet() {
         formula.chapter = "Distributions";
         formula.title = "Exponential CDF";
         formula.note = "P(X <= x) for the exponential with mean theta.";
-        formula.fromBook = false;
         formula.variables = {variable("F", "P(X <= x)", "", 0.3934693),
                              variable("x", "query point", "", 1.0),
                              variable("theta", "mean theta", "", 2.0)};
@@ -466,27 +481,10 @@ std::vector<Formula> formulaSheet() {
     }
     {
         Formula formula;
-        formula.id = "correlation-coefficient";
-        formula.chapter = "Inference";
-        formula.title = "Correlation coefficient";
-        formula.note = "Covariance scaled by the two standard deviations; between -1 and 1.";
-        formula.fromBook = false;
-        formula.variables = {variable("rho", "correlation", "", 0.8),
-                             variable("cov", "covariance", "", 4.8),
-                             variable("sigmax", "SD of X", "", 2.0),
-                             variable("sigmay", "SD of Y", "", 3.0)};
-        formula.forms = {{"rho", "cov/(sigmax*sigmay)"},
-                         {"cov", "rho*sigmax*sigmay"},
-                         {"sigmax", "cov/(rho*sigmay)"}};
-        formulas.push_back(formula);
-    }
-    {
-        Formula formula;
         formula.id = "ci-half-width";
         formula.chapter = "Inference";
         formula.title = "Confidence interval half-width";
         formula.note = "The margin of error of xbar +/- z sigma / sqrt(n).";
-        formula.fromBook = false;
         formula.variables = {variable("E", "margin of error", "score", 3.153055),
                              variable("z", "critical value", "", 1.96),
                              variable("sigma", "population SD", "score", 9.6521648),
@@ -498,6 +496,13 @@ std::vector<Formula> formulaSheet() {
         formulas.push_back(formula);
     }
 
+    return formulas;
+}
+
+std::vector<Formula> allFormulas() {
+    auto formulas = formulaSheet();
+    const auto reference = referenceFormulas();
+    formulas.insert(formulas.end(), reference.begin(), reference.end());
     return formulas;
 }
 

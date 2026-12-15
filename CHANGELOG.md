@@ -1,37 +1,51 @@
 # Changelog
 
-Every released version, newest first, and what a reader of the release page should know. The release
-workflow reads the section for the tag it is publishing, so the notes are written here once.
+Release publishing reads the section matching the tag (for example `v0.3.0` reads `[0.3.0]`).
+Before tagging a new version, move the relevant Unreleased entries into its own version section.
 
-## Unreleased
+## [Unreleased]
 
-### The sheet
-- The formula-sheet dialog renders the reference sheet the catalogue generates, in either language,
-  with the direction of the pane pinned to left-to-right so the formulas keep their reading order.
-- `docs/CHEAT_SHEET.md` is written by the engine rather than by hand, and `test_formulas` fails when
-  the committed file and the catalogue disagree.
-- `--check-formula-sheet` builds the document and its pane offscreen; `gui_formula_sheet` runs it in
-  ctest beside `gui_smoke` and the design forms.
+### Improved
+- Separate textbook-linked formulas from revision-only formulas while keeping both in the solver.
+- Generate the checked-in cheat sheet from the same catalogue as the formula-sheet dialog.
+- Check formula-sheet viewing and UTF-8 saving headlessly in English and Arabic.
+- Preserve left-to-right formula text in the Arabic interface and translate catalogue categories.
+- Keep dialogs in `MainWindowDialogs.cpp` while the exercise covers About/formula-sheet behavior
+  without waiting on a modal window.
+- Give selected navigation icons a checked-state colour and verify their contrast.
+- Include UI and persistence code in coverage reports; exercise the About dialog in GUI smoke tests.
+- Read release notes from this changelog and document download verification.
+- Consolidate third-party notices and explain the separate course-project deliverables.
+- Isolate AppImage deployment output, preserve unrelated downloads, pass the configured VERSION
+  and cover assembly/failure cases with a repeatable Linux packaging test.
+- Reject release tag/version mismatches before package builds; test extracted Debian/Windows
+  packages and verify both Qt 6.5 screenshot families with their matching renderer.
+- Measure every compiled `src/ui/*.cpp` file; the coverage job fails if a source is absent from its
+  per-file report and annotates the five lowest percentages.
+- Replay every recorded page result in the UI exercise, including detailed area names, and run all
+  four analysis models and all nine probability distributions.
+- Render the probability and LaTeX canvases in their calculated, invalid and empty states; preserve
+  screen-reader descriptions when a chart or formula is cleared.
+- Exercise session file save/reopen, Markdown, CSV and workbook exports through the same writers the
+  buttons use, with temporary outputs removed after the check.
 
-### The catalogue
-- The split between the book's material and the revision sheet is explicit: `fromBook` on each entry,
-  and the chapters that belong to the course's second half carry seven more formulas.
-- A pairwise sweep over the catalogue fails the build on a duplicated id
-  (`testUniqueIds`), which is how the duplicate `correlation-coefficient` was found.
+### Input and validation hardening
+- Import multiline CSV records and ignore quoted punctuation during delimiter detection;
+  reject malformed quotes with the record's starting line.
+- Avoid common summary overflow/cancellation errors and reject non-finite observations or
+  unrepresentable sample deviations.
+- Decode saved-run payloads atomically and reject malformed fields, escapes and duplicate keys.
+- Validate exact Debian archive paths/file types, with real-package failure fixtures.
+- Extract changelog notes across proper section boundaries without treating fenced examples as
+  releases; test CLI exit codes and prevent partial output on failure.
 
-### The window
-- The three dialogs move to `src/ui/MainWindowDialogs.cpp`; `MainWindow.cpp` is the window, the
-  navigation and the exports.
-- The checked entry in the sidebar draws its glyph in the canvas colour: `#ebdbb2` on the `#458588`
-  accent plate was the thinnest pair in the guide.
+## [0.3.0]
 
-### The build
-- The job that renders the golden screenshot baselines runs even when the pixel check failed without
-  them, and asks for the baselines page by page: a folder missing two of its twelve now heals itself.
+### Distribution
+- Desktop probability and statistics workbench with chapter study content and a formula solver.
+- A formula-sheet dialog for the solver catalogue.
+- Debian/Ubuntu package, Linux AppImage and portable Windows ZIP, each smoke-tested before publication.
+- SHA-256 sidecars accompany downloads. Download the matching sidecar into the same directory;
+  on Linux run `sha256sum -c <downloaded-file>.sha256` before installing or executing it.
 
-## 0.3.0
-
-Three ways to run the workbench, built from the tag: a Debian package, an AppImage and a Windows zip,
-each started headlessly with `--smoke` before it was published, each with a `.sha256` beside it.
-
-https://github.com/movdy2/Sigmos/releases/tag/v0.3.0
+The application is native Qt with local storage; no server is required.
