@@ -1,7 +1,8 @@
 # Formulas and methodology — Sigmos (Math 105 lab 04)
 
-**The sheet itself is `docs/CHEAT_SHEET.md`** — all seven lectures on one page, in the form you
-would write on paper. This note explains where each of them lives in the code.
+**The generated solver/revision sheet is `docs/CHEAT_SHEET.md`.** It is produced by
+`sigmos_cli --formula-sheet` from the same catalogue as the GUI. It does not claim completeness
+against lecture notes that have not yet been supplied. This note explains the underlying methods.
 
 This note collects the equations the workbench applies, the assumptions behind them, and the
 worked values for the shipped dataset. It is written to drop into the methodology and results
@@ -180,9 +181,14 @@ text so the printed session never depends on a TeX installation.
 
 ## The solver sheet
 
-`sigmos::formulaSheet()` carries 25 entries. Each one names the symbols it holds, the form for every
-symbol it can solve for, and a one-line note; `test_formulas` substitutes the defaults into every
-form and checks the value, so a broken rearrangement fails the build rather than the student.
+`sigmos::formulaSheet()` carries 22 textbook-linked entries and `referenceFormulas()` carries six
+revision-only entries; `allFormulas()` combines all 28 for the solver and generated document.
+Each entry names the symbols it holds, the forms it can solve for, and a one-line note.
+`test_formulas` exercises every form in both sets and checks numerical examples; it also rejects
+drift between the generated document and `docs/CHEAT_SHEET.md`.
+
+A revision-only entry is still solvable. It is distinct from a chapter's display-only REFERENCE
+row, which explicitly records why it cannot be evaluated by the solver.
 
 | Chapter | Entries |
 |---|---|
