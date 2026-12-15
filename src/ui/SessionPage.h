@@ -33,9 +33,15 @@ public:
     void removeSelectedRun();
     void clearRuns();
     void saveSessionFile();
+    /// Save to a chosen path; the menu action and headless exercise use the same writer.
+    bool saveSessionTo(const QString& path);
     void openSelectedSession();
+    /// Load from a chosen path; the list action and headless exercise use the same loader.
+    bool openSessionFrom(const QString& path);
     void deleteSelectedSession();
     void exportCurrentSession();
+    /// Write the Markdown report to a chosen path without opening a save dialog.
+    bool exportCurrentSessionTo(const QString& path);
 
     /// The session report as Markdown, for the save button and for a test that has no dialog to
     /// answer: empty without a session.
