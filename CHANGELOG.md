@@ -5,6 +5,16 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 
 ## [Unreleased]
 
+### Improved
+- Render chapter formulas, selected solver equations and live one-sample test statistics with the
+  native LaTeX preview; show solved values as equations and keep long formulas fitted to their cards.
+- Improve the native math renderer's Greek and operator glyphs so supported commands display symbols
+  instead of leaking command names.
+
+### Fixed
+- Correctly display common comparison, summation, integral and Greek-symbol commands in the plain-text
+  bridge used by math previews and reports.
+
 ## [0.4.0]
 
 ### Improved

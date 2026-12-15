@@ -34,6 +34,7 @@ void testPlainToLatex() {
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("\u03c3 / \u221an"), "\\sigma / \\sqrt{n}");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("\u221a(9.6522^2/36)"), "\\sqrt{9.6522^2/36}");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("\u03b1 = 0.05"), "\\alpha = 0.05");
+    CHECK_EQUAL(sigmos::Latex::fromPlainMath("\u03c0 = 3.14"), "\\pi = 3.14");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("t = 2.7455 \u00b7 df 35"), "t = 2.7455 \\cdot df 35");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("H\u2080 : \u03bc = 78"), "H_{0} : \\mu = 78");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("s\u00b2 = 93.16"), "s^{2} = 93.16");
@@ -75,6 +76,11 @@ void testPlainText() {
     CHECK_EQUAL(sigmos::Latex::toPlainText("s^{2}"), "s\u00b2");
     CHECK_EQUAL(sigmos::Latex::toPlainText("\\bar{x}"), "x\u0304");
     CHECK_EQUAL(sigmos::Latex::toPlainText("\\sigma"), "\u03c3");
+    CHECK_EQUAL(sigmos::Latex::toPlainText("\\neq \\leq \\geq \\infty"),
+                "\u2260 \u2264 \u2265 \u221e");
+    CHECK_EQUAL(sigmos::Latex::toPlainText("\\beta + \\epsilon + \\sum + \\int"),
+                "\u03b2 + \u03b5 + \u2211 + \u222b");
+    CHECK_EQUAL(sigmos::Latex::toPlainText("\\pi \\sin(x)"), "\u03c0 sin(x)");
     CHECK_EQUAL(sigmos::Latex::toPlainText("\\frac{\\bar{x} - \\mu}{s/\\sqrt{n}}"),
                 "x\u0304 - \u03bc/s/sqrt(n)");
     CHECK_EQUAL(sigmos::Latex::toPlainText("plain text"), "plain text");

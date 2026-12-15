@@ -5,6 +5,8 @@
 
 #include "Calculator.h"
 #include "Format.h"
+#include "Latex.h"
+#include "LatexPreview.h"
 #include "Report.h"
 #include "Theme.h"
 #include "UiSupport.h"
@@ -56,6 +58,10 @@ QString prettyExpression(const std::string& expression) {
     return text;
 }
 
+QString latexExpression(const QString& expression) {
+    return fmt(Latex::fromPlainMath(expression.toStdString()));
+}
+
 /// Page indexes in MainWindow: 0 hub, 1 hypothesis, 2 analysis, 3 probability, 4 notes, 5 session.
 int pageForArea(const std::string& area) {
     if (area == "Hypothesis test") {
@@ -84,6 +90,27 @@ QString chapterRowLabel(const StudyChapter& chapter) {
 
 StudyHubPage::StudyHubPage(QWidget* parent) : QWidget(parent), ui_(new Ui::StudyHubPage) {
     ui_->setupUi(this);
+
+    solverEquationPreview_ = new LatexPreview(ui_->solverPanel);
+    solverEquationPreview_->setObjectName(QStringLiteral("solverEquationPreview"));
+    solverEquationPreview_->setCompact(true);
+    solverEquationPreview_->setPointSize(15.0);
+    solverEquationPreview_->setAccessibleName(QStringLiteral("Selected formula rendered as mathematics"));
+    solverEquationPreview_->setAccessibleDescription(QStringLiteral("Choose a formula to preview it."));
+    if (auto* layout = qobject_cast<QVBoxLayout*>(ui_->solverPanel->layout())) {
+        layout->insertWidget(5, solverEquationPreview_);
+    }
+
+    solverResultPreview_ = new LatexPreview(ui_->solverLcd);
+    solverResultPreview_->setObjectName(QStringLiteral("solverResultPreview"));
+    solverResultPreview_->setCompact(true);
+    solverResultPreview_->setPointSize(18.0);
+    solverResultPreview_->setAccessibleName(QStringLiteral("Formula solver result"));
+    solverResultPreview_->setAccessibleDescription(QStringLiteral("No solved value yet."));
+    if (auto* layout = qobject_cast<QVBoxLayout*>(ui_->solverLcd->layout())) {
+        layout->insertWidget(2, solverResultPreview_);
+    }
+
     chapters_ = studyChapters();
     formulas_ = allFormulas();
 
@@ -161,7 +188,10 @@ void StudyHubPage::connectSignals() {
                 showFormulaText();
             });
     connect(ui_->unknownCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [this](int) { rebuildInputs(); });
+            [this](int) {
+                rebuildInputs();
+                showFormulaText();
+            });
     connect(ui_->btnSolve, &QPushButton::clicked, this, &StudyHubPage::solve);
     connect(ui_->btnResetSolver, &QPushButton::clicked, this, &StudyHubPage::resetSolver);
 
@@ -397,11 +427,28 @@ void StudyHubPage::addChapterFormula(const StudyFormula& formula) {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(8);
 
-    auto* label = new QLabel(prettyExpression(formula.display), row);
+    auto* content = new QWidget(row);
+    auto* contentLayout = new QVBoxLayout(content);
+    contentLayout->setContentsMargins(0, 0, 0, 0);
+    contentLayout->setSpacing(3);
+
+    const QString readable = prettyExpression(formula.display);
+    auto* equation = new LatexPreview(content);
+    equation->setObjectName(QStringLiteral("chapterEquationPreview"));
+    equation->setCompact(true);
+    equation->setPointSize(14.0);
+    equation->setLatex(latexExpression(readable));
+    equation->setAccessibleName(QStringLiteral("Rendered chapter formula"));
+    equation->setAccessibleDescription(readable);
+    equation->setToolTip(readable);
+    contentLayout->addWidget(equation);
+
+    auto* label = new QLabel(readable, content);
     label->setObjectName(QStringLiteral("chapterFormula"));
     label->setWordWrap(true);
     label->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    layout->addWidget(label, 1);
+    contentLayout->addWidget(label);
+    layout->addWidget(content, 1);
 
     if (!formula.formulaId.empty()) {
         const std::string id = formula.formulaId;
@@ -644,13 +691,28 @@ void StudyHubPage::showFormulaText() {
     if (formula == nullptr) {
         ui_->formulaText->clear();
         ui_->noteText->clear();
+        solverEquationPreview_->setLatex(QString());
+        solverEquationPreview_->setAccessibleDescription(QStringLiteral("Choose a formula to preview it."));
         return;
     }
     QStringList lines;
+    const FormulaForm* selected = nullptr;
     for (const FormulaForm& form : formula->forms) {
         lines << prettyExpression(form.symbol + " = " + form.expression);
+        if (selected == nullptr && form.symbol == currentUnknown()) {
+            selected = &form;
+        }
     }
     ui_->formulaText->setText(lines.join(QStringLiteral("\n")));
+    if (selected == nullptr && !formula->forms.empty()) {
+        selected = &formula->forms.front();
+    }
+    if (selected != nullptr) {
+        const QString readable = prettyExpression(selected->symbol + " = " + selected->expression);
+        solverEquationPreview_->setLatex(latexExpression(readable));
+        solverEquationPreview_->setAccessibleDescription(readable);
+        solverEquationPreview_->setToolTip(readable);
+    }
     ui_->noteText->setText(fmt(formula->note));
 }
 
@@ -679,6 +741,8 @@ void StudyHubPage::solve() {
     const SolveResult result = solveFormula(*formula, unknown, known);
     if (!result.ok) {
         ui_->solverResult->setText(QStringLiteral("INPUT ERROR"));
+        solverResultPreview_->setLatex(QString());
+        solverResultPreview_->setErrorText(fmt(result.error));
         ui_->solverSubstitution->setText(fmt(result.error));
         setBadge(ui_->statusBadge, QStringLiteral("INPUT ERROR"), QStringLiteral("error"));
         emit statusChanged(QStringLiteral("INPUT ERROR \u00b7 %1").arg(fmt(result.error)),
@@ -687,6 +751,10 @@ void StudyHubPage::solve() {
     }
 
     ui_->solverResult->setText(fmt(result.formatted));
+    solverResultPreview_->setErrorText(QString());
+    const QString solvedEquation = prettyExpression(unknown + " = " + result.formatted);
+    solverResultPreview_->setLatex(latexExpression(solvedEquation));
+    solverResultPreview_->setAccessibleDescription(solvedEquation);
     // The working, not just the substitution: the formula, the same formula with the numbers in,
     // the answer, and the answer put back through another form of it (`✓ s = 9.65216`).
     QStringList working;
@@ -714,6 +782,9 @@ void StudyHubPage::solve() {
 
 void StudyHubPage::resetSolver() {
     ui_->solverResult->setText(QStringLiteral("\u2014"));
+    solverResultPreview_->setErrorText(QString());
+    solverResultPreview_->setLatex(QString());
+    solverResultPreview_->setAccessibleDescription(QStringLiteral("No solved value yet."));
     ui_->solverSubstitution->clear();
     setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
     rebuildInputs();

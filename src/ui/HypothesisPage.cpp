@@ -6,6 +6,8 @@
 
 #include "DistributionChart.h"
 #include "Format.h"
+#include "Latex.h"
+#include "LatexPreview.h"
 #include "Report.h"
 #include "Theme.h"
 #include "UiSupport.h"
@@ -19,6 +21,7 @@
 #include <QSignalBlocker>
 #include <QStringList>
 #include <QTextStream>
+#include <QVBoxLayout>
 
 #include <cmath>
 #include <vector>
@@ -62,6 +65,16 @@ QString tailSymbol(Tail tail) {
 
 HypothesisPage::HypothesisPage(QWidget* parent) : QWidget(parent), ui_(new Ui::HypothesisPage) {
     ui_->setupUi(this);
+
+    testEquationPreview_ = new LatexPreview(ui_->interpretationCard);
+    testEquationPreview_->setObjectName(QStringLiteral("testEquationPreview"));
+    testEquationPreview_->setCompact(true);
+    testEquationPreview_->setPointSize(15.0);
+    testEquationPreview_->setAccessibleName(QStringLiteral("Rendered one-sample test statistic"));
+    testEquationPreview_->setAccessibleDescription(QStringLiteral("Run a test to see its equation."));
+    if (auto* layout = qobject_cast<QVBoxLayout*>(ui_->interpretationCard->layout())) {
+        layout->insertWidget(3, testEquationPreview_);
+    }
 
     ui_->kindCombo->clear();
     ui_->kindCombo->addItem(QStringLiteral("t-test  \u00b7  sample s"));
@@ -372,6 +385,8 @@ bool HypothesisPage::collectSettings(TestSettings& settings) {
 
 void HypothesisPage::clearReadout() {
     const QString dash = QStringLiteral("\u2014");
+    testEquationPreview_->setLatex(QString());
+    testEquationPreview_->setAccessibleDescription(QStringLiteral("Run a test to see its equation."));
     for (QLabel* label : {ui_->lcdN, ui_->lcdTest, ui_->lcdStat, ui_->lcdDf, ui_->lcdSe, ui_->lcdCrit,
                           ui_->lcdCiLow, ui_->lcdCiHigh, ui_->lcdMargin, ui_->lcdDiff,
                           ui_->lcdEffect, ui_->summaryN, ui_->summaryMean, ui_->summarySpread,
@@ -411,6 +426,15 @@ void HypothesisPage::publish(const TestResult& result) {
 
     const QString symbol = statisticSymbol(result.kind);
     const QString tails = QString::fromLatin1(tailName(result.tail));
+    const QString spreadSymbol = result.kind == TestKind::TTest ? QStringLiteral("s")
+                                                                 : QStringLiteral("\\sigma");
+    const QString equation = symbol + QStringLiteral(" = \\frac{\\bar{x} - \\mu_0}{") +
+                             spreadSymbol + QStringLiteral("/\\sqrt{n}} = ") +
+                             number(result.statistic);
+    testEquationPreview_->setLatex(equation);
+    testEquationPreview_->setAccessibleDescription(
+        QString::fromStdString(Latex::toPlainText(equation.toStdString())));
+    testEquationPreview_->setToolTip(QString::fromStdString(Latex::toPlainText(equation.toStdString())));
 
     ui_->lcdN->setText(QString::fromStdString(Format::integer(result.n)));
     ui_->lcdTest->setText(QStringLiteral("%1-test \u00b7 %2")

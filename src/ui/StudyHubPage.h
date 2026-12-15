@@ -27,6 +27,8 @@ QT_END_NAMESPACE
 
 namespace sigmos::ui {
 
+class LatexPreview;
+
 class StudyHubPage : public QWidget {
     Q_OBJECT
 
@@ -104,6 +106,8 @@ private:
 
     Ui::StudyHubPage* ui_ = nullptr;
     sigmos::Session* session_ = nullptr;
+    LatexPreview* solverEquationPreview_ = nullptr;
+    LatexPreview* solverResultPreview_ = nullptr;
 
     std::vector<StudyChapter> chapters_;
     std::vector<const StudyChapter*> visibleChapters_;
