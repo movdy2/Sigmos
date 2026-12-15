@@ -86,3 +86,11 @@ install(FILES ${CMAKE_SOURCE_DIR}/assets/icons/sigmos.svg
 add_custom_command(TARGET Sigmos POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_SOURCE_DIR}/data $<TARGET_FILE_DIR:Sigmos>/data)
+
+# Keep third-party and font notices with the installed package.
+install(FILES ${CMAKE_SOURCE_DIR}/NOTICE DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/sigmos)
+install(FILES ${CMAKE_SOURCE_DIR}/assets/icons/nav/LICENSE
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/sigmos RENAME Lucide-LICENSE)
+install(FILES ${CMAKE_SOURCE_DIR}/assets/fonts/Inter-OFL.txt
+              ${CMAKE_SOURCE_DIR}/assets/fonts/JetBrainsMono-OFL.txt
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/sigmos)
