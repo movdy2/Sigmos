@@ -249,8 +249,12 @@ jobs:
           $version = $versionMatches[0].Matches[0].Groups[1].Value
           $zip = "sigmos-$version-windows-x64.zip"
           Copy-Item -Recurse dist/share/doc/sigmos dist/bin/notices
-          Compress-Archive -Path dist/bin/* -DestinationPath $zip -Force
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          $source = (Resolve-Path dist/bin).Path
+          $archive = Join-Path $env:GITHUB_WORKSPACE $zip
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::CreateFromDirectory(
+            $source, $archive, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
           "$hash  $zip" | Out-File -Encoding ascii "$zip.sha256"
           Get-Content "$zip.sha256"
 
@@ -260,12 +264,35 @@ jobs:
           $zip = Get-ChildItem -File sigmos-*-windows-x64.zip
           if (@($zip).Count -ne 1) { throw "Expected exactly one Windows ZIP" }
           Expand-Archive -Path $zip.FullName -DestinationPath zip-check
+          $expected = @(
+            'Sigmos.exe',
+            'data/lab04_scores.csv',
+            'platforms/qwindows.dll',
+            'imageformats/qsvg.dll',
+            'notices/NOTICE'
+          )
+          foreach ($path in $expected) {
+            if (-not (Test-Path (Join-Path zip-check $path))) {
+              throw "Extracted ZIP is missing $path"
+            }
+          }
+          Get-ChildItem zip-check -Recurse -File | ForEach-Object { Write-Output $_.FullName }
           $env:QT_QPA_PLATFORM = 'offscreen'
-          & .\zip-check\Sigmos.exe --smoke
-          if ($LASTEXITCODE -ne 0) { throw "Extracted ZIP smoke failed: $LASTEXITCODE" }
-          & .\zip-check\Sigmos.exe --check-formula-sheet
-          if ($LASTEXITCODE -ne 0) { throw "Extracted ZIP formula sheet failed: $LASTEXITCODE" }
-          if (-not (Test-Path zip-check/notices/NOTICE)) { throw "ZIP lacks notices" }
+          $exe = (Resolve-Path zip-check/Sigmos.exe).Path
+          $smokeOutput = & $exe --smoke 2>&1
+          $smokeExit = $LASTEXITCODE
+          $smokeOutput | ForEach-Object { Write-Output $_ }
+          if ($smokeExit -ne 0) {
+            $smokeOutput | ForEach-Object { Write-Output "::error::ZIP smoke: $_" }
+            throw "Extracted ZIP smoke failed: $smokeExit"
+          }
+          $formulaOutput = & $exe --check-formula-sheet 2>&1
+          $formulaExit = $LASTEXITCODE
+          $formulaOutput | ForEach-Object { Write-Output $_ }
+          if ($formulaExit -ne 0) {
+            $formulaOutput | ForEach-Object { Write-Output "::error::ZIP formula check: $_" }
+            throw "Extracted ZIP formula sheet failed: $formulaExit"
+          }
 
       - name: Keep the zip
         uses: actions/upload-artifact@v4
