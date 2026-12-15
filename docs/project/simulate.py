@@ -4,12 +4,22 @@
 The game: stake 1, roll one fair die, win 4 if it shows 6, lose the stake otherwise.
 Run:  python3 docs/project/simulate.py
 """
+import argparse
+import csv
 import math
 import random
 import statistics as st
+from pathlib import Path
 
 SEED = 20261230          # documented so anyone can reproduce every number below
 ROUNDS = 100_000
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--csv-output", metavar="PATH", type=Path,
+    help="optionally save every simulated round as CSV (round, net_profit, win)",
+)
+args = parser.parse_args()
 
 # ---- exact theory -----------------------------------------------------------
 outcomes = [(4.0, 1 / 6), (-1.0, 5 / 6)]                 # (net profit, probability)
@@ -27,6 +37,14 @@ xbar = st.fmean(sample)
 s = st.stdev(sample)
 wins = sum(1 for v in sample if v > 0)
 print(f"SIM    n={n}  mean={xbar:.6f}  s={s:.6f}  win rate={wins/n:.6f}")
+if args.csv_output:
+    args.csv_output.parent.mkdir(parents=True, exist_ok=True)
+    with args.csv_output.open("w", newline="", encoding="utf-8") as output:
+        writer = csv.writer(output)
+        writer.writerow(("round", "net_profit", "win"))
+        writer.writerows((i, f"{value:.1f}", int(value > 0))
+                         for i, value in enumerate(sample, start=1))
+    print(f"CSV    wrote {n} rounds to {args.csv_output}")
 
 # ---- one-sample t test, H0: mu = 0 -----------------------------------------
 def t_cdf(t, df):

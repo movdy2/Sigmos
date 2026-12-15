@@ -8,7 +8,9 @@
 #include "Format.h"
 #include "Latex.h"
 #include "LatexPreview.h"
+#include "I18n.h"
 #include "Report.h"
+#include "XlsxImport.h"
 #include "Theme.h"
 #include "UiSupport.h"
 
@@ -23,6 +25,7 @@
 #include <QTextStream>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -120,6 +123,7 @@ void HypothesisPage::connectSignals() {
     connect(ui_->btnCsv, &QPushButton::clicked, this, [this] { switchSource(1); });
     connect(ui_->btnImport, &QPushButton::clicked, this, &HypothesisPage::importCsv);
     connect(ui_->btnSample, &QPushButton::clicked, this, &HypothesisPage::loadSampleDataset);
+    connect(ui_->btnIris, &QPushButton::clicked, this, &HypothesisPage::loadIrisDataset);
     connect(ui_->btnExportMd, &QPushButton::clicked, this, &HypothesisPage::exportMarkdown);
     connect(ui_->btnExportCsv, &QPushButton::clicked, this, &HypothesisPage::exportCsv);
     connect(ui_->columnCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
@@ -182,9 +186,11 @@ void HypothesisPage::resetInputs() {
 // --------------------------------------------------------------------------- CSV --------
 
 void HypothesisPage::importCsv() {
-    const QString path = askOpenPath(this, QStringLiteral("Import score CSV"),
-                                     QStringLiteral("CSV files (*.csv *.txt *.tsv);;All files (*)"),
-                                     dataDirectory());
+    const sigmos::Language language = loadLanguage();
+    const QString path = askOpenPath(
+        this, localized(QStringLiteral("Import data"), language),
+        localized(QStringLiteral("Data files (*.csv *.txt *.tsv *.xlsx);;CSV files (*.csv *.txt *.tsv);;Excel workbooks (*.xlsx)"), language),
+        dataDirectory());
     if (path.isEmpty()) {
         return;
     }
@@ -202,22 +208,36 @@ void HypothesisPage::loadSampleDataset() {
     emit noticeRequested(QStringLiteral("Loaded lab04_scores.csv"));
 }
 
-bool HypothesisPage::loadCsvFile(const QString& path) {
-    std::string text;
-    std::string error;
-    if (!readTextFile(path.toStdString(), text, error)) {
-        ui_->errorLabel->setText(fmt(error));
-        ui_->errorLabel->setVisible(true);
-        setBadge(ui_->statusBadge, QStringLiteral("INPUT ERROR"), QStringLiteral("error"));
-        emit statusChanged(QStringLiteral("INPUT ERROR \u00b7 %1").arg(fmt(error)),
-                          QStringLiteral("error"));
-        return false;
+void HypothesisPage::loadIrisDataset() {
+    const QString path = sourcesDirectory() + QStringLiteral("/iris.csv");
+    if (!loadCsvFile(path)) {
+        emit noticeRequested(QStringLiteral("Could not read the Iris dataset: %1").arg(path));
+        return;
     }
+    emit noticeRequested(localized(QStringLiteral("Loaded Iris dataset"), loadLanguage()));
+}
 
-    CsvParseResult parsed = parseCsv(text);
+bool HypothesisPage::loadCsvFile(const QString& path) {
+    CsvParseResult parsed;
+    if (QFileInfo(path).suffix().compare(QStringLiteral("xlsx"), Qt::CaseInsensitive) == 0) {
+        parsed = parseXlsxFile(path);
+    } else {
+        std::string text;
+        std::string error;
+        if (!readTextFile(path.toStdString(), text, error)) {
+            ui_->errorLabel->setText(fmt(error));
+            ui_->errorLabel->setVisible(true);
+            setBadge(ui_->statusBadge, QStringLiteral("INPUT ERROR"), QStringLiteral("error"));
+            emit statusChanged(QStringLiteral("INPUT ERROR \u00b7 %1").arg(fmt(error)),
+                              QStringLiteral("error"));
+            return false;
+        }
+        parsed = parseCsv(text);
+    }
     if (!parsed.ok) {
-        ui_->errorLabel->setText(
-            QStringLiteral("line %1: %2").arg(parsed.errorLine).arg(fmt(parsed.error)));
+        ui_->errorLabel->setText(parsed.errorLine > 0
+                                     ? QStringLiteral("line %1: %2").arg(parsed.errorLine).arg(fmt(parsed.error))
+                                     : fmt(parsed.error));
         ui_->errorLabel->setVisible(true);
         setBadge(ui_->statusBadge, QStringLiteral("INPUT ERROR"), QStringLiteral("error"));
         return false;
@@ -240,28 +260,40 @@ bool HypothesisPage::loadCsvFile(const QString& path) {
 void HypothesisPage::refreshColumnChoices() {
     const QSignalBlocker blocker(ui_->columnCombo);
     ui_->columnCombo->clear();
+    csvNumericColumns_.clear();
     csvColumn_ = scoreColumnIndex(csv_);
-    if (csvColumn_ < 0) {
-        ui_->columnCombo->addItem(QStringLiteral("no numeric column"));
-        ui_->columnCombo->setEnabled(false);
-        ui_->csvInset->setEnabled(false);
-        refreshCsvSummary();
-        return;
-    }
     for (std::size_t index = 0; index < csv_.columns.size(); ++index) {
+        if (index >= csv_.numericCounts.size() || csv_.numericCounts[index] <= 0) {
+            continue;
+        }
         const QString name = index < csv_.columnNames.size()
                                  ? fmt(csv_.columnNames[index])
                                  : QStringLiteral("column %1").arg(index + 1);
         ui_->columnCombo->addItem(QStringLiteral("%1  (%2 values)")
                                       .arg(name)
                                       .arg(csv_.numericCounts[index]));
+        csvNumericColumns_.push_back(static_cast<int>(index));
     }
-    ui_->columnCombo->setCurrentIndex(csvColumn_);
+    if (csvNumericColumns_.empty()) {
+        ui_->columnCombo->addItem(QStringLiteral("no numeric column"));
+        ui_->columnCombo->setEnabled(false);
+        ui_->csvInset->setEnabled(false);
+        refreshCsvSummary();
+        return;
+    }
+    ui_->columnCombo->setEnabled(true);
+    ui_->csvInset->setEnabled(true);
+    const auto selected = std::find(csvNumericColumns_.begin(), csvNumericColumns_.end(), csvColumn_);
+    ui_->columnCombo->setCurrentIndex(
+        selected == csvNumericColumns_.end() ? 0 : static_cast<int>(selected - csvNumericColumns_.begin()));
     refreshCsvSummary();
 }
 
 void HypothesisPage::refreshCsvSummary() {
-    const int column = ui_->columnCombo->currentIndex();
+    const int choice = ui_->columnCombo->currentIndex();
+    const int column = choice >= 0 && choice < static_cast<int>(csvNumericColumns_.size())
+                           ? csvNumericColumns_[static_cast<std::size_t>(choice)]
+                           : -1;
     if (column < 0 || column >= static_cast<int>(csv_.columns.size())) {
         csvColumn_ = -1;
         ui_->csvN->setText(QStringLiteral("\u2014"));

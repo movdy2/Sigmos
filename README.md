@@ -1,14 +1,41 @@
-# Sigmos — Math 105 Probability & Statistics workbench
+# Sigmos — Math 105 Probability & Statistics Workbench
 
+**Sigmos** is an offline-first desktop app for learning and practicing Probability & Statistics.
+It is built with C++20 and Qt 6. The Sigmos application code is licensed under the GNU General Public
+License v3.0 only; bundled libraries, fonts, icons and datasets keep their separate licenses and
+attributions. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
 
-المشروع كان اهداء الى 🦤🧢 ولكنه انقرض في ظروف غامضه ونمتنه له كل خير
+## What the app does / ماذا يفعل التطبيق؟
 
+**English.** Sigmos helps Math 105 students explore probability distributions, summarize data, run
+statistical tests and confidence intervals, and work through the formula catalogue. It can import
+CSV/TSV and modern Excel `.xlsx` files, display equations with a native LaTeX renderer, save study
+notes and analysis sessions, and export reports. A bundled Iris dataset lets you try the data-import
+workflow without downloading anything while the app is running.
 
-**Sigmos** is a native C++20 + Qt 6 desktop workbench for the Math 105 (Probability & Statistics)
-project. It follows the layered architecture of the PHY104 *Physics Optical Assistant* and keeps
-none of its optics: the physics engine is replaced by a probability / inference engine, the
-optics canvases by distribution charts, and the PHY104 study-notes and calculator ideas by a
-LaTeX notes editor + scientific calculator.
+<div dir="rtl" lang="ar">
+<strong>بالعربية.</strong> يساعد تطبيق Sigmos طلاب MATH 105 على استكشاف التوزيعات الاحتمالية، وتلخيص
+البيانات، وإجراء الاختبارات الإحصائية وفترات الثقة، والتدرّب على كتالوج الصيغ. يدعم استيراد ملفات
+CSV/TSV وملفات Excel الحديثة بصيغة <code>.xlsx</code>، ويعرض المعادلات بمحرّك LaTeX مدمج، ويحفظ
+الملاحظات وجلسات التحليل ويصدّر التقارير. ويتضمن عينة Iris لتجربة استيراد البيانات دون الحاجة إلى
+اتصال بالإنترنت أثناء تشغيل التطبيق.
+</div>
+
+> **Course-content note / تنبيه حول المحتوى الدراسي:** The chapter guide is based on the cited
+> textbooks until the actual lecture notes are provided. It is not a substitute for the instructor's
+> notes. / يستند دليل الفصول إلى الكتب المشار إليها إلى حين توفير ملاحظات المحاضرات الفعلية، ولا
+> يحلّ محلها.
+
+## Contents
+
+- [Download](#download)
+- [Features](#features)
+- [Project layout](#project-layout)
+- [Build and install](#build)
+- [Command-line examples](#command-line)
+- [Data formats and sources](#data-format)
+- [Tests](#tests)
+- [Course presentation material](docs/project/README.md)
 
 ## Download
 
@@ -20,19 +47,11 @@ Every tag builds three artefacts and publishes them on the [releases page](https
 | Any x86-64 Linux | `Sigmos-x86_64.AppImage` | `chmod +x Sigmos-x86_64.AppImage && ./Sigmos-x86_64.AppImage` |
 | Windows 10/11 | `sigmos-<version>-windows-x64.zip` | unpack, run `Sigmos.exe` (the Qt libraries are inside) |
 
-Every download has a `.sha256` beside it, in the format `sha256sum` reads. To check a file you already
-have, in the folder you downloaded it to:
+Each release asset has a matching `.sha256` sidecar. Download both files and verify the checksum
+before installing or running the app (replace `0.4.0` with your downloaded version). Each packaged
+build is also started headlessly with `--smoke` by the release workflow before publishing.
 
-```
-sha256sum -c sigmos_0.4.0_amd64.deb.sha256
-```
-
-Each one was started headlessly with `--smoke` by the
-release workflow before it was published — the packaged build has to build its pages, find its own
-`data/` folder and apply both languages.
-
-Download the archive/package **and its matching `.sha256` file** into the same folder. Before
-running or installing it, verify it there (replace the example filename with your download):
+For a Debian package, verify the downloaded file and sidecar in the same folder:
 
 ```sh
 sha256sum -c sigmos_0.4.0_amd64.deb.sha256
@@ -41,6 +60,8 @@ sha256sum -c sigmos_0.4.0_amd64.deb.sha256
 The result must say `OK`. On Windows, run `Get-FileHash .\sigmos-0.4.0-windows-x64.zip -Algorithm SHA256`
 in PowerShell and compare the complete hash with `Get-Content .\sigmos-0.4.0-windows-x64.zip.sha256`.
 A checksum detects corruption; only trust sidecars downloaded from the official release.
+
+## Project layout
 
 ```
 src/core/     pure C++20: distributions, inference, CSV, calculator, LaTeX writer, session model,
@@ -51,20 +72,25 @@ tools/        sigmos_cli (Qt-free runner) and Lua helper/verification scripts
 tests/        ctest suites: statistics, CSV, chart geometry, distributions, calculator, LaTeX,
               session model, session store, layering guard
 assets/       QSS theme + Qt resource file
+sources/      attributed public Iris sample data and source/license notes
 data/         lab04_scores.csv (36 exam scores: the lab_04 dataset)
 docs/         architecture, the cheat sheet and formulas, remaining work, report/session formats
 ```
 
 ## Features
 
-* **Study hub** — the opening screen: the eleven course chapters in textbook order (Walpole 9e)
-  with objectives, one-statement sections and formulas, a searchable chapter list, a formula
-  solver that substitutes known values and evaluates the expression, a *Tables* tab with the
-  chapter 8 critical values (t beside z, chi-square, F) computed from the engine, and a study sheet
-  per chapter that exports as Markdown (**SHEET .MD**) or prints as plain text (**PRINT / PDF**).
+### Study hub
 
-**Probability Lab** — nine families: Normal, Binomial, Poisson, Exponential, Uniform, Gamma,
-Student t, Chi-square and F:
+The opening screen contains the eleven course chapters in textbook order (Walpole 9e), with
+objectives, concise sections, formulas and a searchable chapter list. The formula solver substitutes
+known values and evaluates expressions. The *Tables* tab provides chapter 8 critical values (t beside
+z, chi-square, F). Each chapter can be exported as Markdown (**SHEET .MD**) or printed as plain text
+(**PRINT / PDF**).
+
+### Probability Lab
+
+Explore nine families: Normal, Binomial, Poisson, Exponential, Uniform, Gamma, Student t,
+Chi-square and F:
 
 * density / mass at a query point, `P(X ≤ x)`, `P(X < x)`, `P(X > x)`;
 * closed-form mean, variance and standard deviation (undefined ones say so);
@@ -73,27 +99,33 @@ Student t, Chi-square and F:
 * CLT simulation: draws `trials` samples of size `n` with a deterministic xorshift RNG and reports
   the mean / standard deviation of the sample means against `σ/√n`.
 
-**Hypothesis testing & CSV analysis** — one-sample Z-test (known `σ`) or t-test (sample `s`) from
-a CSV or from a manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one/two-tailed):
-`SE`, statistic, `p`-value, critical value, CI, margin of error, difference, Cohen's `d`, decision.
-The Analysis page adds two-sample t (pooled and Welch), chi-square (fit, independence, ANOVA), a
-least-squares fit with its residuals table, and the chapter 9 estimation extras: a mean interval
-(z or t, two-sided or one-sided), a large-sample proportion interval, and the sample size for a
-target margin.
+### Hypothesis testing and data import
 
-**Design preview** — **Help → Design preview…** (`Ctrl+Shift+D`) builds the seven screens of the
-Figma design from the Qt Designer forms in `src/ui/design` and shows them page by page, with the
-design's own fonts registered and its text kept in English because that is what the design says.
-The same screens are rendered into the `screenshots` artifact, and they are guarded twice: a
-picture they paint has to be in `assets/design.qrc`, and a pixel that moves is a failed test.
+Run a one-sample Z-test (known `σ`) or t-test (sample `s`) from CSV/TSV, modern Excel `.xlsx`, or a
+manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one- or two-tailed):
+`SE`, the test statistic, `p`-value, critical value, confidence interval, margin of error, Cohen's
+`d` and the decision. The panel includes the attributed Iris example; see `sources/README.md`.
 
-**Math typesetting throughout the workbench** — chapter formulas, the selected solver equation and
-its answer, and the live one-sample test statistic use the same native LaTeX renderer, with proper
-fractions, roots, accents, scripts and Greek symbols. Notes accept `$…$` maths, the LaTeX writer
-(`Sigmos::Latex::fromPlainMath` turns `σ / √n` into `\\sigma / \\sqrt{n}`), and the preview is painted
-with `QPainter` (no web view); the scientific calculator keeps its history and `Ans`.
+### Analysis page
 
-**Analysis page** — the inference beyond one sample:
+Go beyond one sample with two-sample t-tests (pooled and Welch), chi-square goodness-of-fit and
+independence tests, one-way ANOVA, simple linear regression with residuals, and estimation tools for
+mean/proportion intervals and sample-size planning.
+
+### Design preview
+
+**Help → Design preview…** (`Ctrl+Shift+D`) builds and displays the seven Figma design screens from
+the Qt Designer forms in `src/ui/design`. It registers the design fonts and keeps those screens in
+English as exported. Screenshots and UI tests guard the forms and their bundled assets.
+
+### Math typesetting and calculator
+
+Chapter formulas, the selected solver equation and answer, and the live one-sample test statistic use
+the same native LaTeX renderer, including fractions, roots, accents, scripts and Greek symbols. Notes
+accept `$…$` maths, and the scientific calculator keeps its history and `Ans`. The preview is painted
+with `QPainter`; it does not use a web view.
+
+Detailed analysis outputs include:
 
 * two-sample t-test, pooled or Welch, with the difference, SE, df, CI, Cohen's d and the decision;
 * chi-square goodness-of-fit and independence, with expected counts, standardised residuals and
@@ -104,17 +136,21 @@ with `QPainter` (no web view); the scientific calculator keeps its history and `
   F distribution behind the p-value;
 * every run lands in the session, and the page exports its own Markdown report.
 
-**Arabic interface** — the chrome is bilingual: Help ▸ العربية switches the workbench to Arabic,
-mirrors the layout right-to-left and keeps numbers, formulas and charts left-to-right; the choice
-is stored and restored on the next start. Textbook content stays in the language of the book.
+### Arabic interface / الواجهة العربية
 
-**Reports and sessions** — Markdown results, CSV export, the activity log as an RFC 4180 CSV (one
-row per saved run) or as an Excel workbook (`.xlsx`, written by `src/core/XlsWriter` with no third-
-party library: the log as numbers, a summary sheet, the report line by line), a printable plain-text
-session report painted through `QPrinter`/`QPdfWriter` (never HTML), and `.sigmos` session files
-(`run` / `equation` / `notes` entries) written atomically by `src/data`.
+Use **Help → العربية** to switch the workbench to Arabic and mirror its layout right-to-left. Numbers,
+formulas and charts remain left-to-right. The language choice is saved between launches; textbook
+content remains in the language of its source.
 
-**One database for the data and the course** — `src/data/Database` keeps the session (runs,
+### Reports and sessions
+
+Export Markdown results, CSV data, or the activity log as RFC 4180 CSV or an Excel `.xlsx` workbook
+(`src/core/XlsWriter`). Print a plain-text session report through `QPrinter`/`QPdfWriter`, or save and
+reopen `.sigmos` session files containing runs, equations and notes.
+
+### Local database
+
+`src/data/Database` keeps the session (runs,
 equations, notes, title, last export) and the course content (the formula sheet with its forms and
 variables, the chapters with their objectives, sections, points and formula links) in a single
 SQLite file, `$XDG_DATA_HOME/sigmos/sigmos.db`. The compiled catalogue seeds it; the signature of
@@ -168,8 +204,11 @@ core, the store, the CLI and the tests instead of failing.
 ## Command line
 
 ```bash
-# Hypothesis test from the sample dataset
+# Hypothesis test from the lab dataset
 ./build/tools/sigmos_cli --csv data/lab04_scores.csv --mu0 78 --alpha 0.05
+
+# Analyse the bundled Iris sample (the GUI also has a LOAD IRIS DATA button)
+./build/tools/sigmos_cli --csv sources/iris.csv --column sepal_length --mu0 5
 
 # Manual summary, Z-test, right tail
 ./build/tools/sigmos_cli --kind z --n 36 --mean 82.417 --sd 9.65 --mu0 78 --tail right
@@ -237,13 +276,16 @@ student_id,section,score
 ...
 ```
 
-The parser accepts `,`, `;` and tab delimiters, quoted/multiline fields, a UTF-8 BOM, `#` comments and
-missing/non-numeric cells (skipped). The score column is chosen by name (`score`, case-insensitive)
-or defaults to the most populated numeric column.
+The Hypothesis page imports CSV/TSV and `.xlsx` workbooks (the first worksheet); legacy `.xls` is
+not supported. CSV accepts `,`, `;` and tab delimiters, quoted or multiline fields, a UTF-8 BOM,
+`#` comments, and missing/non-numeric cells (skipped). Numeric columns appear in the selector; the
+score column is preferred by name (`score`, case-insensitive), otherwise the most populated numeric
+column is selected.
 
-Malformed CSV quoting rejects the import and reports the starting physical line of the record;
-comment markers and blank lines inside quoted fields remain data. Summary statistics reject
-non-finite observations and unrepresentable sample deviations rather than reporting a valid result.
+Malformed CSV quoting rejects the import and reports the record's starting physical line; comment
+markers and blank lines inside quoted fields remain data. Summary statistics reject non-finite values
+and unrepresentable sample deviations. Use **LOAD IRIS DATA** in the Hypothesis CSV panel to load the
+bundled public sample from `sources/iris.csv`; see `sources/README.md` for attribution, DOI and license.
 
 ## Tests
 
@@ -252,7 +294,7 @@ Lua guards and Linux packaging fixtures run when their interpreters/tools are in
 
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
 * **test_csv** — header detection, quote-aware delimiter selection, decimal commas, multiline fields,
-  malformed-quote line numbers, skipped cells and stable summaries for large/non-finite values.
+  malformed-quote line numbers, skipped cells, stable summaries and the bundled Iris dataset.
 * **test_curve** — chart geometry shared by the widget and the CLI.
 * **test_distributions** — all nine PDF-PMF-CDF-quantile tables, validation, CLT sampler.
 * **test_calculator** — precedence, implicit multiplication, functions, errors, `Ans`/history.
@@ -283,13 +325,11 @@ entry is never shown.
 
 ## Status
 
-All five screens of the workbench are in place on Designer `.ui` forms — Study hub (chapters,
-formula solver, overview), Hypothesis test, Probability Lab, Notes and Session — on top of a
-Qt-free engine, a SQLite store, a bilingual interface, the CLI and five Lua guards. The Probability
-Lab includes continuous distributions beyond the normal, and the Analysis page includes proportion
-intervals and sample-size estimation. The only remaining project task is tracked in
-`docs/ROADMAP.md`: reconcile the chapter text against the actual lecture notes and add verified
-slide/page references. That work is waiting for the course notes.
+All six workbench pages use Qt Designer forms: Study hub, Hypothesis test, Analysis, Probability Lab,
+Notes and Session. They sit on a Qt-free statistics engine, a SQLite store, a bilingual interface and
+a command-line runner. The remaining course-content task is tracked in `docs/ROADMAP.md`: reconcile
+the chapter guide against the actual lecture notes and add verified slide/page references. That work
+is waiting for the course notes.
 
 ### Updating the formula sheet
 

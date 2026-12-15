@@ -13,19 +13,19 @@ one-sample t page.
 | 2 · Delegation | Table of 7: each row = analytical task + slides that member presents. | 0:45 | Leader |
 | 3 · Research question | H₀: μ = 0 (expected net profit per round); H₁: μ < 0; α = 0.05. One sentence: *can 100,000 simulated rounds prove the house edge, and how small an edge can they detect?* | 1:00 | A |
 | 4 · Background | Expectation and variance of a discrete random variable; the CLT; what a one-sample t test assumes. Cited: Walpole 9e ch. 4 and 8. | 2:00 | B |
-| 5 · Methodology | Exact enumeration of the six outcomes → E[X] = **−0.166667**, SD = **1.863390**. Then 100,000 rounds with a documented seed; per-round profit archived as CSV. Engine: Sigmos 0.3.0 (same test, same numbers). | 2:00 | C |
+| 5 · Methodology | Exact enumeration of the six die faces → E[X] = **−0.166667**, SD = **1.863390**. Then 100,000 rounds with the documented seed. Reproduce with `python3 docs/project/simulate.py`; optionally export the per-round data with `python3 docs/project/simulate.py --csv-output rounds.csv`. Engine: Sigmos 0.4.0; enter the CSV in its Hypothesis page to verify the sample summary. | 2:00 | C |
 | 6 · Results | x̄ = **−0.171150**, s = **1.859380**, SE = **0.005880**, t = **−29.11**, df = 99,999, p = **1.7×10⁻¹⁸⁵**, 95 % CI **[−0.1827, −0.1596]**, Cohen's d = **−0.092**. Win rate **0.165770**, CI **[0.1635, 0.1681]** — the die's 1/6 = 0.166667 sits inside it. | 3:30 | C, D |
 | 7 · CLT check | Skewness of one round = **1.80**. Skewness of the mean: n = 10 → **0.69**, n = 30 → **0.32**, n = 100 → **0.16**; SD of the mean 0.6067 / 0.3422 / 0.1892 against theory 0.5893 / 0.3402 / 0.1863. The t test was legitimate at n = 100,000. | 2:00 | E |
 | 8 · Discussion | Statistical ≠ practical: p is astronomically small while d = 0.09 is a *small* effect — with 100,000 rounds you can detect an edge too small to matter. The house keeps **166.67 per 1,000 rounds**. Detecting a 0.05 margin would need n = **5,336**. Limitations: one die, one payout table, no player skill. | 2:00 | F |
-| 9 · References | Walpole, Myers, Myers & Ye (2012), *Probability & Statistics for Engineers & Scientists*, 9th ed. · Montgomery & Runger (2013), 6th ed. · Sigmos 0.3.0, github.com/movdy2/Sigmos (software) · simulation script, seed 20261230. | 0:45 | G |
+| 9 · References | Walpole, Myers, Myers & Ye (2012), *Probability & Statistics for Engineers & Scientists*, 9th ed. · Montgomery & Runger (2013), 6th ed. · Sigmos 0.4.0, github.com/movdy2/Sigmos (software) · simulation script, seed 20261230. | 1:15 | Leader |
 
-Total 15:00 on the clock; two minutes of buffer come from slides 1 and 4.
+Total presentation time: 15:00. Keep the five-minute Q&A separate; replace Leader/A–F with the actual group members' names before presenting.
 
 ## Slide 2 — delegation table (the rule the instructor grades)
 
 | Member | Analytical work | Presents |
 | --- | --- | --- |
-| Leader (1) | Research question, cross-check of every number by hand | 1, 2 |
+| Leader (1) | Research question, cross-check of every number by hand, references | 1, 2, 9 |
 | A (2) | Hypothesis design: H₀/H₁, α, one- versus two-tailed | 3 |
 | B (3) | Theory: expectation, variance, CLT conditions from the textbook | 4 |
 | C (4) | Simulation: game design, seed, CSV export, reproducibility | 5, 6 (first half) |

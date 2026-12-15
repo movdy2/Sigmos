@@ -21,8 +21,10 @@ for path in ./usr/bin/Sigmos \
             ./usr/share/applications/sigmos.desktop \
             ./usr/share/icons/hicolor/scalable/apps/sigmos.svg \
             ./usr/share/sigmos/sigmos.qss \
+            ./usr/share/doc/sigmos/LICENSE \
             ./usr/share/doc/sigmos/NOTICE \
             ./usr/share/doc/sigmos/Lucide-LICENSE \
+            ./usr/bin/sources/iris.csv \
             ./usr/share/doc/sigmos/Inter-OFL.txt \
             ./usr/share/doc/sigmos/JetBrainsMono-OFL.txt; do
     matches=0

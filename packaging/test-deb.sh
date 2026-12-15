@@ -15,7 +15,8 @@ Description: local package-layout fixture, never published
 CONTROL
 required=(usr/bin/Sigmos usr/bin/data/lab04_scores.csv usr/share/applications/sigmos.desktop
           usr/share/icons/hicolor/scalable/apps/sigmos.svg usr/share/sigmos/sigmos.qss
-          usr/share/doc/sigmos/NOTICE usr/share/doc/sigmos/Lucide-LICENSE
+          usr/bin/sources/iris.csv usr/share/doc/sigmos/LICENSE usr/share/doc/sigmos/NOTICE
+          usr/share/doc/sigmos/Lucide-LICENSE
           usr/share/doc/sigmos/Inter-OFL.txt usr/share/doc/sigmos/JetBrainsMono-OFL.txt)
 for path in "${required[@]}"; do
     mkdir -p "$(dirname "$root/$path")"
