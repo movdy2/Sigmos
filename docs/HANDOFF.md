@@ -165,10 +165,10 @@ published. GitHub also reported a non-blocking Node 20 action-runtime deprecatio
    objectives and section statements, and provide slide/page locators for `StudyChapter::notesRef`.
    Run `test_study_content` after reconciliation. This is the only remaining open content task in
    the roadmap.
-2. **Before shipping, validate real release packaging**: run the release workflow checks for
-   linuxdeploy/AppImage and the deployed Windows ZIP. Normal CI, including distribution-Qt
-   goldens, Qt 6.5 and Windows build/tests, has passed as recorded above. Manual fresh-artifact
-   review remains limited by artifact-host access; the known reference clipping is recorded above.
+2. **Review fresh visuals before shipping.** Normal CI and real release packaging have now
+   passed, including linuxdeploy/AppImage and the extracted Windows ZIP (see latest results
+   below). Manual fresh-artifact review remains limited by artifact-host access; the known
+   reference clipping is recorded above.
 3. **Before publishing a new release**, review the Unreleased changelog entries, move them into
    the intended version section, bump the version through the repository's normal process, and
    review redistribution obligations for the exact Qt binaries/design assets shipped. The new
@@ -219,3 +219,29 @@ Fresh validation after these changes:
 Qt is not installed in the current sandbox, so the changed About dialog and actual GUI install
 were not rebuilt in this follow-up. The AppImage check remains a mocked deployment contract,
 not real linuxdeploy execution. The earlier CI results predate these author-credit changes.
+
+
+## Real release-package validation — completed
+
+The latest code/workflow commit `e677fe0676c5e876ed478efe08354369a3db021d` passed both:
+
+- [Normal build CI 49534255735](https://github.com/movdy2/Sigmos/actions/runs/49534255735).
+- [Build-only release validation 49534254805](https://github.com/movdy2/Sigmos/actions/runs/49534254805).
+
+The release workflow was manually dispatched on the working branch. Version/changelog preflight,
+Debian build/tests/archive checks/checksum/extracted-executable smoke, real linuxdeploy AppImage
+assembly/checksum/runtime smoke, and Windows portable deployment/tests/extracted-ZIP smoke all
+passed. Packaged formula-sheet checks passed. The installed Debian and staged AppImage author
+files, and the author file extracted from the Windows ZIP, were checked for **Omar Ali**.
+GitHub retained `sigmos-deb`, `sigmos-appimage` and `sigmos-windows` workflow artifacts.
+These are validation artifacts, not a published release.
+
+The first two release attempts exposed a Windows workflow issue: checking `$LASTEXITCODE` after
+invoking the extracted GUI-subsystem executable produced an unset exit code. The extracted ZIP
+check now uses `Start-Process -Wait -PassThru`, inspects the process's actual exit code and captures
+stdout/stderr. Failure details are emitted as GitHub annotations so an inaccessible raw-log host
+cannot hide the diagnostic. The corrected run passed both extracted executable modes.
+
+This supersedes earlier statements that real release packaging and the changed About dialog had
+not been built. Manual inspection of fresh screenshot artifacts remains limited as noted above;
+no new visual-perfectness or accessibility claim is made. No release, tag or merge was created.
