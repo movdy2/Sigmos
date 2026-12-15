@@ -1,9 +1,11 @@
 # Changelog
 
-Release publishing reads the section matching the tag (for example `v0.3.0` reads `[0.3.0]`).
+Release publishing reads the section matching the tag (for example `v0.4.0` reads `[0.4.0]`).
 Before tagging a new version, move the relevant Unreleased entries into its own version section.
 
 ## [Unreleased]
+
+## [0.4.0]
 
 ### Improved
 - Separate textbook-linked formulas from revision-only formulas while keeping both in the solver.

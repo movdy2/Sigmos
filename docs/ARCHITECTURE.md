@@ -205,7 +205,7 @@ them as `--two-sample`, `--welch`, `--paired`, `--gof` and `--regression`.
 ## Build identity
 
 CMake reads the version from `project(Sigmos …)`, captures the short git commit and the UTC build
-date, and generates `build/src/core/version.h`. The sidebar shows `v0.3.0 · <commit>`; the status
+date, and generates `build/src/core/version.h`. The sidebar shows `v0.4.0 · <commit>`; the status
 bar shows the full build identity; `sigmos_cli` prints it in every banner.
 
 ## Enforcement summary
