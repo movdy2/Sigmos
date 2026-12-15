@@ -33,6 +33,7 @@
 #include <QPushButton>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QTableWidget>
 #include <QLabel>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -863,6 +864,35 @@ bool MainWindow::exercisePages() {
         return false;
     }
     session_ = savedSession;
+    auto* runsTable = sessionPage_->findChild<QTableWidget*>(QStringLiteral("runsTable"));
+    if (runsTable == nullptr) {
+        std::cerr << "sigmos exercise: the session page lost its activity table\n";
+        return false;
+    }
+    runsTable->setCurrentCell(-1, -1);
+    runsTable->clearSelection();
+    sessionPage_->removeSelectedRun();  // no selection: report the state, do not change the session
+    if (session_.runCount() != savedSession.runCount()) {
+        std::cerr << "sigmos exercise: remove-without-selection changed the session\n";
+        return false;
+    }
+    if (runsTable->rowCount() > 0) {
+        runsTable->selectRow(0);
+        sessionPage_->removeSelectedRun();
+        if (session_.runCount() != savedSession.runCount() - 1) {
+            std::cerr << "sigmos exercise: the selected activity row was not removed\n";
+            return false;
+        }
+    }
+    sessionPage_->clearRuns();
+    sessionPage_->clearRuns();  // empty session: no-op
+    if (session_.runCount() != 0) {
+        std::cerr << "sigmos exercise: CLEAR ALL left saved runs behind\n";
+        return false;
+    }
+    session_ = savedSession;
+    sessionPage_->refreshRuns();
+    sessionPage_->refreshReport();
     sessionFiles = 4;
     // The notes page: validate/add/send/remove an equation, then use the visible calculator keypad
     // for an answer, `ans`, and a division error. Restore the session content after this exercise.
