@@ -106,6 +106,7 @@ void ProbabilityChart::clear() {
     ready_ = false;
     curve_.clear();
     stems_.clear();
+    setAccessibleDescription(QStringLiteral("No distribution drawn yet."));
     update();
 }
 
