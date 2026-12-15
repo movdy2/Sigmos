@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """MATH 105 project: is the game fair? Exact values, then a simulation, then the test.
 
+Author: Omar Ali
+
 The game: stake 1, roll one fair die, win 4 if it shows 6, lose the stake otherwise.
 Run:  python3 docs/project/simulate.py
 """

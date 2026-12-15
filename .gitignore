@@ -20,3 +20,7 @@ compile_commands.json
 *.user
 *.log
 exports/
+
+# Local tooling / downloaded dependencies
+.venv/
+.cache/

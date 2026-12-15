@@ -1,5 +1,9 @@
 # MATH 105 project — slide script (English, 15 minutes)
 
+**Author: Omar Ali**
+
+Speaker labels below are presentation-role placeholders, not additional author credits.
+
 Topic: **Monte Carlo Simulation** — *Is the game fair?* The numbers below come from
 `docs/project/simulate.py` (seed 20261230, 100,000 rounds); every one of them can be reproduced with
 `python3 docs/project/simulate.py` and cross-checked in Sigmos by pasting `n`, `x̄`, `s` into the
@@ -9,7 +13,7 @@ one-sample t page.
 
 | Slide | Contents (numbers to say out loud) | Time | Speaker |
 | --- | --- | --- | --- |
-| 1 · Title | *Is the game fair? A Monte Carlo test of a one-die wager.* Team names. | 0:30 | Leader |
+| 1 · Title | *Is the game fair? A Monte Carlo test of a one-die wager.* Author: Omar Ali. | 0:30 | Leader |
 | 2 · Delegation | Table of 7: each row = analytical task + slides that member presents. | 0:45 | Leader |
 | 3 · Research question | H₀: μ = 0 (expected net profit per round); H₁: μ < 0; α = 0.05. One sentence: *can 100,000 simulated rounds prove the house edge, and how small an edge can they detect?* | 1:00 | A |
 | 4 · Background | Expectation and variance of a discrete random variable; the CLT; what a one-sample t test assumes. Cited: Walpole 9e ch. 4 and 8. | 2:00 | B |

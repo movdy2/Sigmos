@@ -1,0 +1,42 @@
+# Changelog
+
+Release publishing reads the section matching the tag (for example `v0.3.0` reads `[0.3.0]`).
+Before tagging a new version, move the relevant Unreleased entries into its own version section.
+
+## [Unreleased]
+
+### Improved
+- Separate textbook-linked formulas from revision-only formulas while keeping both in the solver.
+- Generate the checked-in cheat sheet from the same catalogue as the formula-sheet dialog.
+- Check formula-sheet viewing and UTF-8 saving headlessly in English and Arabic.
+- Preserve left-to-right formula text in the Arabic interface and translate catalogue categories.
+- Split shell, dialog and GUI-check responsibilities into separate source files.
+- Give selected navigation icons a checked-state colour and verify their contrast.
+- Include UI and persistence code in coverage reports; exercise the About dialog in GUI smoke tests.
+- Read release notes from this changelog and document download verification.
+- Consolidate third-party notices and explain the separate course-project deliverables.
+- Isolate AppImage deployment output, preserve unrelated downloads, pass the configured VERSION
+  and cover assembly/failure cases with a repeatable Linux packaging test.
+- Reject release tag/version mismatches before package builds; test extracted Debian/Windows
+  packages and verify both Qt 6.5 screenshot families with their matching renderer.
+
+### Input and validation hardening
+- Import multiline CSV records and ignore quoted punctuation during delimiter detection;
+  reject malformed quotes with the record's starting line.
+- Avoid common summary overflow/cancellation errors and reject non-finite observations or
+  unrepresentable sample deviations.
+- Decode saved-run payloads atomically and reject malformed fields, escapes and duplicate keys.
+- Validate exact Debian archive paths/file types, with real-package failure fixtures.
+- Extract changelog notes across proper section boundaries without treating fenced examples as
+  releases; test CLI exit codes and prevent partial output on failure.
+
+## [0.3.0]
+
+### Distribution
+- Desktop probability and statistics workbench with chapter study content and a formula solver.
+- A formula-sheet dialog for the solver catalogue.
+- Debian/Ubuntu package, Linux AppImage and portable Windows ZIP, each smoke-tested before publication.
+- SHA-256 sidecars accompany downloads. Download the matching sidecar into the same directory;
+  on Linux run `sha256sum -c <downloaded-file>.sha256` before installing or executing it.
+
+The application is native Qt with local storage; no server is required.

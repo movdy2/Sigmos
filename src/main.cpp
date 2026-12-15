@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "FormulaSheetDialog.h"
 #include "design/DesignPreview.h"
 #include "Theme.h"
 #include "version.h"
@@ -18,6 +19,7 @@ int main(int argc, char* argv[]) {
     // painted pages with the baselines committed under tests/screenshots/baseline.
     bool smoke = false;
     bool checkDesignForms = false;
+    bool checkFormulaSheet = false;
     QString checkDesignScreenshots;
     QString screenshots;
     QString checkScreenshots;
@@ -25,6 +27,8 @@ int main(int argc, char* argv[]) {
         const char* argument = argv[index];
         if (std::strcmp(argument, "--smoke") == 0) {
             smoke = true;
+        } else if (std::strcmp(argument, "--check-formula-sheet") == 0) {
+            checkFormulaSheet = true;
         } else if (std::strcmp(argument, "--check-design-forms") == 0) {
             checkDesignForms = true;
         } else if (std::strcmp(argument, "--check-design-screenshots") == 0 && index + 1 < argc) {
@@ -35,7 +39,7 @@ int main(int argc, char* argv[]) {
             checkScreenshots = QString::fromLocal8Bit(argv[++index]);
         }
     }
-    const bool headless = smoke || checkDesignForms || !screenshots.isEmpty()
+    const bool headless = smoke || checkFormulaSheet || checkDesignForms || !screenshots.isEmpty()
                           || !checkScreenshots.isEmpty() || !checkDesignScreenshots.isEmpty();
     if (headless) {
         // Every headless mode renders the same window twice and compares it: the report preview
@@ -68,6 +72,10 @@ int main(int argc, char* argv[]) {
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/sigmos.svg")));
 
     sigmos::ui::applyTheme(app);
+
+    if (checkFormulaSheet) {
+        return sigmos::ui::FormulaSheetDialog::checkHeadless();
+    }
 
     if (checkDesignForms) {
         // The forms converted from the Figma exports: build each one, check it against the size the

@@ -9,10 +9,42 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  validate:
+    name: Validate version and release notes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install metadata tools
+        run: sudo apt-get update && sudo apt-get install -y cmake lua5.4
+
+      - name: Configure metadata
+        run: >
+          cmake -S . -B build-metadata -DSIGMOS_BUILD_GUI=OFF
+          -DSIGMOS_BUILD_TESTS=OFF -DSIGMOS_BUILD_CLI=OFF
+
+      - name: Check tag and changelog before building packages
+        env:
+          RELEASE_REF_TYPE: ${{ github.ref_type }}
+          RELEASE_REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(awk -F '"' '/kVersion =/ {print $2}' build-metadata/src/core/version.h)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::invalid configured version"
+            exit 1
+          fi
+          if [ "$RELEASE_REF_TYPE" = tag ] && [ "$RELEASE_REF_NAME" != "v$version" ]; then
+            echo "::error::release tag does not match configured version v$version"
+            exit 1
+          fi
+          lua tools/release_notes.lua "v$version" CHANGELOG.md
+
   deb:
+    needs: validate
     name: .deb package
     runs-on: ubuntu-latest
     steps:
@@ -21,7 +53,7 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools libgl1-mesa-dev lua5.4
+          sudo apt-get install -y cmake ninja-build qt6-base-dev qt6-base-dev-tools libqt6svg6 libgl1-mesa-dev lua5.4
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -49,7 +81,20 @@ jobs:
       # The package is only useful if the binary, its data folder, the desktop entry, the icon and
       # the stylesheet are all inside it: assert that rather than trusting CPack's exit code.
       - name: Check the package
-        run: ./packaging/check-deb.sh build/sigmos_*.deb | tee deb.txt
+        run: |
+          set -o pipefail
+          ./packaging/check-deb.sh build/sigmos_*.deb | tee deb.txt
+          (cd build && sha256sum -c sigmos_*.deb.sha256)
+
+      - name: Smoke-test the extracted Debian package
+        run: |
+          set -euo pipefail
+          deb=$(find build -maxdepth 1 -name 'sigmos_*.deb' -print -quit)
+          dpkg-deb --extract "$deb" build/packaged
+          export XDG_DATA_HOME="$PWD/build/package-data" XDG_CONFIG_HOME="$PWD/build/package-config"
+          ./build/packaged/usr/bin/Sigmos --smoke
+          ./build/packaged/usr/bin/Sigmos --check-formula-sheet
+          grep -Fxq 'Omar Ali' build/packaged/usr/share/doc/sigmos/AUTHORS
 
       - name: Keep the package
         uses: actions/upload-artifact@v4
@@ -62,6 +107,7 @@ jobs:
 
 
   appimage:
+    needs: validate
     name: AppImage
     runs-on: ubuntu-latest
     steps:
@@ -91,7 +137,7 @@ jobs:
           set -o pipefail
           # The page baselines were rendered by the distribution Qt; this job builds with Qt 6.5 LTS,
           # where a different rasteriser moves the edges of glyphs. Its API axis is the point here.
-          ctest --test-dir build --output-on-failure -E gui_screenshots 2>&1 | tee ctest.log
+          ctest --test-dir build --output-on-failure -E '^gui_(design_)?screenshots$' 2>&1 | tee ctest.log
 
       # A release that fails in the tests has to say which one: the job log cannot be downloaded from
       # the review, annotations can.
@@ -106,6 +152,13 @@ jobs:
 
       # linuxdeploy collects the Qt libraries and plugins the binary actually loads and writes one
       # executable file; the Qt plugin rides along to do the collecting.
+      - name: Check Qt 6.5 screenshot repeatability
+        run: |
+          set -euo pipefail
+          ./build/src/ui/Sigmos --screenshots build/lts-screens
+          ./build/src/ui/Sigmos --check-screenshots build/lts-screens
+          ./build/src/ui/Sigmos --check-design-screenshots build/lts-screens
+
       - name: Fetch linuxdeploy
         run: |
           set -euo pipefail
@@ -119,7 +172,11 @@ jobs:
           ./tools/linuxdeploy --version || true
 
       - name: Build the AppImage
-        run: ./packaging/build-appimage.sh build dist | tee appimage.txt
+        run: |
+          set -o pipefail
+          ./packaging/build-appimage.sh build dist | tee appimage.txt
+          (cd dist && sha256sum -c ./*.AppImage.sha256)
+          grep -Fxq 'Omar Ali' dist/AppDir/usr/share/doc/sigmos/AUTHORS
 
       # The artefact is only worth shipping if it starts: run the AppImage itself, headless, and let
       # the smoke mode visit every page.
@@ -128,6 +185,7 @@ jobs:
           set -euo pipefail
           image=$(find dist -maxdepth 1 -name '*.AppImage' -print -quit)
           QT_QPA_PLATFORM=offscreen APPIMAGE_EXTRACT_AND_RUN=1 "$image" --smoke | tee smoke.txt
+          APPIMAGE_EXTRACT_AND_RUN=1 "$image" --check-formula-sheet
 
       - name: Keep the AppImage
         uses: actions/upload-artifact@v4
@@ -141,6 +199,7 @@ jobs:
 
 
   windows:
+    needs: validate
     name: Windows (portable)
     runs-on: windows-2022
     steps:
@@ -167,10 +226,13 @@ jobs:
       - name: Deploy the Qt libraries
         run: windeployqt --release --compiler-runtime --no-translations --dir dist/bin dist/bin/Sigmos.exe
 
+      - name: Tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
       - name: Check the SVG image plugin shipped
         shell: pwsh
         run: |
-          $svg = Get-ChildItem -Recurse -Filter qsvg.dll | Select-Object -First 1
+          $svg = Get-Item dist/bin/imageformats/qsvg.dll -ErrorAction SilentlyContinue
           if (-not $svg) { throw "qsvg.dll is missing: the sidebar icons would load as nothing" }
           Write-Output "qsvg: $($svg.FullName)"
 
@@ -184,12 +246,31 @@ jobs:
       - name: Zip the folder
         shell: pwsh
         run: |
-          $version = (Select-String -Path CMakeLists.txt -Pattern 'project\(Sigmos VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          $versionMatches = @(Select-String -Path build/src/core/version.h -Pattern 'kVersion = "([0-9]+\.[0-9]+\.[0-9]+)"')
+          if ($versionMatches.Count -ne 1) { throw "Expected one configured version" }
+          $version = $versionMatches[0].Matches[0].Groups[1].Value
           $zip = "sigmos-$version-windows-x64.zip"
+          Copy-Item -Recurse dist/share/doc/sigmos dist/bin/notices
           Compress-Archive -Path dist/bin/* -DestinationPath $zip -Force
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "$hash  $zip" | Out-File -Encoding ascii "$zip.sha256"
           Get-Content "$zip.sha256"
+
+      - name: Smoke-test the extracted ZIP
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -File sigmos-*-windows-x64.zip
+          if (@($zip).Count -ne 1) { throw "Expected exactly one Windows ZIP" }
+          Expand-Archive -Path $zip.FullName -DestinationPath zip-check
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          & .\zip-check\Sigmos.exe --smoke
+          if ($LASTEXITCODE -ne 0) { throw "Extracted ZIP smoke failed: $LASTEXITCODE" }
+          & .\zip-check\Sigmos.exe --check-formula-sheet
+          if ($LASTEXITCODE -ne 0) { throw "Extracted ZIP formula sheet failed: $LASTEXITCODE" }
+          if (-not (Test-Path zip-check/notices/NOTICE)) { throw "ZIP lacks notices" }
+          if (-not ((Get-Content zip-check/notices/AUTHORS -ErrorAction Stop) -ccontains 'Omar Ali')) {
+            throw "ZIP lacks the project author credit"
+          }
 
       - name: Keep the zip
         uses: actions/upload-artifact@v4
@@ -204,11 +285,18 @@ jobs:
   # One job publishes, after all three builds reported success: the release is never half-uploaded
   # and never created twice, which parallel `gh release create` calls would do.
   publish:
+    permissions:
+      contents: write
     name: Publish the release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [deb, appimage, windows]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Install release-notes tool
+        run: sudo apt-get update && sudo apt-get install -y lua5.4
+
       - name: Collect the artefacts
         uses: actions/download-artifact@v4
         with:
@@ -228,23 +316,12 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # This job downloads artefacts and never checks the repository out, so gh has no `origin`
-          # to read the repository from and has to be told.
+          # Explicit repository also makes retries independent of the working directory.
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          notes=$(cat <<'NOTES'
-          Three ways to run the workbench, built from this tag:
-
-          * **sigmos_*.deb** - Debian/Ubuntu: `sudo apt install ./sigmos_*.deb`, then Sigmos appears in the menu.
-          * **Sigmos-*.AppImage** - any x86-64 Linux: `chmod +x` and run it; nothing to install.
-          * **sigmos-*-windows-x64.zip** - unpack and run `Sigmos.exe`; the Qt libraries ride along.
-
-          Each download has a `.sha256` beside it. Every artefact was started headlessly with
-          `--smoke` before it was published, so the pages in it build and both languages apply.
-          NOTES
-          )
+          lua tools/release_notes.lua "$tag" CHANGELOG.md > release-notes.md
           # Every download is published except the text logs that record the smoke run. The layout
           # is not flat (`build/`, `dist/`), so it is walked rather than globbed.
           mapfile -t files < <(find artefacts -type f ! -name '*.txt' -print | sort)
@@ -254,10 +331,15 @@ jobs:
           fi
           printf '%s\n' "${files[@]}"
           # A step that fails silently costs a whole release: say what gh said.
-          if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" --notes "$notes" 2>&1); then
+          if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" --notes-file release-notes.md 2>&1); then
             printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
               echo "::error::${line}"
             done
+            if ! output=$(gh release view "$tag" --json tagName 2>&1); then
+              printf '%s\n' "$output"
+              exit 1
+            fi
+            gh release edit "$tag" --notes-file release-notes.md
             if ! output=$(gh release upload "$tag" "${files[@]}" --clobber 2>&1); then
               printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
                 echo "::error::${line}"

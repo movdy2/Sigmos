@@ -181,6 +181,13 @@ void testRunsCsv() {
     CHECK(csv.find("\"x = 1,2,3\"") != std::string::npos);
     CHECK(csv.find("\"quotes \"\"inside\"\"\"") != std::string::npos);
     CHECK(sigmos::runsCsv(sigmos::Session{}) == "id,area,input,result,valid\n");
+    sigmos::Session simple;
+    simple.addRun("Calculator", "1+1", "2", true);
+    CHECK(sigmos::runsCsv(simple) == "id,area,input,result,valid\n1,Calculator,1+1,2,true\n");
+    sigmos::Session multiline;
+    multiline.addRun("Analysis", "first\nsecond", "a;b", false);
+    CHECK(sigmos::runsCsv(multiline)
+          == "id,area,input,result,valid\n1,Analysis,\"first\nsecond\",a;b,false\n");
 }
 
 void testPayload() {
@@ -213,6 +220,27 @@ void testPayload() {
     CHECK(loaded.toText() == session.toText());
 }
 
+void testStrictPayloads() {
+    std::map<std::string, std::string> fields = {{"preserved", "untouched"}};
+    const auto before = fields;
+    for (const std::string text : {"", "plain", "=value", "a=1;broken", "a=1;;b=2", ";a=1",
+                                  "a=1;;", "a=1;a=2", "a=b=c", "a=%", "a=%2", "a=%ZZ",
+                                  "a=%20", "a=1;%ZZ=b", "a%3B=1;a%3b=2"}) {
+        CHECK(!sigmos::decodePayload(text, fields));
+        CHECK(fields == before);
+    }
+    CHECK(sigmos::decodePayload("a=1;", fields));
+    CHECK(fields.size() == 1 && fields.at("a") == "1");
+    CHECK(sigmos::decodePayload("key%3bpart=semi%3bcolon%3dvalue%25;empty=", fields));
+    CHECK(fields.at("key;part") == "semi;colon=value%");
+    CHECK(fields.at("empty").empty());
+    const std::vector<std::pair<std::string, std::string>> original = {
+        {"key;=%", "a;b=c%3B"}, {"Arabic", "احتمال"}, {"lines", "line1\nline2\tend"}};
+    CHECK(sigmos::decodePayload(sigmos::encodePayload(original), fields));
+    CHECK(fields.size() == original.size());
+    for (const auto& pair : original) CHECK(fields.at(pair.first) == pair.second);
+}
+
 int main() {
     testBuildLabelPin();
     testRuns();
@@ -222,6 +250,7 @@ int main() {
     testReports();
     testRunsCsv();
     testPayload();
+    testStrictPayloads();
 
     if (failures == 0) {
         std::cout << "test_session: all checks passed\n";

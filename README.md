@@ -1,5 +1,7 @@
 # Sigmos — Math 105 Probability & Statistics workbench
 
+**Author: Omar Ali**
+
 
 المشروع كان اهداء الى 🦤🧢 ولكنه انقرض في ظروف غامضه ونمتنه له كل خير
 
@@ -23,6 +25,17 @@ Every tag builds three artefacts and publishes them on the [releases page](https
 Each file has a `.sha256` beside it, and each one was started headlessly with `--smoke` by the
 release workflow before it was published — the packaged build has to build its pages, find its own
 `data/` folder and apply both languages.
+
+Download the archive/package **and its matching `.sha256` file** into the same folder. Before
+running or installing it, verify it there (replace the example filename with your download):
+
+```sh
+sha256sum -c sigmos_0.3.0_amd64.deb.sha256
+```
+
+The result must say `OK`. On Windows, run `Get-FileHash .\sigmos-0.3.0-windows-x64.zip -Algorithm SHA256`
+in PowerShell and compare the complete hash with `Get-Content .\sigmos-0.3.0-windows-x64.zip.sha256`.
+A checksum detects corruption; only trust sidecars downloaded from the official release.
 
 ```
 src/core/     pure C++20: distributions, inference, CSV, calculator, LaTeX writer, session model,
@@ -217,16 +230,22 @@ student_id,section,score
 ...
 ```
 
-The parser accepts `,`, `;` and tab delimiters, quoted fields, a UTF-8 BOM, `#` comments and
+The parser accepts `,`, `;` and tab delimiters, quoted/multiline fields, a UTF-8 BOM, `#` comments and
 missing/non-numeric cells (skipped). The score column is chosen by name (`score`, case-insensitive)
 or defaults to the most populated numeric column.
 
+Malformed CSV quoting rejects the import and reports the starting physical line of the record;
+comment markers and blank lines inside quoted fields remain data. Summary statistics reject
+non-finite observations and unrepresentable sample deviations rather than reporting a valid result.
+
 ## Tests
 
-`ctest` runs sixteen dependency-free binaries, plus `gui_smoke` when Qt is available:
+`ctest` runs the core/persistence binaries plus native GUI checks when Qt is available.
+Lua guards and Linux packaging fixtures run when their interpreters/tools are installed:
 
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
-* **test_csv** — header detection, delimiters, decimal commas, quoting, skipped cells.
+* **test_csv** — header detection, quote-aware delimiter selection, decimal commas, multiline fields,
+  malformed-quote line numbers, skipped cells and stable summaries for large/non-finite values.
 * **test_curve** — chart geometry shared by the widget and the CLI.
 * **test_distributions** — all nine PDF-PMF-CDF-quantile tables, validation, CLT sampler.
 * **test_calculator** — precedence, implicit multiplication, functions, errors, `Ans`/history.
@@ -266,3 +285,12 @@ open is tracked in `docs/ROADMAP.md`:
 * the continuous distributions beyond the normal (exponential, uniform, gamma, t, chi-square, F)
   in the Probability Lab — the statistics exist, the distribution browser does not;
 * sample-size and one-sided-interval extras for a proportion (chapter 9).
+
+### Updating the formula sheet
+
+`docs/CHEAT_SHEET.md` is generated, not maintained independently. After editing the formula
+catalogue, run `./build-core/tools/sigmos_cli --formula-sheet > docs/CHEAT_SHEET.md`.
+`test_formulas` rejects drift. The GUI's **Formula sheet** dialog uses the same generator;
+`Sigmos --check-formula-sheet` tests it offscreen in English and Arabic, including saving.
+See `NOTICE` for references and third-party attributions, and `docs/project/README.md` for the
+separate course-presentation material.

@@ -3,6 +3,7 @@
 #include "Distributions.h"
 #include "Estimation.h"
 #include "Format.h"
+#include "FormulaSheet.h"
 #include "Inference.h"
 #include "Report.h"
 #include "Sampling.h"
@@ -67,6 +68,7 @@ void printUsage() {
         << "  --df2 <value>                    F denominator df (default: 6)\n"
         << "  --rows <count>                   table rows, df = 1..rows (default: 15)\n"
         << "\nStudy sheets:\n"
+        << "  --formula-sheet                  print the generated solver/reference sheet\n"
         << "  --chapter <n>                    print the Markdown study sheet of chapter n\n"
         << "  --help                 show this help\n";
 }
@@ -461,6 +463,10 @@ int runInferenceCli(int argc, char** argv) {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 2 && std::string(argv[1]) == "--formula-sheet") {
+        std::cout << sigmos::formulaSheetMarkdown(sigmos::allFormulas());
+        return std::cout ? 0 : 1;
+    }
     if (const int inference = runInferenceCli(argc, argv); inference >= 0) {
         return inference;
     }
@@ -694,7 +700,9 @@ int main(int argc, char** argv) {
         }
         const sigmos::CsvParseResult data = sigmos::parseCsv(text);
         if (!data.ok) {
-            std::cerr << "CSV error: " << data.error << "\n";
+            std::cerr << "CSV error";
+            if (data.errorLine > 0) std::cerr << " at line " << data.errorLine;
+            std::cerr << ": " << data.error << "\n";
             return 2;
         }
         int column = sigmos::findColumn(data, columnName);
