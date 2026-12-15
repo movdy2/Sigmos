@@ -706,9 +706,12 @@ bool MainWindow::exercisePages() {
     probabilityPage_->calculate();
     probabilityPage_->simulateClt();
     pressed += 3;
-    // The analysis page: the same three modes the combo box starts on, in order.
-    analysisPage_->run();
-    ++pressed;
+    // The analysis page: every model, not only the one it opens on.
+    for (int model = 0; model < 4; ++model) {
+        analysisPage_->setModel(model);
+        analysisPage_->run();
+        ++pressed;
+    }
     // The study hub and the session: refresh the lists a saved session fills.
     sessionPage_->refreshRuns();
     sessionPage_->refreshFileList();
@@ -819,7 +822,10 @@ bool MainWindow::replayRun(const QString& area, const QString& payload) {
         showPage(1);
         replayed = hypothesisPage_->loadPayload(text);
     } else if (is("Two-sample t-test") || is("Chi-square test") || is("Linear regression") ||
-               is("Estimation")) {
+               is("Estimation") || is("Interval for a") || is("Sample size for a")) {
+        // The estimation model records the interval it produced, not the model's name: "Interval for a
+        // mean ([79.15, 85.65])". Its areas are listed by what they start with, the same way every
+        // other area is matched.
         showPage(2);
         replayed = analysisPage_->loadPayload(text);
     } else if (is("Probability Lab") || is("Sampling / CLT")) {
