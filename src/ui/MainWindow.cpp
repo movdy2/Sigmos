@@ -915,6 +915,50 @@ bool MainWindow::exercisePages() {
         return false;
     }
     keyClear->click();
+
+    // The LaTeX preview paints a small syntax tree; render structural atoms, the visual error state,
+    // and the empty state on the visible Notes page. Error text also becomes what assistive tech reads.
+    auto* latexPreview = notesPage_->findChild<LatexPreview*>(QStringLiteral("latexPreview"));
+    if (latexPreview == nullptr) {
+        std::cerr << "sigmos exercise: the notes page lost its LaTeX preview\n";
+        return false;
+    }
+    showPage(5);
+    QCoreApplication::processEvents();
+    latexPreview->setLatex(QStringLiteral(
+        "\\bar{x}_{i}^2 + \\frac{\\hat{\\mu}+\\vec{x}}{\\sqrt{n}} + \\text{SE} + \\mathrm{df}"));
+    latexPreview->setPointSize(22.0);
+    latexPreview->setAlignment(Qt::AlignLeft);
+    QImage formulaImage(latexPreview->size(), QImage::Format_ARGB32_Premultiplied);
+    formulaImage.fill(Qt::transparent);
+    latexPreview->render(&formulaImage);
+    if (formulaImage.isNull() || formulaImage.pixelColor(1, 1).alpha() == 0) {
+        std::cerr << "sigmos exercise: the LaTeX preview did not paint its formula\n";
+        return false;
+    }
+    latexPreview->setErrorText(QStringLiteral("Malformed fraction"));
+    QImage errorImage(latexPreview->size(), QImage::Format_ARGB32_Premultiplied);
+    errorImage.fill(Qt::transparent);
+    latexPreview->render(&errorImage);
+    if (latexPreview->accessibleDescription() != QStringLiteral("Malformed fraction") ||
+        errorImage.isNull() || errorImage.pixelColor(1, 1).alpha() == 0) {
+        std::cerr << "sigmos exercise: the LaTeX error was not visible and accessible\n";
+        return false;
+    }
+    latexPreview->setErrorText(QString());
+    latexPreview->setLatex(QString());
+    QImage blankImage(latexPreview->size(), QImage::Format_ARGB32_Premultiplied);
+    blankImage.fill(Qt::transparent);
+    latexPreview->render(&blankImage);
+    if (latexPreview->accessibleDescription() != QStringLiteral("No formula yet.") ||
+        blankImage.isNull() || blankImage.pixelColor(1, 1).alpha() == 0) {
+        std::cerr << "sigmos exercise: the empty LaTeX preview did not reset its accessible label\n";
+        return false;
+    }
+    latexPreview->setLatex(savedLatex);
+    latexPreview->setPointSize(18.0);
+    latexPreview->setAlignment(Qt::AlignCenter);
+    notesPage_->refreshFromSession();
     notesPage_->flushToSession();
     notesPage_->refreshFromSession();
     pressed += 10;
