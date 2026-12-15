@@ -1268,10 +1268,11 @@ bool MainWindow::exercisePages() {
             std::cerr << "sigmos exercise: could not isolate session-delete storage\n";
             return false;
         }
-        SessionPage deletePage;
         sigmos::Session deleteFixture;
         deleteFixture.setTitle("delete confirmation exercise");
         deleteFixture.addRun("Exercise", "delete this fixture", "ok", true, "fixture=1");
+        SessionPage deletePage;
+        deletePage.attachSession(&deleteFixture);
         const QString deletePath = QString::fromStdString(
             sigmos::data::sessionPath("delete-confirmation-exercise"));
         auto* deleteList = deletePage.findChild<QListWidget*>(QStringLiteral("sessionList"));
