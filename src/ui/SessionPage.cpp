@@ -201,13 +201,19 @@ void SessionPage::saveSessionFile() {
     const QString path = askSavePath(this, QStringLiteral("Save session"),
                                      QStringLiteral("Sigmos session (*.sigmos);;All files (*)"),
                                      suggested);
-    if (path.isEmpty()) {
-        return;
+    if (!path.isEmpty()) {
+        saveSessionTo(path);
+    }
+}
+
+bool SessionPage::saveSessionTo(const QString& path) {
+    if (session_ == nullptr || path.isEmpty()) {
+        return false;
     }
     std::string error;
     if (!data::saveSession(path.toStdString(), *session_, &error)) {
         emit noticeRequested(QStringLiteral("Could not save: %1").arg(fmt(error)));
-        return;
+        return false;
     }
     session_->setLastExport(path.toStdString());
     refreshFileList();
@@ -216,6 +222,7 @@ void SessionPage::saveSessionFile() {
                       .arg(session_->runCount()));
     emit statusChanged(QStringLiteral("session saved \u00b7 %1").arg(QFileInfo(path).fileName()),
                        QStringLiteral("calculated"));
+    return true;
 }
 
 void SessionPage::openSelectedSession() {
@@ -224,14 +231,18 @@ void SessionPage::openSelectedSession() {
         emit noticeRequested(QStringLiteral("Select a session in the list first."));
         return;
     }
-    if (session_ == nullptr) {
-        return;
+    openSessionFrom(path);
+}
+
+bool SessionPage::openSessionFrom(const QString& path) {
+    if (path.isEmpty() || session_ == nullptr) {
+        return false;
     }
     sigmos::Session loaded;
     std::string error;
     if (!data::loadSession(path.toStdString(), loaded, &error)) {
         emit noticeRequested(QStringLiteral("Could not open: %1").arg(fmt(error)));
-        return;
+        return false;
     }
     *session_ = loaded;
     refreshRuns();
@@ -239,6 +250,7 @@ void SessionPage::openSelectedSession() {
     emit sessionLoaded();
     emit statusChanged(QStringLiteral("session opened \u00b7 %1").arg(QFileInfo(path).fileName()),
                        QStringLiteral("calculated"));
+    return true;
 }
 
 void SessionPage::deleteSelectedSession() {
@@ -277,19 +289,27 @@ void SessionPage::exportCurrentSession() {
     const QString path = askSavePath(this, QStringLiteral("Export session report"),
                                      QStringLiteral("Markdown (*.md);;All files (*)"),
                                      QStringLiteral("sigmos-session.md"));
-    if (path.isEmpty()) {
-        return;
+    if (!path.isEmpty()) {
+        exportCurrentSessionTo(path);
+    }
+}
+
+bool SessionPage::exportCurrentSessionTo(const QString& path) {
+    const QString document = exportDocument();
+    if (document.isEmpty() || path.isEmpty()) {
+        return false;
     }
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         emit noticeRequested(QStringLiteral("Could not write %1").arg(path));
-        return;
+        return false;
     }
     QTextStream stream(&file);
     stream << document;
     file.close();
     session_->setLastExport(path.toStdString());
     setStatusLine(QStringLiteral("exported %1").arg(QFileInfo(path).fileName()));
+    return true;
 }
 
 void SessionPage::exportRunsCsv() {
