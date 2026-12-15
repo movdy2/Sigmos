@@ -1438,6 +1438,45 @@ bool MainWindow::exercisePages() {
         return false;
     }
 
+    QTemporaryDir designImages;
+    if (!designImages.isValid()) {
+        std::cerr << "sigmos exercise: could not create design screenshot fixtures\n";
+        return false;
+    }
+    const QString capturedDesigns = designImages.filePath(QStringLiteral("captured"));
+    if (!DesignPreview::captureForms(capturedDesigns) ||
+        !DesignPreview::compareForms(capturedDesigns) ||
+        DesignPreview::captureForms(blockedDirectory) ||
+        DesignPreview::compareForms(designImages.filePath(QStringLiteral("missing-baselines")))) {
+        std::cerr << "sigmos exercise: design screenshot capture or missing-baseline handling failed\n";
+        return false;
+    }
+    const QString badSizeDirectory = designImages.filePath(QStringLiteral("bad-size"));
+    if (!QDir().mkpath(badSizeDirectory)) {
+        std::cerr << "sigmos exercise: could not create a size-mismatch baseline folder\n";
+        return false;
+    }
+    QImage tinyDesign(1, 1, QImage::Format_RGB32);
+    tinyDesign.fill(Qt::red);
+    const QString mainShellImage = QStringLiteral("design_MainShell.png");
+    if (!tinyDesign.save(QDir(badSizeDirectory).filePath(mainShellImage)) ||
+        DesignPreview::compareForms(badSizeDirectory)) {
+        std::cerr << "sigmos exercise: an incorrect design screenshot size was accepted\n";
+        return false;
+    }
+    const QString mainShellCapturedPath = QDir(capturedDesigns).filePath(mainShellImage);
+    QImage alteredDesign(mainShellCapturedPath);
+    if (alteredDesign.isNull()) {
+        std::cerr << "sigmos exercise: the captured main-shell screenshot could not be reopened\n";
+        return false;
+    }
+    alteredDesign.fill(Qt::red);
+    if (!alteredDesign.save(mainShellCapturedPath) ||
+        DesignPreview::compareForms(capturedDesigns)) {
+        std::cerr << "sigmos exercise: a visibly changed design screenshot was accepted\n";
+        return false;
+    }
+
     std::cout << "sigmos exercise: " << pressed << " handlers ran with the values the forms start "
               << "with, " << sessionFiles << " session files exported without a dialog, " << documents
               << " page exports built, and " << replayed << " logged runs reopened\n";
