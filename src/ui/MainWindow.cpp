@@ -1643,6 +1643,21 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: a visibly changed design screenshot was accepted\n";
         return false;
     }
+    bool designPreviewDismissed = false;
+    QTimer::singleShot(0, this, [this, &designPreviewDismissed] {
+        for (DesignPreview* dialog : findChildren<DesignPreview*>()) {
+            if (dialog->isModal()) {
+                designPreviewDismissed = true;
+                dialog->reject();
+                return;
+            }
+        }
+    });
+    showDesignPreview();
+    if (!designPreviewDismissed) {
+        std::cerr << "sigmos exercise: the design-preview action did not open its modal dialog\n";
+        return false;
+    }
     if (replayRun(QStringLiteral("Untracked area"), QString()) ||
         !statusNotice->text().contains(QStringLiteral("keeps no inputs to replay"))) {
         std::cerr << "sigmos exercise: a run from an unsupported area was not explained\n";
