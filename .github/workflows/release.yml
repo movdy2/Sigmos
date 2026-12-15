@@ -285,26 +285,40 @@ jobs:
             throw "Extracted ZIP lacks the Qt Windows platform plugin"
           }
           Write-Output "::notice::Verified extracted ZIP contains qwindows.dll"
-          Get-ChildItem zip-check -Recurse -File | ForEach-Object { Write-Output $_.FullName }
           $env:QT_QPA_PLATFORM = 'offscreen'
-          # Capture the native exit code and diagnostics instead of allowing pwsh's native-command
-          # error preference to terminate the step before the helpful annotation below is emitted.
-          $PSNativeCommandUseErrorActionPreference = $false
           $exe = (Resolve-Path zip-check/Sigmos.exe).Path
-          $smokeOutput = & $exe --smoke 2>&1
-          $smokeExit = $LASTEXITCODE
+          Write-Output "::notice::Starting smoke test from extracted ZIP"
+          $smokeStdout = Join-Path $env:RUNNER_TEMP 'zip-smoke.stdout.txt'
+          $smokeStderr = Join-Path $env:RUNNER_TEMP 'zip-smoke.stderr.txt'
+          try {
+            $smokeProcess = Start-Process -FilePath $exe -ArgumentList '--smoke' -NoNewWindow -Wait -PassThru `
+              -RedirectStandardOutput $smokeStdout -RedirectStandardError $smokeStderr
+          } catch {
+            Write-Output "::error::Could not start the extracted ZIP smoke process: $_"
+            throw
+          }
+          $smokeOutput = @()
+          if (Test-Path $smokeStdout) { $smokeOutput += Get-Content $smokeStdout }
+          if (Test-Path $smokeStderr) { $smokeOutput += Get-Content $smokeStderr }
           $smokeOutput | ForEach-Object { Write-Output $_ }
-          if ($smokeExit -ne 0) {
+          if ($smokeProcess.ExitCode -ne 0) {
             $smokeOutput | ForEach-Object { Write-Output "::error::ZIP smoke: $_" }
-            throw "Extracted ZIP smoke failed: $smokeExit"
+            throw "Extracted ZIP smoke failed: $($smokeProcess.ExitCode)"
           }
-          $formulaOutput = & $exe --check-formula-sheet 2>&1
-          $formulaExit = $LASTEXITCODE
+          Write-Output "::notice::Extracted ZIP smoke passed"
+          $formulaStdout = Join-Path $env:RUNNER_TEMP 'zip-formula.stdout.txt'
+          $formulaStderr = Join-Path $env:RUNNER_TEMP 'zip-formula.stderr.txt'
+          $formulaProcess = Start-Process -FilePath $exe -ArgumentList '--check-formula-sheet' -NoNewWindow -Wait -PassThru `
+            -RedirectStandardOutput $formulaStdout -RedirectStandardError $formulaStderr
+          $formulaOutput = @()
+          if (Test-Path $formulaStdout) { $formulaOutput += Get-Content $formulaStdout }
+          if (Test-Path $formulaStderr) { $formulaOutput += Get-Content $formulaStderr }
           $formulaOutput | ForEach-Object { Write-Output $_ }
-          if ($formulaExit -ne 0) {
+          if ($formulaProcess.ExitCode -ne 0) {
             $formulaOutput | ForEach-Object { Write-Output "::error::ZIP formula check: $_" }
-            throw "Extracted ZIP formula sheet failed: $formulaExit"
+            throw "Extracted ZIP formula sheet failed: $($formulaProcess.ExitCode)"
           }
+          Write-Output "::notice::Extracted ZIP formula check passed"
 
       - name: Keep the zip
         uses: actions/upload-artifact@v4
