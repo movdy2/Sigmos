@@ -15,10 +15,60 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+#include <memory>
+
 #include <iostream>
 
 namespace sigmos {
 namespace ui {
+namespace {
+
+/// Build the same formula-sheet window for the menu and the headless check. One path means the pane,
+/// save action, language direction and size the check sees are the ones a student actually opens.
+std::unique_ptr<QDialog> makeFormulaSheetDialog(QWidget* parent, sigmos::Language language,
+                                                const QString& markdown) {
+    auto dialog = std::make_unique<QDialog>(parent);
+    dialog->setWindowTitle(QStringLiteral("Formula sheet"));
+    auto* layout = new QVBoxLayout(dialog.get());
+    layout->setContentsMargins(0, 0, 0, 0);
+    auto* view = new QPlainTextEdit(dialog.get());
+    view->setObjectName(QStringLiteral("formulaSheetText"));
+    view->setPlainText(markdown);
+    view->setReadOnly(true);
+    view->setLineWrapMode(QPlainTextEdit::NoWrap);
+    // The document is Markdown written left to right - formulas, symbols, chapter order. An Arabic
+    // interface flips the whole layout, so the pane states the direction instead of inheriting it.
+    view->setLayoutDirection(Qt::LeftToRight);
+    layout->addWidget(view);
+
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog.get());
+    auto* save = buttons->addButton(QStringLiteral("SHEET .MD"), QDialogButtonBox::ActionRole);
+    save->setObjectName(QStringLiteral("saveFormulaSheet"));
+    QObject::connect(save, &QPushButton::clicked, parent, [parent, markdown] {
+        const QString path = QFileDialog::getSaveFileName(parent, QStringLiteral("Formula sheet"),
+                                                          QStringLiteral("sigmos-formulas.md"),
+                                                          QStringLiteral("Markdown (*.md)"));
+        if (path.isEmpty()) {
+            return;
+        }
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            QMessageBox::warning(parent, QStringLiteral("Formula sheet"),
+                                 QStringLiteral("Cannot write %1").arg(path));
+            return;
+        }
+        file.write(markdown.toUtf8());
+        file.close();
+    });
+    layout->addWidget(buttons);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, dialog.get(), &QDialog::reject);
+
+    applyLanguage(*dialog, language);
+    dialog->resize(680, 572);   // two thirds of the 1360x860 window the pages are drawn at
+    return dialog;
+}
+
+} // namespace
 
 void MainWindow::showDesignPreview() {
     DesignPreview dialog(language_, this);
@@ -60,50 +110,12 @@ void MainWindow::showAbout() {
 
 
 void MainWindow::showFormulaSheet() {
-    // The document is the catalogue, generated rather than transcribed: a formula the solver cannot
-    // evaluate cannot appear here, which is the whole point of building the sheet in the engine.
+    // The document is generated from the formula catalogue, not transcribed into the dialog.
     const QString markdown =
         QString::fromStdString(sigmos::formulaSheetMarkdown(sigmos::formulaSheet()));
-
-    QDialog dialog(this);
-    dialog.setWindowTitle(QStringLiteral("Formula sheet"));
-    auto* layout = new QVBoxLayout(&dialog);
-    layout->setContentsMargins(0, 0, 0, 0);
-    auto* view = new QPlainTextEdit(&dialog);
-    view->setPlainText(markdown);
-    view->setReadOnly(true);
-    view->setLineWrapMode(QPlainTextEdit::NoWrap);
-    // The document is Markdown written left to right - formulas, symbols, chapter order. An Arabic
-    // interface flips the whole layout, so the pane states the direction instead of inheriting it.
-    view->setLayoutDirection(Qt::LeftToRight);
-    layout->addWidget(view);
-
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
-    QPushButton* save = buttons->addButton(QStringLiteral("SHEET .MD"), QDialogButtonBox::ActionRole);
-    connect(save, &QPushButton::clicked, &dialog, [this, markdown] {
-        const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Formula sheet"),
-                                                          QStringLiteral("sigmos-formulas.md"),
-                                                          QStringLiteral("Markdown (*.md)"));
-        if (path.isEmpty()) {
-            return;
-        }
-        QFile file(path);
-        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            QMessageBox::warning(this, QStringLiteral("Formula sheet"),
-                                 QStringLiteral("Cannot write %1").arg(path));
-            return;
-        }
-        file.write(markdown.toUtf8());
-        file.close();
-    });
-    layout->addWidget(buttons);
-    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-
-    applyLanguage(dialog, language_);
-    dialog.resize(680, 572);   // two thirds of the 1360x860 window the pages are drawn at
-    dialog.exec();
+    auto dialog = makeFormulaSheetDialog(this, language_, markdown);
+    dialog->exec();
 }
-
 
 bool MainWindow::checkFormulaSheet() {
     const QString markdown = QString::fromStdString(sigmos::formulaSheetMarkdown(sigmos::formulaSheet()));
@@ -114,21 +126,14 @@ bool MainWindow::checkFormulaSheet() {
 
     int checked = 0;
     for (const sigmos::Language language : {sigmos::Language::English, sigmos::Language::Arabic}) {
-        QDialog dialog(this);
-        dialog.setWindowTitle(QStringLiteral("Formula sheet"));
-        auto* layout = new QVBoxLayout(&dialog);
-        auto* view = new QPlainTextEdit(&dialog);
-        view->setPlainText(markdown);
-        view->setReadOnly(true);
-        view->setLayoutDirection(Qt::LeftToRight);
-        layout->addWidget(view);
-        auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
-        buttons->addButton(QStringLiteral("SHEET .MD"), QDialogButtonBox::ActionRole);
-        layout->addWidget(buttons);
-
-        applyLanguage(dialog, language);
-        if (view->toPlainText() != markdown) {
-            std::cerr << "sigmos formula sheet: the pane did not keep the document\n";
+        const auto dialog = makeFormulaSheetDialog(this, language, markdown);
+        const auto* view = dialog->findChild<QPlainTextEdit*>(QStringLiteral("formulaSheetText"));
+        const auto* save = dialog->findChild<QPushButton*>(QStringLiteral("saveFormulaSheet"));
+        const auto* buttons = dialog->findChild<QDialogButtonBox*>();
+        if (view == nullptr || view->toPlainText() != markdown || !view->isReadOnly() ||
+            view->layoutDirection() != Qt::LeftToRight || save == nullptr || buttons == nullptr ||
+            buttons->button(QDialogButtonBox::Close) == nullptr || dialog->size() != QSize(680, 572)) {
+            std::cerr << "sigmos formula sheet: dialog, pane or actions did not match the document\n";
             return false;
         }
         ++checked;
