@@ -761,6 +761,11 @@ bool MainWindow::exercisePages() {
         return false;
     }
     probabilityPage_->resetInputs();
+    // QWidget::render skips hidden children. The GUI test runs offscreen, so showing this page renders
+    // it into the virtual display without opening a window on anyone's desktop.
+    showPage(3);
+    show();
+    QCoreApplication::processEvents();
     probabilityChart->resize(660, 320);
     for (int index = 0; index < distribution->count(); ++index) {
         distribution->setCurrentIndex(index);
