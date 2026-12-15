@@ -1442,6 +1442,33 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: chapter SOLVE or unknown formula selection failed\n";
         return false;
     }
+    studyHubPage_->selectFormula("standard-error");
+    auto* solverResult = studyHubPage_->findChild<QLabel*>(QStringLiteral("solverResult"));
+    auto* solverInput = studyHubPage_->findChild<QLineEdit*>(QStringLiteral("fieldInput"));
+    if (solverResult == nullptr || solverInput == nullptr) {
+        std::cerr << "sigmos exercise: the standard-error formula built no solver inputs\n";
+        return false;
+    }
+    solverInput->setText(QStringLiteral("not a number"));
+    studyHubPage_->solve();
+    if (solverResult->text() != QStringLiteral("INPUT ERROR") ||
+        solverInput->property("fieldError").toString() != QStringLiteral("true")) {
+        std::cerr << "sigmos exercise: a nonnumeric formula input was not highlighted\n";
+        return false;
+    }
+    solverInput->clear();
+    studyHubPage_->solve();
+    if (solverResult->text() != QStringLiteral("INPUT ERROR")) {
+        std::cerr << "sigmos exercise: a missing formula input was accepted\n";
+        return false;
+    }
+    studyHubPage_->resetSolver();
+    studyHubPage_->solve();
+    if (solverResult->text() == QStringLiteral("INPUT ERROR") ||
+        solverResult->text() == QStringLiteral("\u2014")) {
+        std::cerr << "sigmos exercise: resetting the formula solver did not restore valid inputs\n";
+        return false;
+    }
     for (int level = 0; level < alphaCombo->count(); ++level) {
         alphaCombo->setCurrentIndex(level);
         if (!tableText->toPlainText().contains(
