@@ -1798,6 +1798,56 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: a missing screenshot set with a false shape was accepted\n";
         return false;
     }
+    if (database_ != nullptr && database_->isOpen()) {
+        struct RestoreUiSettings {
+            sigmos::data::Database* database;
+            bool hadPage;
+            std::string page;
+            bool hadGeometry;
+            std::string geometry;
+            ~RestoreUiSettings() {
+                database->setSetting("ui.lastPage", hadPage ? page : std::string());
+                database->setSetting("ui.geometry", hadGeometry ? geometry : std::string());
+            }
+        } restore{database_.get(), false, {}, false, {}};
+        restore.hadPage = database_->setting("ui.lastPage", restore.page);
+        restore.hadGeometry = database_->setting("ui.geometry", restore.geometry);
+        if (!database_->setSetting("ui.lastPage", "5")) {
+            std::cerr << "sigmos exercise: could not seed the saved-page setting\n";
+            return false;
+        }
+        restoreUiState();
+        if (pages->currentIndex() != 5 || !database_->setSetting("ui.lastPage", "not a page")) {
+            std::cerr << "sigmos exercise: a valid saved page was not restored\n";
+            return false;
+        }
+        restoreUiState();
+        if (pages->currentIndex() != 0 || !database_->setSetting("ui.lastPage", "2") ||
+            !database_->setSetting("ui.geometry", saveGeometry().toBase64().toStdString())) {
+            std::cerr << "sigmos exercise: an invalid saved page did not fall back to the hub\n";
+            return false;
+        }
+        resize(1000, 700);
+        restoreUiState();
+        if (pages->currentIndex() != 2) {
+            std::cerr << "sigmos exercise: the saved analysis page was not restored\n";
+            return false;
+        }
+        saveUiState();
+        std::string savedPage;
+        std::string savedGeometry;
+        if (!database_->setting("ui.lastPage", savedPage) || savedPage != "2" ||
+            !database_->setting("ui.geometry", savedGeometry) || savedGeometry.empty() ||
+            !database_->setSetting("ui.geometry", "not base64")) {
+            std::cerr << "sigmos exercise: saving or seeding window geometry failed\n";
+            return false;
+        }
+        restoreUiState();
+        if (pages->currentIndex() != 2) {
+            std::cerr << "sigmos exercise: invalid saved geometry changed the restored page\n";
+            return false;
+        }
+    }
 
     std::cout << "sigmos exercise: " << pressed << " handlers ran with the values the forms start "
               << "with, " << sessionFiles << " session files exported without a dialog, " << documents
