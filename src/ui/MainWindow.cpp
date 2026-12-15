@@ -32,6 +32,8 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QLineEdit>
+#include <QListWidget>
+#include <QLabel>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QFile>
@@ -836,10 +838,86 @@ bool MainWindow::exercisePages() {
         return false;
     }
     sessionFiles = 2;
-    // The notes page: the editors go into the session and come back out.
+    // The notes page: validate/add/send/remove an equation, then use the visible calculator keypad
+    // for an answer, `ans`, and a division error. Restore the session content after this exercise.
+    const std::string savedNotes = session_.notes();
+    const std::vector<sigmos::EquationNote> savedEquations = session_.equations();
+    auto* latexEdit = notesPage_->findChild<QLineEdit*>(QStringLiteral("latexEdit"));
+    auto* addEquation = notesPage_->findChild<QPushButton*>(QStringLiteral("btnAddEquation"));
+    auto* sendEquation = notesPage_->findChild<QPushButton*>(QStringLiteral("btnSendToNotes"));
+    auto* removeEquation = notesPage_->findChild<QPushButton*>(QStringLiteral("btnRemoveEquation"));
+    auto* equationList = notesPage_->findChild<QListWidget*>(QStringLiteral("equationList"));
+    auto* notesEdit = notesPage_->findChild<QPlainTextEdit*>(QStringLiteral("notesEdit"));
+    auto* calcInput = notesPage_->findChild<QLineEdit*>(QStringLiteral("calcInput"));
+    auto* calcResult = notesPage_->findChild<QLabel*>(QStringLiteral("calcResult"));
+    auto* keyTwo = notesPage_->findChild<QPushButton*>(QStringLiteral("btnKey2"));
+    auto* keyThree = notesPage_->findChild<QPushButton*>(QStringLiteral("btnKey3"));
+    auto* keyOne = notesPage_->findChild<QPushButton*>(QStringLiteral("btnKey1"));
+    auto* keyPlus = notesPage_->findChild<QPushButton*>(QStringLiteral("btnKeyPlus"));
+    auto* keyAns = notesPage_->findChild<QPushButton*>(QStringLiteral("btnKeyAns"));
+    auto* keyEquals = notesPage_->findChild<QPushButton*>(QStringLiteral("btnKeyEquals"));
+    auto* keyClear = notesPage_->findChild<QPushButton*>(QStringLiteral("btnKeyClear"));
+    if (latexEdit == nullptr || addEquation == nullptr || sendEquation == nullptr ||
+        removeEquation == nullptr || equationList == nullptr || notesEdit == nullptr ||
+        calcInput == nullptr || calcResult == nullptr || keyTwo == nullptr || keyThree == nullptr ||
+        keyOne == nullptr ||
+        keyPlus == nullptr || keyAns == nullptr || keyEquals == nullptr || keyClear == nullptr) {
+        std::cerr << "sigmos exercise: the notes page lost a control the exercise needs\n";
+        return false;
+    }
+    const QString savedLatex = latexEdit->text();
+    latexEdit->setText(QStringLiteral("\\frac{x}{n}"));
+    addEquation->click();
+    if (session_.equations().size() != savedEquations.size() + 1) {
+        std::cerr << "sigmos exercise: a valid equation was not added to the session\n";
+        return false;
+    }
+    sendEquation->click();
+    if (!notesEdit->toPlainText().contains(QStringLiteral("\\frac{x}{n}"))) {
+        std::cerr << "sigmos exercise: the equation did not reach the notes editor\n";
+        return false;
+    }
+    equationList->setCurrentRow(equationList->count() - 1);
+    removeEquation->click();
+    latexEdit->setText(QStringLiteral("\\frac{x}{n"));  // an unmatched group must not be saved
+    addEquation->click();
+    if (session_.equations().size() != savedEquations.size()) {
+        std::cerr << "sigmos exercise: invalid LaTeX changed the saved equations\n";
+        return false;
+    }
+    session_.setNotes(savedNotes);
+    session_.setEquations(savedEquations);
+    notesPage_->refreshFromSession();
+    latexEdit->setText(savedLatex);
+
+    keyClear->click();
+    keyTwo->click();
+    keyPlus->click();
+    keyThree->click();
+    keyEquals->click();
+    if (calcResult->text() != QStringLiteral("5")) {
+        std::cerr << "sigmos exercise: the calculator keypad did not evaluate 2 + 3\n";
+        return false;
+    }
+    keyClear->click();
+    keyAns->click();
+    keyPlus->click();
+    keyOne->click();
+    keyEquals->click();
+    if (calcResult->text() != QStringLiteral("6")) {
+        std::cerr << "sigmos exercise: the calculator keypad did not reuse ans\n";
+        return false;
+    }
+    calcInput->setText(QStringLiteral("1/0"));
+    keyEquals->click();
+    if (calcResult->text() != QStringLiteral("ERROR")) {
+        std::cerr << "sigmos exercise: division by zero did not reach the error readout\n";
+        return false;
+    }
+    keyClear->click();
     notesPage_->flushToSession();
     notesPage_->refreshFromSession();
-    pressed += 2;
+    pressed += 10;
 
     // The four exports, built but not saved: the document half of each button, which used to be
     // reachable only through a file dialog and so was measured as untouched code.
