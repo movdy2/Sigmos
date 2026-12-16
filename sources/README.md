@@ -17,6 +17,29 @@ sepal length/width and petal length/width (centimetres), plus the Iris species l
   https://github.com/mwaskom/seaborn-data/blob/8504c04d4b02ac56527949baafb416e5864698b6/iris.csv
 - **Retrieved:** 2026-12-12.
 
-The UI uses the first numeric column (`sepal_length`) by default; users can select any of the four
-measurements in the column selector. Species names are categorical and are not included as numeric
-observations. Cite Fisher/UCI and the DOI above when presenting results based on this dataset.
+The UI starts with `sepal_length`; users can choose any of the four measurements in the numeric
+column selector. Species names are categorical, not numeric observations. Cite Fisher/UCI and the DOI
+above when presenting results based on this dataset.
+
+## Palmer Penguins (`penguins.csv`)
+
+A second offline example offers a larger observational dataset with numeric measurements and
+categorical groups. The CSV contains 344 rows for penguins from the Palmer Archipelago, Antarctica,
+observed from 2007–2009. Some numeric and sex cells are missing; the app skips non-numeric cells when
+summarizing a selected measure.
+
+- **Data collectors:** Kristen Gorman and Palmer Station Antarctica LTER.
+- **Dataset citation:** Horst, A. M., Hill, A. P., & Gorman, K. B. (2020). *palmerpenguins: Palmer
+  Archipelago (Antarctica) penguin data*. DOI: https://doi.org/10.5281/zenodo.3960218
+- **Dataset documentation:** https://allisonhorst.github.io/palmerpenguins/articles/intro.html
+- **License:** CC0 1.0 Universal for the data, as stated by its authors:
+  https://creativecommons.org/publicdomain/zero/1.0/.
+- **Bundled file:** `allisonhorst/palmerpenguins/inst/extdata/penguins.csv`, pinned at commit
+  `156daa4301838d9fdcc5b018b29b9149bf975552`:
+  https://github.com/allisonhorst/palmerpenguins/blob/156daa4301838d9fdcc5b018b29b9149bf975552/inst/extdata/penguins.csv
+- **Retrieved:** 2026-12-12.
+
+In the Hypothesis CSV panel, import this file and select `body_mass_g` (grams) from the numeric
+column selector. Results describe a specific archipelago and period; they are not a random worldwide
+sample and should not be interpreted as causal or global claims. Species, island and sex are
+categorical labels, not numeric measurements.
