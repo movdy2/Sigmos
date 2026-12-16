@@ -36,6 +36,11 @@ add_library(sigmos_ui STATIC
     DistributionChart.cpp
     ProbabilityChart.cpp
     LatexPreview.cpp
+    XlsxImport.cpp
+    third_party/miniz/miniz.c
+    third_party/miniz/miniz_tdef.c
+    third_party/miniz/miniz_tinfl.c
+    third_party/miniz/miniz_zip.c
     I18n.cpp
     StudyHubPage.cpp
     HypothesisPage.cpp
@@ -51,7 +56,9 @@ add_library(sigmos_ui STATIC
     design/DesignPreview.cpp
     ${SIGMOS_DESIGN_FORMS}
 )
-target_include_directories(sigmos_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src/data)
+target_include_directories(sigmos_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src/data
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz)
+target_compile_definitions(sigmos_ui PRIVATE MINIZ_EXPORT=)
 target_link_libraries(sigmos_ui PUBLIC sigmos_core sigmos_data Qt6::Widgets Qt6::PrintSupport)
 file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}" SIGMOS_SOURCE_PATH)
 target_compile_definitions(sigmos_ui PRIVATE SIGMOS_SOURCE_DIR="${SIGMOS_SOURCE_PATH}")
@@ -75,6 +82,7 @@ include(GNUInstallDirs)
 install(TARGETS Sigmos RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 # The CSV button reads `data/` beside the binary, so the folder stays where it was.
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/data DESTINATION bin)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/sources DESTINATION bin)
 install(FILES ${CMAKE_SOURCE_DIR}/assets/styles/sigmos.qss
         DESTINATION ${CMAKE_INSTALL_DATADIR}/sigmos)
 install(FILES ${CMAKE_SOURCE_DIR}/packaging/sigmos.desktop
@@ -85,10 +93,13 @@ install(FILES ${CMAKE_SOURCE_DIR}/assets/icons/sigmos.svg
 # Ship the sample dataset beside the binary so the CSV button works from a build tree.
 add_custom_command(TARGET Sigmos POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/data $<TARGET_FILE_DIR:Sigmos>/data)
+            ${CMAKE_SOURCE_DIR}/data $<TARGET_FILE_DIR:Sigmos>/data
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/sources $<TARGET_FILE_DIR:Sigmos>/sources)
 
 # Keep third-party and font notices with the installed package.
-install(FILES ${CMAKE_SOURCE_DIR}/NOTICE DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/sigmos)
+install(FILES ${CMAKE_SOURCE_DIR}/LICENSE ${CMAKE_SOURCE_DIR}/NOTICE
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/sigmos)
 install(FILES ${CMAKE_SOURCE_DIR}/assets/icons/nav/LICENSE
         DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/sigmos RENAME Lucide-LICENSE)
 install(FILES ${CMAKE_SOURCE_DIR}/assets/fonts/Inter-OFL.txt

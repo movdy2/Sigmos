@@ -1,5 +1,9 @@
-Sigmos — references and third-party notices
-===========================================
+Sigmos — license, references and third-party notices
+=====================================================
+
+Sigmos application code is distributed under the GNU General Public License, version 3 only. The
+complete license text is in LICENSE. Third-party components, fonts, icons and datasets retain their
+own license terms; the relevant notices below and alongside the assets apply to them.
 
 Academic references
 -------------------
@@ -20,6 +24,12 @@ SQLite
 ------
 third_party/sqlite contains SQLite 3.38.2, the public-domain amalgamation. The original notices
 are preserved in sqlite3.c and sqlite3.h. Upstream: https://sqlite.org/
+
+miniz
+-----
+src/ui/third_party/miniz contains miniz 3.1.2 (MIT License), used to read ZIP containers in
+modern .xlsx workbooks. The upstream license is preserved in that directory's LICENSE file.
+Upstream: https://github.com/richgel999/miniz
 
 Qt
 --

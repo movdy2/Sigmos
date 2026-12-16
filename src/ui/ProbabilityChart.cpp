@@ -170,9 +170,11 @@ void ProbabilityChart::paintContinuous(QPainter& painter, const QRectF& plot) co
 
     // Grid.
     painter.setPen(QPen(QColor(80, 73, 69, 110), 1.0));
-    const int firstTick = static_cast<int>(std::ceil(xMin_));
-    const int lastTick = static_cast<int>(std::floor(xMax_));
-    for (int tick = firstTick; tick <= lastTick; ++tick) {
+    const double tickSpan = xMax_ - xMin_;
+    const double tickStep = tickSpan <= 10.0 ? 1.0 : std::pow(10.0, std::ceil(std::log10(tickSpan / 8.0)));
+    const double firstTick = std::ceil(xMin_ / tickStep) * tickStep;
+    const double lastTick = std::floor(xMax_ / tickStep) * tickStep;
+    for (double tick = firstTick; tick <= lastTick + tickStep * 1e-9; tick += tickStep) {
         painter.drawLine(QPointF(mapX(tick), plot.top()), QPointF(mapX(tick), plot.bottom()));
     }
     for (int step = 1; step <= 3; ++step) {
@@ -289,9 +291,9 @@ void ProbabilityChart::paintDiscrete(QPainter& painter, const QRectF& plot) cons
 
     painter.setFont(monoFont(7.6));
     painter.setPen(Palette::muted());
-    const int labelStep = count > 18 ? 2 : 1;
+    const int labelStep = count > 14 ? std::max(2, static_cast<int>(std::ceil(count / 8.0))) : 1;
     for (int index = 0; index < count; ++index) {
-        if (index % labelStep != 0) {
+        if (index % labelStep != 0 && index != count - 1) {
             continue;
         }
         const double centre = plot.left() + (static_cast<double>(index) + 0.5) * slot;

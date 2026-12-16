@@ -152,7 +152,7 @@
    <addaction name="menuHelp"/>
   </widget>
   <action name="actionImportCsv">
-   <property name="text"><string>Import score CSV…</string></property>
+   <property name="text"><string>Import data</string></property>
    <property name="shortcut"><string>Ctrl+O</string></property>
   </action>
   <action name="actionLoadSample">

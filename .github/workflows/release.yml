@@ -2,11 +2,18 @@ name: release
 
 # A tagged push (v0.2.0, ...) builds the workbench three ways — a Debian package, a single-file
 # AppImage and a portable Windows folder — runs each artefact's own smoke test, and attaches the
-# results to the release. Manual runs build the same artefacts without publishing anything.
+# results to the release. Manual runs build the same artefacts; they only update an existing release
+# when the explicit update_existing input is enabled. That mode uploads assets and never moves a tag.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      update_existing:
+        description: Upload successful artifacts to the existing release matching this version; leave its tag unchanged
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -269,7 +276,12 @@ jobs:
           $expected = @(
             'Sigmos.exe',
             'data/lab04_scores.csv',
+            'data/lab04_scores.sql',
+            'data/penguins.sql',
+            'sources/iris.csv',
+            'sources/penguins.csv',
             'imageformats/qsvg.dll',
+            'notices/LICENSE',
             'notices/NOTICE'
           )
           foreach ($path in $expected) {
@@ -336,7 +348,7 @@ jobs:
     permissions:
       contents: write
     name: Publish the release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.update_existing)
     needs: [deb, appimage, windows]
     runs-on: ubuntu-latest
     steps:
@@ -368,7 +380,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            version=$(awk '/^project\(Sigmos VERSION/ { print $3; exit }' CMakeLists.txt)
+            tag="v${version}"
+            if ! gh release view "$tag" --json tagName; then
+              echo "::error::refusing to create a release from a manual run; $tag must already exist"
+              exit 1
+            fi
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
           lua tools/release_notes.lua "$tag" CHANGELOG.md > release-notes.md
           # Every download is published except the text logs that record the smoke run. The layout
           # is not flat (`build/`, `dist/`), so it is walked rather than globbed.
@@ -378,21 +399,21 @@ jobs:
             exit 1
           fi
           printf '%s\n' "${files[@]}"
-          # A step that fails silently costs a whole release: say what gh said.
-          if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" --notes-file release-notes.md 2>&1); then
-            printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
-              echo "::error::${line}"
-            done
-            if ! output=$(gh release view "$tag" --json tagName 2>&1); then
-              printf '%s\n' "$output"
-              exit 1
-            fi
-            gh release edit "$tag" --notes-file release-notes.md
-            if ! output=$(gh release upload "$tag" "${files[@]}" --clobber 2>&1); then
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            # Existing-release mode updates release text and assets only. It never creates or moves a tag.
+            gh release edit "$tag" --title "Sigmos $tag" --notes-file release-notes.md
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            # A tagged release is created after all platform builds pass. The fallback supports safe retries.
+            if ! output=$(gh release create "$tag" "${files[@]}" --title "Sigmos $tag" --notes-file release-notes.md 2>&1); then
               printf '%s\n' "$output" | tail -20 | while IFS= read -r line; do
                 echo "::error::${line}"
               done
-              exit 1
+              if ! gh release view "$tag" --json tagName >/dev/null; then
+                exit 1
+              fi
+              gh release edit "$tag" --notes-file release-notes.md
+              gh release upload "$tag" "${files[@]}" --clobber
             fi
           fi
           gh release view "$tag" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
