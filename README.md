@@ -121,10 +121,11 @@ English as exported. Screenshots and UI tests guard the forms and their bundled 
 
 ### Math typesetting and calculator
 
-Chapter formulas, the selected solver equation and answer, and the live one-sample test statistic use
-the same native LaTeX renderer, including fractions, roots, accents, scripts and Greek symbols. Notes
-accept `$…$` maths, and the scientific calculator keeps its history and `Ans`. The preview is painted
-with `QPainter`; it does not use a web view.
+Chapter formulas, selected solver equations and answers, and live one-sample test statistics use the
+same native LaTeX renderer, with fractions, roots, accents, scripts and Greek symbols. Notes accept
+`$…$` maths, and `Sigmos::Latex::fromPlainMath` converts plain math such as `σ / √n` into LaTeX.
+Previews are painted with `QPainter` (no web view); the scientific calculator keeps its history and
+`Ans`.
 
 Detailed analysis outputs include:
 
