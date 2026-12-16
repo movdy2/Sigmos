@@ -18,11 +18,16 @@ cat "$listing"
 
 for path in ./usr/bin/Sigmos \
             ./usr/bin/data/lab04_scores.csv \
+            ./usr/bin/data/lab04_scores.sql \
+            ./usr/bin/data/penguins.sql \
             ./usr/share/applications/sigmos.desktop \
             ./usr/share/icons/hicolor/scalable/apps/sigmos.svg \
             ./usr/share/sigmos/sigmos.qss \
+            ./usr/share/doc/sigmos/LICENSE \
             ./usr/share/doc/sigmos/NOTICE \
             ./usr/share/doc/sigmos/Lucide-LICENSE \
+            ./usr/bin/sources/iris.csv \
+            ./usr/bin/sources/penguins.csv \
             ./usr/share/doc/sigmos/Inter-OFL.txt \
             ./usr/share/doc/sigmos/JetBrainsMono-OFL.txt; do
     matches=0

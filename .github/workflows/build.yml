@@ -107,6 +107,9 @@ jobs:
           test -f stage/share/icons/hicolor/scalable/apps/sigmos.svg
           test -f stage/share/sigmos/sigmos.qss
           test -f stage/bin/data/lab04_scores.csv
+          test -f stage/bin/data/lab04_scores.sql
+          test -f stage/bin/data/penguins.sql
+          test -f stage/bin/sources/penguins.csv
           echo "install tree ok"
 
       # The same CPack preset the release workflow publishes, checked on every push so a broken

@@ -17,6 +17,14 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 
 ## [0.4.0]
 
+### Follow-up update (release tag remains v0.4.0)
+- Publish refreshed binaries with the existing `v0.4.0` tag unchanged.
+- Include the GNU GPL v3.0 license text in the repository and installed packages; retain separate
+  third-party license notices.
+- Bundle the attributed Iris sample under `sources/`, add it to the Hypothesis-page sample selector,
+  and cover its numeric summary in CSV tests.
+- Improve CSV column selection, document bilingual app behavior, and smooth chart axis/grid labels.
+
 ### Improved
 - Separate textbook-linked formulas from revision-only formulas while keeping both in the solver.
 - Generate the checked-in cheat sheet from the same catalogue as the formula-sheet dialog.
