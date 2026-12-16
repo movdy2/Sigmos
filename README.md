@@ -10,15 +10,15 @@ attributions. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
 **English.** Sigmos helps Math 105 students explore probability distributions, summarize data, run
 statistical tests and confidence intervals, and work through the formula catalogue. It can import
 CSV/TSV and modern Excel `.xlsx` files, display equations with a native LaTeX renderer, save study
-notes and analysis sessions, and export reports. A bundled Iris dataset lets you try the data-import
-workflow without downloading anything while the app is running.
+notes and analysis sessions, and export reports. Bundled Iris and Palmer Penguins datasets let you
+try data import without downloading anything while the app is running.
 
 <div dir="rtl" lang="ar">
 <strong>بالعربية.</strong> يساعد تطبيق Sigmos طلاب MATH 105 على استكشاف التوزيعات الاحتمالية، وتلخيص
 البيانات، وإجراء الاختبارات الإحصائية وفترات الثقة، والتدرّب على كتالوج الصيغ. يدعم استيراد ملفات
 CSV/TSV وملفات Excel الحديثة بصيغة <code>.xlsx</code>، ويعرض المعادلات بمحرّك LaTeX مدمج، ويحفظ
-الملاحظات وجلسات التحليل ويصدّر التقارير. ويتضمن عينة Iris لتجربة استيراد البيانات دون الحاجة إلى
-اتصال بالإنترنت أثناء تشغيل التطبيق.
+الملاحظات وجلسات التحليل ويصدّر التقارير. ويتضمن عينتي Iris وPalmer Penguins لتجربة استيراد البيانات
+دون الحاجة إلى اتصال بالإنترنت أثناء تشغيل التطبيق.
 </div>
 
 > **Course-content note / تنبيه حول المحتوى الدراسي:** The chapter guide is based on the cited
@@ -72,8 +72,8 @@ tools/        sigmos_cli (Qt-free runner) and Lua helper/verification scripts
 tests/        ctest suites: statistics, CSV, chart geometry, distributions, calculator, LaTeX,
               session model, session store, layering guard
 assets/       QSS theme + Qt resource file
-sources/      attributed public Iris sample data and source/license notes
-data/         lab04_scores.csv (36 exam scores: the lab_04 dataset)
+sources/      attributed Iris and Palmer Penguins public sample data and source/license notes
+data/         Lab 04 CSV + SQL sample, Palmer Penguins SQLite import script, usage notes
 docs/         architecture, the cheat sheet and formulas, remaining work, report/session formats
 ```
 
@@ -101,10 +101,11 @@ Chi-square and F:
 
 ### Hypothesis testing and data import
 
-Run a one-sample Z-test (known `σ`) or t-test (sample `s`) from CSV/TSV, modern Excel `.xlsx`, or a
-manual summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one- or two-tailed):
-`SE`, the test statistic, `p`-value, critical value, confidence interval, margin of error, Cohen's
-`d` and the decision. The panel includes the attributed Iris example; see `sources/README.md`.
+Use the built-in Lab 04 and Iris samples, or import Palmer Penguins and your own files. Run a
+one-sample Z-test (known `σ`) or t-test (sample `s`) from CSV/TSV, modern Excel `.xlsx`, or a manual
+summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one- or two-tailed): `SE`, the test statistic,
+`p`-value, critical value, confidence interval, margin of error, Cohen's `d` and the decision. The
+bundled Palmer Penguins CSV is documented in `sources/README.md`.
 
 ### Analysis page
 
@@ -207,8 +208,8 @@ core, the store, the CLI and the tests instead of failing.
 # Hypothesis test from the lab dataset
 ./build/tools/sigmos_cli --csv data/lab04_scores.csv --mu0 78 --alpha 0.05
 
-# Analyse the bundled Iris sample (the GUI also has a LOAD IRIS DATA button)
-./build/tools/sigmos_cli --csv sources/iris.csv --column sepal_length --mu0 5
+# Analyse the bundled Palmer Penguins sample (the GUI lets you choose it from LOAD SAMPLE)
+./build/tools/sigmos_cli --csv sources/penguins.csv --column body_mass_g --mu0 4200
 
 # Manual summary, Z-test, right tail
 ./build/tools/sigmos_cli --kind z --n 36 --mean 82.417 --sd 9.65 --mu0 78 --tail right
@@ -278,14 +279,17 @@ student_id,section,score
 
 The Hypothesis page imports CSV/TSV and `.xlsx` workbooks (the first worksheet); legacy `.xls` is
 not supported. CSV accepts `,`, `;` and tab delimiters, quoted or multiline fields, a UTF-8 BOM,
-`#` comments, and missing/non-numeric cells (skipped). Numeric columns appear in the selector; the
-score column is preferred by name (`score`, case-insensitive), otherwise the most populated numeric
-column is selected.
+`#` comments, and missing/non-numeric cells (skipped). Numeric columns appear in the selector; bundled
+samples choose a useful starting column (`score`, `sepal_length` or `body_mass_g`), otherwise the most
+populated numeric column is selected.
 
 Malformed CSV quoting rejects the import and reports the record's starting physical line; comment
 markers and blank lines inside quoted fields remain data. Summary statistics reject non-finite values
-and unrepresentable sample deviations. Use **LOAD IRIS DATA** in the Hypothesis CSV panel to load the
-bundled public sample from `sources/iris.csv`; see `sources/README.md` for attribution, DOI and license.
+and unrepresentable sample deviations. Use **LOAD LAB 04** or **LOAD IRIS DATA** in the Hypothesis
+CSV panel, or use **IMPORT DATA…** to select `sources/penguins.csv`; choose `body_mass_g` or another
+measurement in the numeric-column selector. The SQL scripts in `data/` can be loaded into SQLite
+directly; the GUI does not execute SQL files. See `data/README.md` and `sources/README.md` for import
+steps and dataset attribution, DOI and license.
 
 ## Tests
 

@@ -276,7 +276,10 @@ jobs:
           $expected = @(
             'Sigmos.exe',
             'data/lab04_scores.csv',
+            'data/lab04_scores.sql',
+            'data/penguins.sql',
             'sources/iris.csv',
+            'sources/penguins.csv',
             'imageformats/qsvg.dll',
             'notices/LICENSE',
             'notices/NOTICE'
