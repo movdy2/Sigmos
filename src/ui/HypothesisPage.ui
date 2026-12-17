@@ -105,7 +105,7 @@
           </item>
           <item>
            <widget class="QLabel" name="labChip">
-            <property name="text"><string>LAB 04</string></property>
+            <property name="text"><string>ONE SAMPLE</string></property>
            </widget>
           </item>
          </layout>
@@ -233,13 +233,14 @@
             <property name="bottomMargin"><number>0</number></property>
             <item><widget class="QPushButton" name="btnImport"><property name="minimumSize"><size><width>0</width><height>32</height></size></property><property name="text"><string>IMPORT DATA…</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
             <item>
-             <layout class="QHBoxLayout" name="sampleDatasetsLayout">
-              <property name="spacing"><number>6</number></property>
-              <item><widget class="QPushButton" name="btnSample"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>LOAD LAB 04</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
-              <item><widget class="QPushButton" name="btnIris"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>LOAD IRIS DATA</string></property><property name="toolTip"><string>Fisher's Iris dataset · UCI DOI 10.24432/C56C76</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+             <layout class="QGridLayout" name="sampleDatasetsGrid">
+              <property name="horizontalSpacing"><number>6</number></property>
+              <property name="verticalSpacing"><number>6</number></property>
+              <item row="0" column="0"><widget class="QPushButton" name="btnSample"><property name="minimumSize"><size><width>0</width><height>32</height></size></property><property name="text"><string>LOAD LAB 04</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+              <item row="0" column="1"><widget class="QPushButton" name="btnIris"><property name="minimumSize"><size><width>0</width><height>32</height></size></property><property name="text"><string>LOAD IRIS DATA</string></property><property name="toolTip"><string>Fisher's Iris dataset · UCI DOI 10.24432/C56C76</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
+              <item row="1" column="0" colspan="2"><widget class="QPushButton" name="btnPenguins"><property name="minimumSize"><size><width>0</width><height>32</height></size></property><property name="text"><string>LOAD PENGUINS</string></property><property name="toolTip"><string>Palmer Penguins · 344 records · CC0 1.0</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
              </layout>
             </item>
-            <item><widget class="QPushButton" name="btnPenguins"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>LOAD PENGUINS</string></property><property name="toolTip"><string>Palmer Penguins · 344 records · CC0 1.0</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
             <item><widget class="QLabel" name="fileLabel"><property name="text"><string>No dataset loaded</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
             <item><widget class="QLabel" name="columnCaption"><property name="text"><string>SCORE COLUMN</string></property></widget></item>
             <item><widget class="QComboBox" name="columnCombo"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="enabled"><bool>false</bool></property></widget></item>
@@ -345,7 +346,7 @@ CI = x̄ ± t(1 − α/2, n−1) · SE</string></property>
              <item><widget class="QLabel" name="distTag"><property name="text"><string>t · df 35</string></property></widget></item>
             </layout>
            </item>
-           <item><widget class="QLabel" name="chartSubtitle"><property name="text"><string>H₀ undefined</string></property></widget></item>
+           <item><widget class="QLabel" name="chartSubtitle"><property name="text"><string>H₀: μ = μ₀</string></property></widget></item>
            <item>
             <widget class="sigmos::ui::DistributionChart" name="chart" native="true">
              <property name="minimumSize"><size><width>0</width><height>240</height></size></property>

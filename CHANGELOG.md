@@ -6,13 +6,16 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 ## [Unreleased]
 
 ### Improved
-- Add a one-click Palmer Penguins sample to hypothesis testing with body mass selected by default.
+- Add a one-click Palmer Penguins sample to hypothesis testing with body mass selected by default,
+  and organize the sample actions in a compact grid.
 - Render chapter formulas, selected solver equations and live one-sample test statistics with the
   native LaTeX preview; show solved values as equations and keep long formulas fitted to their cards.
 - Improve the native math renderer's Greek and operator glyphs so supported commands display symbols
   instead of leaking command names.
 
 ### Fixed
+- Replace the placeholder hypothesis-chart subtitle with the active null model and use concise,
+  statistically accurate decision wording instead of implying an acceptance region.
 - Correctly display common comparison, summation, integral and Greek-symbol commands in the plain-text
   bridge used by math previews and reports.
 
