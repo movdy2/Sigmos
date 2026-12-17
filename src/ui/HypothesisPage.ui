@@ -239,6 +239,7 @@
               <item><widget class="QPushButton" name="btnIris"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>LOAD IRIS DATA</string></property><property name="toolTip"><string>Fisher's Iris dataset · UCI DOI 10.24432/C56C76</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
              </layout>
             </item>
+            <item><widget class="QPushButton" name="btnPenguins"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>LOAD PENGUINS</string></property><property name="toolTip"><string>Palmer Penguins · 344 records · CC0 1.0</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item>
             <item><widget class="QLabel" name="fileLabel"><property name="text"><string>No dataset loaded</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
             <item><widget class="QLabel" name="columnCaption"><property name="text"><string>SCORE COLUMN</string></property></widget></item>
             <item><widget class="QComboBox" name="columnCombo"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="enabled"><bool>false</bool></property></widget></item>

@@ -101,7 +101,7 @@ Chi-square and F:
 
 ### Hypothesis testing and data import
 
-Use the built-in Lab 04 and Iris samples, or import Palmer Penguins and your own files. Run a
+Use the built-in Lab 04, Iris and Palmer Penguins samples, or import your own files. Run a
 one-sample Z-test (known `σ`) or t-test (sample `s`) from CSV/TSV, modern Excel `.xlsx`, or a manual
 summary (`n`, `x̄`, `σ`/`s`, `μ0`, confidence, `α`, one- or two-tailed): `SE`, the test statistic,
 `p`-value, critical value, confidence interval, margin of error, Cohen's `d` and the decision. The
@@ -278,17 +278,18 @@ student_id,section,score
 ...
 ```
 
-The Hypothesis page imports CSV/TSV and `.xlsx` workbooks (the first worksheet); legacy `.xls` is
-not supported. CSV accepts `,`, `;` and tab delimiters, quoted or multiline fields, a UTF-8 BOM,
-`#` comments, and missing/non-numeric cells (skipped). Numeric columns appear in the selector; bundled
-samples choose a useful starting column (`score`, `sepal_length` or `body_mass_g`), otherwise the most
+The Hypothesis page includes one-click Lab 04, Iris and Palmer Penguins samples, and imports CSV/TSV
+and `.xlsx` workbooks (the first worksheet); legacy `.xls` is not supported. CSV accepts `,`, `;` and
+tab delimiters, quoted or multiline fields, a UTF-8 BOM, `#` comments, and missing/non-numeric cells
+(skipped). Numeric columns appear in the selector; bundled samples choose a useful starting column
+(`score`, `sepal_length` or `body_mass_g`), otherwise the most
 populated numeric column is selected.
 
 Malformed CSV quoting rejects the import and reports the record's starting physical line; comment
 markers and blank lines inside quoted fields remain data. Summary statistics reject non-finite values
-and unrepresentable sample deviations. Use **LOAD LAB 04** or **LOAD IRIS DATA** in the Hypothesis
-CSV panel, or use **IMPORT DATA…** to select `sources/penguins.csv`; choose `body_mass_g` or another
-measurement in the numeric-column selector. The SQL scripts in `data/` can be loaded into SQLite
+and unrepresentable sample deviations. Use **LOAD LAB 04**, **LOAD IRIS DATA** or **LOAD PENGUINS**
+in the Hypothesis CSV panel. Palmer Penguins starts with `body_mass_g`; choose another measurement in
+the numeric-column selector if useful. The SQL scripts in `data/` can be loaded into SQLite
 directly; the GUI does not execute SQL files. See `data/README.md` and `sources/README.md` for import
 steps and dataset attribution, DOI and license.
 
@@ -299,7 +300,7 @@ Lua guards and Linux packaging fixtures run when their interpreters/tools are in
 
 * **test_statistics** — normal/t quantiles, p-values, CI, verdicts, Cohen's d.
 * **test_csv** — header detection, quote-aware delimiter selection, decimal commas, multiline fields,
-  malformed-quote line numbers, skipped cells, stable summaries and the bundled Iris dataset.
+  malformed-quote line numbers, skipped cells, stable summaries and bundled Iris/Penguins datasets.
 * **test_curve** — chart geometry shared by the widget and the CLI.
 * **test_distributions** — all nine PDF-PMF-CDF-quantile tables, validation, CLT sampler.
 * **test_calculator** — precedence, implicit multiplication, functions, errors, `Ans`/history.
