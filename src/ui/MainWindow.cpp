@@ -909,11 +909,11 @@ bool MainWindow::exercisePages() {
     hypothesisPage_->loadPenguinsDataset();
     auto* sampleColumn = hypothesisPage_->findChild<QComboBox*>(QStringLiteral("columnCombo"));
     auto* sampleCount = hypothesisPage_->findChild<QLabel*>(QStringLiteral("csvN"));
-    auto* sampleMean = hypothesisPage_->findChild<QLabel*>(QStringLiteral("csvMean"));
-    if (sampleColumn == nullptr || sampleCount == nullptr || sampleMean == nullptr ||
+    auto* csvMeanValue = hypothesisPage_->findChild<QLabel*>(QStringLiteral("csvMean"));
+    if (sampleColumn == nullptr || sampleCount == nullptr || csvMeanValue == nullptr ||
         !sampleColumn->currentText().startsWith(QStringLiteral("body_mass_g")) ||
         sampleCount->text() != QStringLiteral("342") ||
-        sampleMean->text() != QStringLiteral("4201.7544")) {
+        csvMeanValue->text() != QStringLiteral("4201.7544")) {
         std::cerr << "sigmos exercise: Palmer Penguins did not select and summarize body mass\n";
         return false;
     }
