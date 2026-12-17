@@ -52,18 +52,6 @@ QString statisticSymbol(TestKind kind) {
     return QString::fromLatin1(statisticName(kind));
 }
 
-QString tailSymbol(Tail tail) {
-    switch (tail) {
-    case Tail::LeftTailed:
-        return QStringLiteral("<");
-    case Tail::RightTailed:
-        return QStringLiteral(">");
-    case Tail::TwoTailed:
-        break;
-    }
-    return QStringLiteral("\u2260");
-}
-
 } // namespace
 
 HypothesisPage::HypothesisPage(QWidget* parent) : QWidget(parent), ui_(new Ui::HypothesisPage) {
@@ -533,23 +521,12 @@ void HypothesisPage::publish(const TestResult& result) {
 
     const QString nullHypothesis = QStringLiteral("H\u2080: \u03bc = %1")
                                        .arg(number(result.nullMean, 2));
-    const QString alternativeHypothesis = QStringLiteral("H\u2081: \u03bc %1 %2")
-                                              .arg(tailSymbol(result.tail),
-                                                   number(result.nullMean, 2));
-    const QString alphaText = number(result.alpha, 2);
     const QString pText = QString::fromStdString(Format::pValue(result.pValue));
     ui_->chartSubtitle->setText(nullHypothesis);
-
-    QString text;
-    text += nullHypothesis + QLatin1Char('\n') + alternativeHypothesis + QLatin1Char('\n');
-    text += QStringLiteral("p = %1 %2 \u03b1 = %3\n")
-                .arg(pText, reject ? QStringLiteral("<") : QStringLiteral("\u2265"), alphaText);
-    text += reject
-                ? localized(QStringLiteral("The result supports the alternative hypothesis."),
-                            loadLanguage())
-                : localized(QStringLiteral("There is insufficient evidence for the alternative."),
-                            loadLanguage());
-    ui_->interpretationText->setText(text);
+    ui_->interpretationText->setText(
+        localized(reject ? QStringLiteral("The result supports the alternative hypothesis.")
+                         : QStringLiteral("There is insufficient evidence for the alternative."),
+                  loadLanguage()));
 
     ui_->chart->setEmptyMessage(QStringLiteral("AWAITING INPUT"));
     ui_->chart->setPlot(buildCurvePlot(result));
