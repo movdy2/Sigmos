@@ -15,7 +15,8 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 
 ### Fixed
 - Replace the placeholder hypothesis-chart subtitle with the active null model and use concise,
-  statistically accurate decision wording instead of implying an acceptance region.
+  statistically accurate decision wording instead of implying an acceptance region; improve chart-grid
+  contrast for easier reading.
 - Correctly display common comparison, summation, integral and Greek-symbol commands in the plain-text
   bridge used by math previews and reports.
 
