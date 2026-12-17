@@ -37,7 +37,7 @@ bool staysLeftToRight(const QWidget& widget) {
         QStringLiteral("runsTable"),        QStringLiteral("chapterList"),
         QStringLiteral("reportView"),       QStringLiteral("sessionList"),
         QStringLiteral("residualTable"),   QStringLiteral("tablesText"),
-        QStringLiteral("summaryCi"),
+        QStringLiteral("summaryCi"), QStringLiteral("chartSubtitle"),
     };
     return names.contains(widget.objectName());
 }
