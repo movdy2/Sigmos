@@ -36,9 +36,10 @@ public:
     // Command surface used by the window menu bar.
     void runCalculation();
     void importCsv();
-    bool loadCsvFile(const QString& path);
+    bool loadCsvFile(const QString& path, const QString& preferredNumericColumn = QString());
     void loadSampleDataset();
     void loadIrisDataset();
+    void loadPenguinsDataset();
     void resetInputs();
     void exportMarkdown();
 
@@ -72,6 +73,7 @@ private:
 
     CsvParseResult csv_;
     std::vector<int> csvNumericColumns_;
+    QString preferredNumericColumn_;
     int csvColumn_ = -1;
     QString csvFileName_;
     QString datasetLabel_ = QStringLiteral("MANUAL INPUT");

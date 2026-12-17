@@ -906,6 +906,22 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: the bundled score CSV produced no hypothesis report\n";
         return false;
     }
+    hypothesisPage_->loadPenguinsDataset();
+    auto* sampleColumn = hypothesisPage_->findChild<QComboBox*>(QStringLiteral("columnCombo"));
+    auto* sampleCount = hypothesisPage_->findChild<QLabel*>(QStringLiteral("csvN"));
+    auto* sampleMean = hypothesisPage_->findChild<QLabel*>(QStringLiteral("csvMean"));
+    if (sampleColumn == nullptr || sampleCount == nullptr || sampleMean == nullptr ||
+        !sampleColumn->currentText().startsWith(QStringLiteral("body_mass_g")) ||
+        sampleCount->text() != QStringLiteral("342") ||
+        sampleMean->text() != QStringLiteral("4201.7544")) {
+        std::cerr << "sigmos exercise: Palmer Penguins did not select and summarize body mass\n";
+        return false;
+    }
+    hypothesisPage_->runCalculation();
+    if (hypothesisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: the Palmer Penguins sample produced no hypothesis report\n";
+        return false;
+    }
     QTemporaryDir hypothesisFiles;
     if (!hypothesisFiles.isValid()) {
         std::cerr << "sigmos exercise: could not create CSV fixtures\n";

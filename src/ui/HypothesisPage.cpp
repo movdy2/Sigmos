@@ -124,6 +124,7 @@ void HypothesisPage::connectSignals() {
     connect(ui_->btnImport, &QPushButton::clicked, this, &HypothesisPage::importCsv);
     connect(ui_->btnSample, &QPushButton::clicked, this, &HypothesisPage::loadSampleDataset);
     connect(ui_->btnIris, &QPushButton::clicked, this, &HypothesisPage::loadIrisDataset);
+    connect(ui_->btnPenguins, &QPushButton::clicked, this, &HypothesisPage::loadPenguinsDataset);
     connect(ui_->btnExportMd, &QPushButton::clicked, this, &HypothesisPage::exportMarkdown);
     connect(ui_->btnExportCsv, &QPushButton::clicked, this, &HypothesisPage::exportCsv);
     connect(ui_->columnCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
@@ -201,7 +202,7 @@ void HypothesisPage::importCsv() {
 
 void HypothesisPage::loadSampleDataset() {
     const QString path = dataDirectory() + QStringLiteral("/lab04_scores.csv");
-    if (!loadCsvFile(path)) {
+    if (!loadCsvFile(path, QStringLiteral("score"))) {
         emit noticeRequested(QStringLiteral("Could not read %1").arg(path));
         return;
     }
@@ -210,14 +211,23 @@ void HypothesisPage::loadSampleDataset() {
 
 void HypothesisPage::loadIrisDataset() {
     const QString path = sourcesDirectory() + QStringLiteral("/iris.csv");
-    if (!loadCsvFile(path)) {
+    if (!loadCsvFile(path, QStringLiteral("sepal_length"))) {
         emit noticeRequested(QStringLiteral("Could not read the Iris dataset: %1").arg(path));
         return;
     }
     emit noticeRequested(localized(QStringLiteral("Loaded Iris dataset"), loadLanguage()));
 }
 
-bool HypothesisPage::loadCsvFile(const QString& path) {
+void HypothesisPage::loadPenguinsDataset() {
+    const QString path = sourcesDirectory() + QStringLiteral("/penguins.csv");
+    if (!loadCsvFile(path, QStringLiteral("body_mass_g"))) {
+        emit noticeRequested(QStringLiteral("Could not read the Palmer Penguins dataset: %1").arg(path));
+        return;
+    }
+    emit noticeRequested(localized(QStringLiteral("Loaded Palmer Penguins dataset"), loadLanguage()));
+}
+
+bool HypothesisPage::loadCsvFile(const QString& path, const QString& preferredNumericColumn) {
     CsvParseResult parsed;
     if (QFileInfo(path).suffix().compare(QStringLiteral("xlsx"), Qt::CaseInsensitive) == 0) {
         parsed = parseXlsxFile(path);
@@ -244,6 +254,7 @@ bool HypothesisPage::loadCsvFile(const QString& path) {
     }
 
     csv_ = std::move(parsed);
+    preferredNumericColumn_ = preferredNumericColumn;
     csvFileName_ = QFileInfo(path).fileName();
     ui_->fileLabel->setText(QStringLiteral("%1  \u00b7  %2 rows")
                                 .arg(csvFileName_)
@@ -261,7 +272,13 @@ void HypothesisPage::refreshColumnChoices() {
     const QSignalBlocker blocker(ui_->columnCombo);
     ui_->columnCombo->clear();
     csvNumericColumns_.clear();
-    csvColumn_ = scoreColumnIndex(csv_);
+    csvColumn_ = preferredNumericColumn_.isEmpty()
+                     ? scoreColumnIndex(csv_)
+                     : findColumn(csv_, preferredNumericColumn_.toStdString());
+    if (csvColumn_ < 0 || csvColumn_ >= static_cast<int>(csv_.numericCounts.size()) ||
+        csv_.numericCounts[static_cast<std::size_t>(csvColumn_)] <= 0) {
+        csvColumn_ = scoreColumnIndex(csv_);
+    }
     for (std::size_t index = 0; index < csv_.columns.size(); ++index) {
         if (index >= csv_.numericCounts.size() || csv_.numericCounts[index] <= 0) {
             continue;
