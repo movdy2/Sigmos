@@ -97,7 +97,7 @@ void DistributionChart::paintEvent(QPaintEvent*) {
     painter.setClipRect(plot);
 
     // ---- grid -----------------------------------------------------------------
-    painter.setPen(QPen(QColor(80, 73, 69, 110), 1.0));
+    painter.setPen(QPen(QColor(103, 94, 87, 145), 1.0));
     const int firstTick = static_cast<int>(std::ceil(plot_.xMin));
     const int lastTick = static_cast<int>(std::floor(plot_.xMax));
     for (int tick = firstTick; tick <= lastTick; ++tick) {
