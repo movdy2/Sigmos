@@ -910,7 +910,12 @@ bool MainWindow::exercisePages() {
         hypothesisPage_->findChild<QLabel*>(QStringLiteral("chartSubtitle"));
     const auto* interpretation =
         hypothesisPage_->findChild<QLabel*>(QStringLiteral("interpretationText"));
-    if (nullModelLabel == nullptr || interpretation == nullptr ||
+    const bool interpretationIsLocalized =
+        interpretation != nullptr &&
+        (interpretation->text().contains(QStringLiteral("supports the alternative")) ||
+         interpretation->text().contains(QStringLiteral("تدعم النتيجة")) ||
+         interpretation->text().contains(QStringLiteral("تدعم الفرضية")));
+    if (nullModelLabel == nullptr || interpretation == nullptr || !interpretationIsLocalized ||
         !nullModelLabel->text().startsWith(QStringLiteral("H₀: μ = 78.00")) ||
         interpretation->text().contains(QStringLiteral("undefined")) ||
         interpretation->text().contains(QStringLiteral("acceptance region"))) {
