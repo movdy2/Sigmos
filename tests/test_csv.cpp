@@ -247,6 +247,38 @@ void testShippedIrisDataset() {
     CHECK(near(summary.maximum, 7.9));
 }
 
+void testShippedPenguinsDataset() {
+    const std::string path = std::string(SIGMOS_SOURCE_DIR) + "/sources/penguins.csv";
+    std::string text;
+    std::string error;
+    CHECK(sigmos::readTextFile(path, text, error));
+    CHECK(error.empty());
+
+    const sigmos::CsvParseResult data = sigmos::parseCsv(text);
+    CHECK(data.ok);
+    CHECK(data.hasHeader);
+    CHECK(data.dataRows == 344);
+    CHECK(data.columnNames.size() == 8);
+    CHECK(data.columnNames[0] == "species");
+    CHECK(data.columnNames[5] == "body_mass_g");
+    CHECK(data.columnNames[7] == "year");
+
+    const int column = sigmos::findColumn(data, "body_mass_g");
+    CHECK(column == 5);
+    if (column < 0 || column >= static_cast<int>(data.columns.size()) ||
+        column >= static_cast<int>(data.numericCounts.size())) {
+        return;
+    }
+    CHECK(data.numericCounts[static_cast<std::size_t>(column)] == 342);
+    const sigmos::SampleSummary summary =
+        sigmos::summarize(data.columns[static_cast<std::size_t>(column)]);
+    CHECK(summary.ok);
+    CHECK(summary.count == 342);
+    CHECK(near(summary.mean, 4201.754385964912, 1e-9));
+    CHECK(near(summary.minimum, 2700.0));
+    CHECK(near(summary.maximum, 6300.0));
+}
+
 void testShippedLab04Dataset() {
     const std::string path = std::string(SIGMOS_SOURCE_DIR) + "/data/lab04_scores.csv";
     std::string text;
@@ -287,6 +319,7 @@ int main() {
     testQuotesBomAndComments();
     testSkippedCellsAndFailures();
     testShippedIrisDataset();
+    testShippedPenguinsDataset();
     testShippedLab04Dataset();
     testLogicalRecordsAndDelimiterDetection();
     testMalformedQuotes();

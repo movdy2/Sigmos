@@ -39,7 +39,8 @@ summarizing a selected measure.
   https://github.com/allisonhorst/palmerpenguins/blob/156daa4301838d9fdcc5b018b29b9149bf975552/inst/extdata/penguins.csv
 - **Retrieved:** 2026-12-12.
 
-In the Hypothesis CSV panel, import this file and select `body_mass_g` (grams) from the numeric
-column selector. Results describe a specific archipelago and period; they are not a random worldwide
-sample and should not be interpreted as causal or global claims. Species, island and sex are
-categorical labels, not numeric measurements.
+Use **LOAD PENGUINS** in the Hypothesis CSV panel to load this file; `body_mass_g` (grams) is
+selected by default, and other numeric measurements are available in the column selector. Results
+describe a specific archipelago and period; they are not a random worldwide sample and should not be
+interpreted as causal or global claims. Species, island and sex are categorical labels, not numeric
+measurements.
