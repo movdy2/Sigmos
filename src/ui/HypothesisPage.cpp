@@ -542,9 +542,8 @@ void HypothesisPage::publish(const TestResult& result) {
 
     QString text;
     text += nullHypothesis + QLatin1Char('\n') + alternativeHypothesis + QLatin1Char('\n');
-    text += QStringLiteral("p = %1 %2 \u03b1 = %3 \u00b7 %4\n")
-                .arg(pText, reject ? QStringLiteral("<") : QStringLiteral("\u2265"), alphaText,
-                     verdict);
+    text += QStringLiteral("p = %1 %2 \u03b1 = %3\n")
+                .arg(pText, reject ? QStringLiteral("<") : QStringLiteral("\u2265"), alphaText);
     text += reject
                 ? localized(QStringLiteral("The result supports the alternative hypothesis."),
                             loadLanguage())
