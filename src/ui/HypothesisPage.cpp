@@ -52,18 +52,6 @@ QString statisticSymbol(TestKind kind) {
     return QString::fromLatin1(statisticName(kind));
 }
 
-QString tailSymbol(Tail tail) {
-    switch (tail) {
-    case Tail::LeftTailed:
-        return QStringLiteral("<");
-    case Tail::RightTailed:
-        return QStringLiteral(">");
-    case Tail::TwoTailed:
-        break;
-    }
-    return QStringLiteral("\u2260");
-}
-
 } // namespace
 
 HypothesisPage::HypothesisPage(QWidget* parent) : QWidget(parent), ui_(new Ui::HypothesisPage) {
@@ -124,6 +112,7 @@ void HypothesisPage::connectSignals() {
     connect(ui_->btnImport, &QPushButton::clicked, this, &HypothesisPage::importCsv);
     connect(ui_->btnSample, &QPushButton::clicked, this, &HypothesisPage::loadSampleDataset);
     connect(ui_->btnIris, &QPushButton::clicked, this, &HypothesisPage::loadIrisDataset);
+    connect(ui_->btnPenguins, &QPushButton::clicked, this, &HypothesisPage::loadPenguinsDataset);
     connect(ui_->btnExportMd, &QPushButton::clicked, this, &HypothesisPage::exportMarkdown);
     connect(ui_->btnExportCsv, &QPushButton::clicked, this, &HypothesisPage::exportCsv);
     connect(ui_->columnCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
@@ -201,7 +190,7 @@ void HypothesisPage::importCsv() {
 
 void HypothesisPage::loadSampleDataset() {
     const QString path = dataDirectory() + QStringLiteral("/lab04_scores.csv");
-    if (!loadCsvFile(path)) {
+    if (!loadCsvFile(path, QStringLiteral("score"))) {
         emit noticeRequested(QStringLiteral("Could not read %1").arg(path));
         return;
     }
@@ -210,14 +199,23 @@ void HypothesisPage::loadSampleDataset() {
 
 void HypothesisPage::loadIrisDataset() {
     const QString path = sourcesDirectory() + QStringLiteral("/iris.csv");
-    if (!loadCsvFile(path)) {
+    if (!loadCsvFile(path, QStringLiteral("sepal_length"))) {
         emit noticeRequested(QStringLiteral("Could not read the Iris dataset: %1").arg(path));
         return;
     }
     emit noticeRequested(localized(QStringLiteral("Loaded Iris dataset"), loadLanguage()));
 }
 
-bool HypothesisPage::loadCsvFile(const QString& path) {
+void HypothesisPage::loadPenguinsDataset() {
+    const QString path = sourcesDirectory() + QStringLiteral("/penguins.csv");
+    if (!loadCsvFile(path, QStringLiteral("body_mass_g"))) {
+        emit noticeRequested(QStringLiteral("Could not read the Palmer Penguins dataset: %1").arg(path));
+        return;
+    }
+    emit noticeRequested(localized(QStringLiteral("Loaded Palmer Penguins dataset"), loadLanguage()));
+}
+
+bool HypothesisPage::loadCsvFile(const QString& path, const QString& preferredNumericColumn) {
     CsvParseResult parsed;
     if (QFileInfo(path).suffix().compare(QStringLiteral("xlsx"), Qt::CaseInsensitive) == 0) {
         parsed = parseXlsxFile(path);
@@ -244,6 +242,7 @@ bool HypothesisPage::loadCsvFile(const QString& path) {
     }
 
     csv_ = std::move(parsed);
+    preferredNumericColumn_ = preferredNumericColumn;
     csvFileName_ = QFileInfo(path).fileName();
     ui_->fileLabel->setText(QStringLiteral("%1  \u00b7  %2 rows")
                                 .arg(csvFileName_)
@@ -261,7 +260,13 @@ void HypothesisPage::refreshColumnChoices() {
     const QSignalBlocker blocker(ui_->columnCombo);
     ui_->columnCombo->clear();
     csvNumericColumns_.clear();
-    csvColumn_ = scoreColumnIndex(csv_);
+    csvColumn_ = preferredNumericColumn_.isEmpty()
+                     ? scoreColumnIndex(csv_)
+                     : findColumn(csv_, preferredNumericColumn_.toStdString());
+    if (csvColumn_ < 0 || csvColumn_ >= static_cast<int>(csv_.numericCounts.size()) ||
+        csv_.numericCounts[static_cast<std::size_t>(csvColumn_)] <= 0) {
+        csvColumn_ = scoreColumnIndex(csv_);
+    }
     for (std::size_t index = 0; index < csv_.columns.size(); ++index) {
         if (index >= csv_.numericCounts.size() || csv_.numericCounts[index] <= 0) {
             continue;
@@ -429,6 +434,7 @@ void HypothesisPage::clearReadout() {
     ui_->pCaption->setText(QStringLiteral("run the test to fill the register"));
     ui_->interpretationText->clear();
     ui_->distTag->setText(QStringLiteral("STUDENT t"));
+    ui_->chartSubtitle->setText(QStringLiteral("H₀: μ = μ₀"));
 }
 
 void HypothesisPage::publishInvalid(const TestResult& result) {
@@ -513,36 +519,14 @@ void HypothesisPage::publish(const TestResult& result) {
                                     .arg(QString::fromStdString(Format::integer(result.df)))
                               : QStringLiteral("STANDARD NORMAL Z"));
 
-    const QString nullHypothesis =
-        QStringLiteral("H\u2080: \u03bc %1 %2").arg(tailSymbol(result.tail), number(result.nullMean, 2));
-    const QString alphaText = number(result.alpha, 2);
+    const QString nullHypothesis = QStringLiteral("H\u2080: \u03bc = %1")
+                                       .arg(number(result.nullMean, 2));
     const QString pText = QString::fromStdString(Format::pValue(result.pValue));
-
-    QString text;
-    text += QStringLiteral("%1\n").arg(nullHypothesis);
-    text += QStringLiteral("Test: %1-test (%2) on n = %3, x\u0304 = %4, %5 = %6\n")
-                .arg(symbol, tails, QString::fromStdString(Format::integer(result.n)),
-                     number(result.mean),
-                     result.kind == TestKind::TTest ? QStringLiteral("s") : QStringLiteral("\u03c3"),
-                     number(result.spread));
-    text += QStringLiteral("Standard error SE = %1/%2%3 = %4\n")
-                .arg(result.kind == TestKind::TTest ? QStringLiteral("s") : QStringLiteral("\u03c3"),
-                     QStringLiteral("\u221a"), QString::number(result.n, 'g', 3),
-                     number(result.standardError));
-    text += QStringLiteral("Statistic %1 = (x\u0304 \u2212 \u03bc\u2080)/SE = %2; critical value %3\n")
-                .arg(symbol, number(result.statistic), number(result.criticalValue));
-    text += QStringLiteral("p = %1 %2 \u03b1 = %3 \u2192 %4\n")
-                .arg(pText, reject ? QStringLiteral("<") : QStringLiteral("\u2265"), alphaText, verdict);
-    text += QStringLiteral("Confidence interval: x\u0304 \u00b1 %1 \u00b7 SE = [%2, %3]\n")
-                .arg(number(result.criticalValue), number(result.ciLower), number(result.ciUpper));
-    text += reject
-                ? QStringLiteral("The sample mean is far enough from \u03bc\u2080 = %1 to fall in the "
-                                 "rejection region: the difference is statistically significant.")
-                      .arg(number(result.nullMean, 2))
-                : QStringLiteral("The sample mean stays inside the acceptance region around "
-                                 "\u03bc\u2080 = %1: the data do not contradict H\u2080.")
-                      .arg(number(result.nullMean, 2));
-    ui_->interpretationText->setText(text);
+    ui_->chartSubtitle->setText(nullHypothesis);
+    ui_->interpretationText->setText(
+        localized(reject ? QStringLiteral("The result supports the alternative hypothesis.")
+                         : QStringLiteral("There is insufficient evidence for the alternative."),
+                  loadLanguage()));
 
     ui_->chart->setEmptyMessage(QStringLiteral("AWAITING INPUT"));
     ui_->chart->setPlot(buildCurvePlot(result));

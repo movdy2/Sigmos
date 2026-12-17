@@ -14,7 +14,7 @@ sqlite3 samples.db 'SELECT species, AVG(body_mass_g) FROM penguins GROUP BY spec
 ```
 
 The app's data-import panel currently imports CSV/TSV and `.xlsx` files; it does not execute `.sql`
-scripts or import SQLite databases directly. To analyze Palmer Penguins in the app, use Import Data
-and select `sources/penguins.csv`, then choose `body_mass_g` (or another numeric measurement) in the
-column selector. Missing cells in the SQL copy are SQL
-`NULL`; the CSV uses `NA`.
+scripts or import SQLite databases directly. To analyze Palmer Penguins in the app, choose **LOAD
+PENGUINS** on the Hypothesis page; `body_mass_g` is selected automatically and other numeric columns
+are available. You can also use Import Data to load `sources/penguins.csv`. Missing cells in the SQL
+copy are `NULL`; the CSV uses `NA`.

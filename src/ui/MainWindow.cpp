@@ -906,6 +906,38 @@ bool MainWindow::exercisePages() {
         std::cerr << "sigmos exercise: the bundled score CSV produced no hypothesis report\n";
         return false;
     }
+    const auto* nullModelLabel =
+        hypothesisPage_->findChild<QLabel*>(QStringLiteral("chartSubtitle"));
+    const auto* interpretation =
+        hypothesisPage_->findChild<QLabel*>(QStringLiteral("interpretationText"));
+    const bool interpretationIsLocalized =
+        interpretation != nullptr &&
+        (interpretation->text().contains(QStringLiteral("supports the alternative")) ||
+         interpretation->text().contains(QStringLiteral("تدعم النتيجة")) ||
+         interpretation->text().contains(QStringLiteral("تدعم الفرضية")));
+    if (nullModelLabel == nullptr || interpretation == nullptr || !interpretationIsLocalized ||
+        !nullModelLabel->text().startsWith(QStringLiteral("H₀: μ = 78.00")) ||
+        interpretation->text().contains(QStringLiteral("undefined")) ||
+        interpretation->text().contains(QStringLiteral("acceptance region"))) {
+        std::cerr << "sigmos exercise: the hypothesis chart or interpretation is malformed\n";
+        return false;
+    }
+    hypothesisPage_->loadPenguinsDataset();
+    auto* sampleColumn = hypothesisPage_->findChild<QComboBox*>(QStringLiteral("columnCombo"));
+    auto* sampleCount = hypothesisPage_->findChild<QLabel*>(QStringLiteral("csvN"));
+    auto* csvMeanValue = hypothesisPage_->findChild<QLabel*>(QStringLiteral("csvMean"));
+    if (sampleColumn == nullptr || sampleCount == nullptr || csvMeanValue == nullptr ||
+        !sampleColumn->currentText().startsWith(QStringLiteral("body_mass_g")) ||
+        sampleCount->text() != QStringLiteral("342") ||
+        csvMeanValue->text() != QStringLiteral("4201.7544")) {
+        std::cerr << "sigmos exercise: Palmer Penguins did not select and summarize body mass\n";
+        return false;
+    }
+    hypothesisPage_->runCalculation();
+    if (hypothesisPage_->exportDocument().isEmpty()) {
+        std::cerr << "sigmos exercise: the Palmer Penguins sample produced no hypothesis report\n";
+        return false;
+    }
     QTemporaryDir hypothesisFiles;
     if (!hypothesisFiles.isValid()) {
         std::cerr << "sigmos exercise: could not create CSV fixtures\n";
