@@ -28,6 +28,8 @@ public:
 
     void refreshRuns();
     void refreshFileList();
+    /// Rebuilds the empty-list hint after the workbench language changes.
+    void retranslateEmptyState();
     void refreshReport();
 
     void removeSelectedRun();

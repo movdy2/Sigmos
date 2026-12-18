@@ -492,6 +492,9 @@ void MainWindow::setLanguage(sigmos::Language language) {
     language_ = language;
     applyLanguage(*this, language_);
     saveLanguage(language_);
+    if (sessionPage_ != nullptr) {
+        sessionPage_->retranslateEmptyState();
+    }
 
     // The action always names the language it switches to, so it is set after the walk.
     const sigmos::Language other = language_ == sigmos::Language::Arabic

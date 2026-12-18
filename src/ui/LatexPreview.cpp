@@ -189,6 +189,19 @@ QFont mathFont(const QFont& base, qreal scale, bool italic) {
 
 Metrics measureRow(const QFont& base, const Row& row, qreal scale);
 
+struct FractionLayout {
+    Metrics numerator;
+    Metrics denominator;
+    qreal width = 0.0;
+    qreal ascent = 0.0;
+    qreal descent = 0.0;
+    qreal gap = 0.0;
+    qreal barThickness = 0.0;
+};
+
+FractionLayout measureFraction(const QFont& base, const Item& item, qreal scale);
+qreal radicalSymbolWidth(const QFont& base, qreal scale);
+
 Metrics measureItem(const QFont& base, const Item& item, qreal scale) {
     const QFontMetricsF metrics(mathFont(base, scale, false));
     Metrics result;
@@ -206,18 +219,21 @@ Metrics measureItem(const QFont& base, const Item& item, qreal scale) {
         result.descent = metrics.descent();
         return result;
     case Item::Kind::Fraction: {
-        const Metrics above = measureRow(base, item.above, scale * 0.92);
-        const Metrics below = measureRow(base, item.below, scale * 0.92);
-        result.width = std::max(above.width, below.width) + 10.0 * scale;
-        result.ascent = above.ascent + above.descent + 4.0 * scale;
-        result.descent = below.ascent + below.descent + 4.0 * scale;
+        const FractionLayout layout = measureFraction(base, item, scale);
+        result.width = layout.width;
+        result.ascent = layout.ascent;
+        result.descent = layout.descent;
         return result;
     }
     case Item::Kind::Radical: {
         const Metrics body = measureRow(base, item.above, scale);
-        result.width = body.width + 12.0 * scale;
-        result.ascent = body.ascent + 4.0 * scale;
-        result.descent = body.descent;
+        const QFontMetricsF rootMetrics(mathFont(base, scale, false));
+        const qreal rootWidth = radicalSymbolWidth(base, scale);
+        const qreal gap = std::max<qreal>(1.0, scale * 0.6);
+        const qreal overhang = std::max<qreal>(1.0, scale);
+        result.width = rootWidth + gap + body.width + overhang;
+        result.ascent = std::max(body.ascent + 2.0 * scale, rootMetrics.ascent());
+        result.descent = std::max(body.descent, rootMetrics.descent());
         return result;
     }
     case Item::Kind::Superscript:
@@ -225,11 +241,13 @@ Metrics measureItem(const QFont& base, const Item& item, qreal scale) {
         const Metrics script = measureRow(base, item.above, scale * 0.7);
         result.width = script.width + 2.0 * scale;
         if (item.kind == Item::Kind::Superscript) {
-            result.ascent = metrics.ascent() + script.ascent * 0.6;
-            result.descent = metrics.descent();
+            const qreal offset = metrics.ascent() * 0.55;
+            result.ascent = std::max(metrics.ascent(), offset + script.ascent);
+            result.descent = std::max(metrics.descent(), script.descent - offset);
         } else {
-            result.ascent = metrics.ascent();
-            result.descent = metrics.descent() + script.ascent * 0.6;
+            const qreal offset = metrics.descent() + 2.0 * scale;
+            result.ascent = std::max(metrics.ascent(), script.ascent - offset);
+            result.descent = std::max(metrics.descent(), offset + script.descent);
         }
         return result;
     }
@@ -255,6 +273,26 @@ Metrics measureRow(const QFont& base, const Row& row, qreal scale) {
     return result;
 }
 
+FractionLayout measureFraction(const QFont& base, const Item& item, qreal scale) {
+    FractionLayout layout;
+    layout.numerator = measureRow(base, item.above, scale * 0.92);
+    layout.denominator = measureRow(base, item.below, scale * 0.92);
+    layout.width = std::max(layout.numerator.width, layout.denominator.width) + 10.0 * scale;
+    layout.gap = 2.0 * scale;
+    layout.barThickness = std::max<qreal>(1.0, 1.4 * scale);
+
+    const qreal height = layout.numerator.ascent + layout.numerator.descent +
+                         layout.denominator.ascent + layout.denominator.descent +
+                         2.0 * layout.gap + layout.barThickness;
+    layout.ascent = height / 2.0;
+    layout.descent = height - layout.ascent;
+    return layout;
+}
+
+qreal radicalSymbolWidth(const QFont& base, qreal scale) {
+    return QFontMetricsF(mathFont(base, scale, false)).horizontalAdvance(QStringLiteral("√"));
+}
+
 qreal drawRow(QPainter& painter, const QFont& base, const Row& row, qreal x, qreal baseline,
               qreal scale);
 
@@ -270,45 +308,62 @@ qreal drawItem(QPainter& painter, const QFont& base, const Item& item, qreal x, 
         return measureItem(base, item, scale).width;
     }
     case Item::Kind::Fraction: {
-        const Metrics above = measureRow(base, item.above, scale * 0.92);
-        const Metrics below = measureRow(base, item.below, scale * 0.92);
-        const Metrics whole = measureItem(base, item, scale);
-        const qreal barY = baseline - above.descent - 2.0 * scale;
-        const qreal aboveCentre = x + whole.width / 2.0 - above.width / 2.0;
-        const qreal belowCentre = x + whole.width / 2.0 - below.width / 2.0;
-        drawRow(painter, base, item.above, aboveCentre, barY - 2.0 * scale, scale * 0.92);
-        drawRow(painter, base, item.below, belowCentre, barY + below.ascent + 2.0 * scale,
-                scale * 0.92);
-        painter.setPen(QPen(painter.pen().color(), std::max(1.0, scale * 1.4)));
-        painter.drawLine(QPointF(x + 3.0 * scale, barY), QPointF(x + whole.width - 3.0 * scale, barY));
-        return whole.width;
+        const FractionLayout layout = measureFraction(base, item, scale);
+        const qreal top = baseline - layout.ascent;
+        const qreal numeratorHeight = layout.numerator.ascent + layout.numerator.descent;
+        const qreal numeratorBaseline = top + layout.numerator.ascent;
+        const qreal barY = top + numeratorHeight + layout.gap + layout.barThickness / 2.0;
+        const qreal denominatorBaseline = barY + layout.barThickness / 2.0 + layout.gap +
+                                         layout.denominator.ascent;
+        const qreal numeratorX = x + layout.width / 2.0 - layout.numerator.width / 2.0;
+        const qreal denominatorX = x + layout.width / 2.0 - layout.denominator.width / 2.0;
+
+        painter.save();
+        drawRow(painter, base, item.above, numeratorX, numeratorBaseline, scale * 0.92);
+        drawRow(painter, base, item.below, denominatorX, denominatorBaseline, scale * 0.92);
+        painter.setPen(QPen(painter.pen().color(), layout.barThickness));
+        painter.drawLine(QPointF(x + 3.0 * scale, barY),
+                         QPointF(x + layout.width - 3.0 * scale, barY));
+        painter.restore();
+        return layout.width;
     }
     case Item::Kind::Radical: {
         const Metrics whole = measureItem(base, item, scale);
         const Metrics body = measureRow(base, item.above, scale);
+        const qreal rootWidth = radicalSymbolWidth(base, scale);
+        const qreal gap = std::max<qreal>(1.0, scale * 0.6);
+        const qreal overhang = std::max<qreal>(1.0, scale);
+        const qreal bodyX = x + rootWidth + gap;
+
+        painter.save();
         painter.setFont(mathFont(base, scale, false));
-        const qreal hookWidth = 10.0 * scale;
         painter.drawText(QPointF(x, baseline), QStringLiteral("√"));
-        drawRow(painter, base, item.above, x + hookWidth, baseline, scale);
+        drawRow(painter, base, item.above, bodyX, baseline, scale);
         painter.setPen(QPen(painter.pen().color(), std::max(1.0, scale * 1.2)));
         const qreal lineY = baseline - body.ascent - 1.5 * scale;
-        painter.drawLine(QPointF(x + hookWidth * 0.75, lineY),
-                         QPointF(x + whole.width, lineY));
+        painter.drawLine(QPointF(x + rootWidth * 0.72, lineY),
+                         QPointF(bodyX + body.width + overhang, lineY));
+        painter.restore();
         return whole.width;
     }
     case Item::Kind::Superscript:
     case Item::Kind::Subscript: {
         const Metrics whole = measureItem(base, item, scale);
         const QFontMetricsF metrics(mathFont(base, scale, false));
-        const qreal scriptBaseline = item.kind == Item::Kind::Superscript
-                                         ? baseline - metrics.ascent() * 0.55
-                                         : baseline + metrics.descent() + 2.0 * scale;
+        const qreal offset = item.kind == Item::Kind::Superscript
+                                 ? metrics.ascent() * 0.55
+                                 : metrics.descent() + 2.0 * scale;
+        const qreal scriptBaseline = item.kind == Item::Kind::Superscript ? baseline - offset
+                                                                           : baseline + offset;
+        painter.save();
         drawRow(painter, base, item.above, x + 1.0 * scale, scriptBaseline, scale * 0.7);
+        painter.restore();
         return whole.width;
     }
     case Item::Kind::Accent: {
         const Metrics whole = measureItem(base, item, scale);
         const Metrics body = measureRow(base, item.above, scale);
+        painter.save();
         drawRow(painter, base, item.above, x, baseline, scale);
         painter.setPen(QPen(painter.pen().color(), std::max(1.0, scale * 1.2)));
         const qreal y = baseline - body.ascent - 2.0 * scale;
@@ -326,6 +381,7 @@ qreal drawItem(QPainter& painter, const QFont& base, const Item& item, qreal x, 
             painter.drawLine(QPointF(x + whole.width, y + scale),
                              QPointF(x + whole.width - 3.0 * scale, y + 2.0 * scale));
         }
+        painter.restore();
         return whole.width;
     }
     }

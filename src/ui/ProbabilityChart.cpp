@@ -232,14 +232,14 @@ void ProbabilityChart::paintContinuous(QPainter& painter, const QRectF& plot) co
         painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()));
     }
 
-    painter.setClipping(false);
+    painter.restore();
 
     // Tick labels.
     painter.setFont(monoFont(7.6));
     painter.setPen(Palette::muted());
-    for (int tick = firstTick; tick <= lastTick; ++tick) {
-        const QRectF label(mapX(tick) - 16.0, plot.bottom() + 4.0, 32.0, 14.0);
-        painter.drawText(label, Qt::AlignHCenter | Qt::AlignTop, QString::number(tick));
+    for (double tick = firstTick; tick <= lastTick + tickStep * 1e-9; tick += tickStep) {
+        const QRectF label(mapX(tick) - 22.0, plot.bottom() + 4.0, 44.0, 14.0);
+        painter.drawText(label, Qt::AlignHCenter | Qt::AlignTop, QString::number(tick, 'g', 4));
     }
 
     if (hasMarker_) {
@@ -287,7 +287,7 @@ void ProbabilityChart::paintDiscrete(QPainter& painter, const QRectF& plot) cons
         painter.drawRect(bar);
     }
 
-    painter.setClipping(false);
+    painter.restore();
 
     painter.setFont(monoFont(7.6));
     painter.setPen(Palette::muted());
