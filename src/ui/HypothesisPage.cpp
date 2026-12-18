@@ -430,6 +430,17 @@ void HypothesisPage::clearReadout() {
                           ui_->summaryNull, ui_->summarySe, ui_->summaryCi, ui_->effectLabel}) {
         label->setText(dash);
     }
+    ui_->lcdN->setText(QStringLiteral("n = %1").arg(dash));
+    ui_->lcdTest->setText(QStringLiteral("test = %1").arg(dash));
+    ui_->lcdStat->setText(QStringLiteral("statistic = %1").arg(dash));
+    ui_->lcdDf->setText(QStringLiteral("df = %1").arg(dash));
+    ui_->lcdSe->setText(QStringLiteral("SE = %1").arg(dash));
+    ui_->lcdCrit->setText(QStringLiteral("critical = %1").arg(dash));
+    ui_->lcdCiLow->setText(QStringLiteral("CI lower = %1").arg(dash));
+    ui_->lcdCiHigh->setText(QStringLiteral("CI upper = %1").arg(dash));
+    ui_->lcdMargin->setText(QStringLiteral("margin = %1").arg(dash));
+    ui_->lcdDiff->setText(QStringLiteral("difference = %1").arg(dash));
+    ui_->lcdEffect->setText(QStringLiteral("effect d = %1").arg(dash));
     ui_->pValue->setText(dash);
     ui_->pCaption->setText(QStringLiteral("run the test to fill the register"));
     ui_->interpretationText->clear();
@@ -474,7 +485,8 @@ void HypothesisPage::publish(const TestResult& result) {
         QString::fromStdString(Latex::toPlainText(equation.toStdString())));
     testEquationPreview_->setToolTip(QString::fromStdString(Latex::toPlainText(equation.toStdString())));
 
-    ui_->lcdN->setText(QString::fromStdString(Format::integer(result.n)));
+    ui_->lcdN->setText(QStringLiteral("n = %1")
+                           .arg(QString::fromStdString(Format::integer(result.n))));
     ui_->lcdTest->setText(QStringLiteral("%1-test \u00b7 %2")
                               .arg(symbol.toUpper(), tails));
     ui_->lcdStat->setText(QStringLiteral("%1 = %2").arg(symbol, number(result.statistic)));
@@ -482,12 +494,13 @@ void HypothesisPage::publish(const TestResult& result) {
                             ? QStringLiteral("df = %1").arg(number(result.df, 0))
                             : QStringLiteral("df = \u221e"));
     ui_->lcdSe->setText(QStringLiteral("SE = %1").arg(number(result.standardError)));
-    ui_->lcdCrit->setText(QStringLiteral("\u00b1%1").arg(number(result.criticalValue)));
-    ui_->lcdCiLow->setText(number(result.ciLower));
-    ui_->lcdCiHigh->setText(number(result.ciUpper));
-    ui_->lcdMargin->setText(number(result.marginOfError));
-    ui_->lcdDiff->setText(QString::fromStdString(Format::signedFixed(result.difference)));
-    ui_->lcdEffect->setText(QStringLiteral("d = %1").arg(number(result.effectSize)));
+    ui_->lcdCrit->setText(QStringLiteral("critical = \u00b1%1").arg(number(result.criticalValue)));
+    ui_->lcdCiLow->setText(QStringLiteral("CI lower = %1").arg(number(result.ciLower)));
+    ui_->lcdCiHigh->setText(QStringLiteral("CI upper = %1").arg(number(result.ciUpper)));
+    ui_->lcdMargin->setText(QStringLiteral("margin = %1").arg(number(result.marginOfError)));
+    ui_->lcdDiff->setText(QStringLiteral("difference = %1")
+                              .arg(QString::fromStdString(Format::signedFixed(result.difference))));
+    ui_->lcdEffect->setText(QStringLiteral("effect d = %1").arg(number(result.effectSize)));
 
     ui_->pValue->setText(QString::fromStdString(Format::pValue(result.pValue)));
     ui_->pCaption->setText(QStringLiteral("P(%1 %2 %3) \u00b7 %4")
