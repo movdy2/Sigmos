@@ -173,6 +173,8 @@ const std::vector<Translation>& table() {
      "استيراد البيانات…"},
     {"ONE SAMPLE",
      "عينة واحدة"},
+    {"H₀: μ = μ₀",
+     "فرضية العدم: H₀: μ = μ₀"},
     {"LOAD LAB 04",
      "تحميل بيانات المختبر 04"},
     {"LOAD IRIS DATA",
