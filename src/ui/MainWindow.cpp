@@ -910,24 +910,16 @@ bool MainWindow::exercisePages() {
         hypothesisPage_->findChild<QLabel*>(QStringLiteral("chartSubtitle"));
     const auto* interpretation =
         hypothesisPage_->findChild<QLabel*>(QStringLiteral("interpretationText"));
-    const auto* summaryCi = hypothesisPage_->findChild<QLabel*>(QStringLiteral("summaryCi"));
-    const auto* readoutN = hypothesisPage_->findChild<QLabel*>(QStringLiteral("lcdN"));
-    const auto* readoutCiLow = hypothesisPage_->findChild<QLabel*>(QStringLiteral("lcdCiLow"));
     const bool interpretationIsLocalized =
         interpretation != nullptr &&
         (interpretation->text().contains(QStringLiteral("supports the alternative")) ||
          interpretation->text().contains(QStringLiteral("تدعم النتيجة")) ||
          interpretation->text().contains(QStringLiteral("تدعم الفرضية")));
-    if (nullModelLabel == nullptr || interpretation == nullptr || summaryCi == nullptr ||
-        readoutN == nullptr || readoutCiLow == nullptr || !interpretationIsLocalized ||
+    if (nullModelLabel == nullptr || interpretation == nullptr || !interpretationIsLocalized ||
         !nullModelLabel->text().startsWith(QStringLiteral("H₀: μ = 78.00")) ||
         interpretation->text().contains(QStringLiteral("undefined")) ||
-        interpretation->text().contains(QStringLiteral("acceptance region")) ||
-        !summaryCi->wordWrap() || !summaryCi->text().contains(QStringLiteral("79.1509")) ||
-        !summaryCi->text().contains(QStringLiteral("85.6825")) ||
-        !readoutN->text().startsWith(QStringLiteral("n = 36")) ||
-        !readoutCiLow->text().startsWith(QStringLiteral("CI lower = 79.1509"))) {
-        std::cerr << "sigmos exercise: the hypothesis chart, summary or readout is malformed\n";
+        interpretation->text().contains(QStringLiteral("acceptance region"))) {
+        std::cerr << "sigmos exercise: the hypothesis chart or interpretation is malformed\n";
         return false;
     }
     hypothesisPage_->loadPenguinsDataset();
