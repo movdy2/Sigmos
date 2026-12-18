@@ -85,25 +85,8 @@
        </widget>
       </item>
       <item>
-       <widget class="QScrollArea" name="pagesScrollArea">
-        <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
-        <property name="widgetResizable"><bool>true</bool></property>
-        <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAsNeeded</enum></property>
-        <property name="verticalScrollBarPolicy"><enum>Qt::ScrollBarAsNeeded</enum></property>
-        <widget class="QWidget" name="pagesViewport">
-         <layout class="QVBoxLayout" name="pagesViewportLayout">
-          <property name="spacing"><number>0</number></property>
-          <property name="leftMargin"><number>0</number></property>
-          <property name="topMargin"><number>0</number></property>
-          <property name="rightMargin"><number>0</number></property>
-          <property name="bottomMargin"><number>0</number></property>
-          <item>
-           <widget class="QStackedWidget" name="pages">
-            <property name="currentIndex"><number>0</number></property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
+       <widget class="QStackedWidget" name="pages">
+        <property name="currentIndex"><number>0</number></property>
        </widget>
       </item>
      </layout>
