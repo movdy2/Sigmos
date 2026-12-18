@@ -90,6 +90,8 @@ QString chapterRowLabel(const StudyChapter& chapter) {
 
 StudyHubPage::StudyHubPage(QWidget* parent) : QWidget(parent), ui_(new Ui::StudyHubPage) {
     ui_->setupUi(this);
+    ui_->chapterList->setTextElideMode(Qt::ElideRight);
+    ui_->chapterList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
     solverEquationPreview_ = new LatexPreview(ui_->solverPanel);
     solverEquationPreview_->setObjectName(QStringLiteral("solverEquationPreview"));
@@ -379,7 +381,9 @@ void StudyHubPage::populateChapters() {
     ui_->chapterList->clear();
     visibleChapters_ = searchChapters(chapters_, ui_->searchEdit->text().toStdString());
     for (const StudyChapter* chapter : visibleChapters_) {
-        ui_->chapterList->addItem(chapterRowLabel(*chapter));
+        const QString title = chapterRowLabel(*chapter);
+        auto* item = new QListWidgetItem(title, ui_->chapterList);
+        item->setToolTip(title);
     }
     ui_->chapterCount->setText(
         QStringLiteral("%1 of %2 chapters")
