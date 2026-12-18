@@ -5,16 +5,6 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 
 ## [Unreleased]
 
-### Improved
-- Render chapter formulas, selected solver equations and live one-sample test statistics with the
-  native LaTeX preview; show solved values as equations and keep long formulas fitted to their cards.
-- Improve the native math renderer's Greek and operator glyphs so supported commands display symbols
-  instead of leaking command names.
-
-### Fixed
-- Correctly display common comparison, summation, integral and Greek-symbol commands in the plain-text
-  bridge used by math previews and reports.
-
 ## [0.4.0]
 
 ### Follow-up update (release tag remains v0.4.0)
@@ -27,6 +17,12 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 - Polish one-sample hypothesis testing: add the Palmer Penguins sample, keep confidence-interval
   bounds visible, clarify calculation readouts, localize the default null-model label, and improve
   chart-grid contrast and hypothesis wording.
+- Polish the Probability Lab register labels and distribution subtitle; align x-axis labels with the
+  chart grid and restore painter state after clipped drawing.
+- Apply consistent navigation and action-button styles, and make the native math preview handle
+  fractions, roots, scripts and common Greek/operator glyphs cleanly across study and solver views.
+- Convert scientific-notation exponents into grouped LaTeX powers, including negative exponents,
+  with regression coverage.
 
 ### Improved
 - Separate textbook-linked formulas from revision-only formulas while keeping both in the solver.
