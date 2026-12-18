@@ -445,7 +445,7 @@ void HypothesisPage::clearReadout() {
     ui_->pCaption->setText(QStringLiteral("run the test to fill the register"));
     ui_->interpretationText->clear();
     ui_->distTag->setText(QStringLiteral("STUDENT t"));
-    ui_->chartSubtitle->setText(QStringLiteral("H₀: μ = μ₀"));
+    ui_->chartSubtitle->setText(localized(QStringLiteral("H₀: μ = μ₀"), loadLanguage()));
 }
 
 void HypothesisPage::publishInvalid(const TestResult& result) {
