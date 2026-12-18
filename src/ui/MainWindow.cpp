@@ -28,8 +28,6 @@
 #include <QComboBox>
 #include <QCloseEvent>
 #include <QButtonGroup>
-#include <QBoxLayout>
-#include <QFrame>
 #include <QIcon>
 #include <QColor>
 #include <QPainter>
@@ -94,18 +92,6 @@ QIcon navGlyph(const QString& path) {
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new Ui::MainWindow) {
     ui_->setupUi(this);
-    if (auto* bodyLayout = qobject_cast<QBoxLayout*>(ui_->pages->parentWidget()->layout())) {
-        const int pagesIndex = bodyLayout->indexOf(ui_->pages);
-        auto* pageScroll = new QScrollArea(ui_->pages->parentWidget());
-        pageScroll->setObjectName(QStringLiteral("pagesScrollArea"));
-        pageScroll->setFrameShape(QFrame::NoFrame);
-        pageScroll->setWidgetResizable(true);
-        pageScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        pageScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        bodyLayout->removeWidget(ui_->pages);
-        pageScroll->setWidget(ui_->pages);
-        bodyLayout->insertWidget(pagesIndex, pageScroll, 1);
-    }
     setWindowTitle(QStringLiteral("Sigmos \u00b7 Math 105 Probability & Statistics"));
     engineCaption_ = ui_->statusLeft->text();
     language_ = loadLanguage();
