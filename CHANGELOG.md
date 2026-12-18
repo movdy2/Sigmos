@@ -8,6 +8,8 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 ### Improved
 - Add a one-click Palmer Penguins sample to hypothesis testing with body mass selected by default,
   and organize the sample actions in a compact grid.
+- Make the main window usable at smaller sizes with scrollable page content, and keep the summary
+  confidence interval on a dedicated full-width row.
 - Render chapter formulas, selected solver equations and live one-sample test statistics with the
   native LaTeX preview; show solved values as equations and keep long formulas fitted to their cards.
 - Improve the native math renderer's Greek and operator glyphs so supported commands display symbols
