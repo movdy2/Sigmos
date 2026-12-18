@@ -19,8 +19,8 @@ struct Palette {
     static QColor red() { return QColor(QStringLiteral("#fb4934")); }
     static QColor green() { return QColor(QStringLiteral("#b8bb26")); }
     static QColor text() { return QColor(QStringLiteral("#ebdbb2")); }
-    static QColor dim() { return QColor(QStringLiteral("#a89984")); }
-    static QColor muted() { return QColor(QStringLiteral("#928374")); }
+    static QColor dim() { return QColor(QStringLiteral("#b4a58d")); }
+    static QColor muted() { return QColor(QStringLiteral("#b8a98f")); }
     static QColor lcd() { return QColor(QStringLiteral("#28333b")); }
     static QColor lcdText() { return QColor(QStringLiteral("#83a598")); }
 };

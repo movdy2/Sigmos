@@ -2,6 +2,7 @@
 
 #include "ui_SessionPage.h"
 
+#include "I18n.h"
 #include "Report.h"
 #include "Theme.h"
 #include "UiSupport.h"
@@ -137,10 +138,32 @@ void SessionPage::refreshFileList() {
         item->setData(Qt::UserRole, fmt(file.path));
         ui_->sessionList->addItem(item);
     }
+    if (files_.empty()) {
+        const sigmos::Language language = loadLanguage();
+        QString message;
+        if (error.empty()) {
+            message = localized(
+                QStringLiteral("No saved session files yet. Use SAVE SESSION to create one."), language);
+        } else {
+            message = localized(QStringLiteral("Could not list saved sessions: %1"), language)
+                          .arg(fmt(error));
+        }
+        auto* emptyItem = new QListWidgetItem(message);
+        emptyItem->setFlags(Qt::NoItemFlags);
+        emptyItem->setForeground(Palette::dim());
+        emptyItem->setToolTip(message);
+        ui_->sessionList->addItem(emptyItem);
+    }
     if (!error.empty()) {
         setStatusLine(fmt(error));
     } else if (files_.empty()) {
         setStatusLine(QStringLiteral("no .sigmos files in %1").arg(fmt(data::sessionsDirectory())));
+    }
+}
+
+void SessionPage::retranslateEmptyState() {
+    if (files_.empty()) {
+        refreshFileList();
     }
 }
 
