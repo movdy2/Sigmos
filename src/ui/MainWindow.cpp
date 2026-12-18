@@ -1361,7 +1361,8 @@ bool MainWindow::exercisePages() {
         };
         if (!answerDeletePrompt(QMessageBox::No) || !QFileInfo::exists(deletePath) ||
             savedFileCount() != 1 || !answerDeletePrompt(QMessageBox::Yes) ||
-            QFileInfo::exists(deletePath) || savedFileCount() != 0) {
+            QFileInfo::exists(deletePath) || savedFileCount() != 0 || deleteList->count() != 1 ||
+            deleteList->item(0)->flags() != Qt::NoItemFlags) {
             std::cerr << "sigmos exercise: cancelling or confirming session deletion failed\n";
             return false;
         }
