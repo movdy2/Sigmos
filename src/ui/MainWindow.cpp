@@ -1325,7 +1325,19 @@ bool MainWindow::exercisePages() {
         const QString deletePath = QString::fromStdString(
             sigmos::data::sessionPath("delete-confirmation-exercise"));
         auto* deleteList = deletePage.findChild<QListWidget*>(QStringLiteral("sessionList"));
-        if (deleteList == nullptr || !deletePage.saveSessionTo(deletePath) || deleteList->count() != 1) {
+        const auto savedFileCount = [deleteList] {
+            if (deleteList == nullptr) {
+                return 0;
+            }
+            int count = 0;
+            for (int row = 0; row < deleteList->count(); ++row) {
+                if (!deleteList->item(row)->data(Qt::UserRole).toString().isEmpty()) {
+                    ++count;
+                }
+            }
+            return count;
+        };
+        if (deleteList == nullptr || !deletePage.saveSessionTo(deletePath) || savedFileCount() != 1) {
             std::cerr << "sigmos exercise: could not prepare an isolated session-delete fixture\n";
             return false;
         }
@@ -1348,8 +1360,8 @@ bool MainWindow::exercisePages() {
             return answered;
         };
         if (!answerDeletePrompt(QMessageBox::No) || !QFileInfo::exists(deletePath) ||
-            deleteList->count() != 1 || !answerDeletePrompt(QMessageBox::Yes) ||
-            QFileInfo::exists(deletePath) || deleteList->count() != 0) {
+            savedFileCount() != 1 || !answerDeletePrompt(QMessageBox::Yes) ||
+            QFileInfo::exists(deletePath) || savedFileCount() != 0) {
             std::cerr << "sigmos exercise: cancelling or confirming session deletion failed\n";
             return false;
         }
