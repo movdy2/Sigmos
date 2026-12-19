@@ -69,8 +69,10 @@ jobs:
           for folder in ('desktop-1440x900', 'phone-390x844'):
               directory = root / folder
               files = sorted(directory.glob('*.png'))
-              if len(files) < 12:
-                  raise SystemExit(f'{directory}: expected at least 12 PNGs, found {len(files)}')
+              page_files = [image for image in files if image.name[:2].isdigit() and image.name[2:3] == '_']
+              if len(page_files) != 12:
+                  raise SystemExit(f'{directory}: expected 12 page PNGs, found {len(page_files)}')
+              expected_size = (1440, 900) if folder.startswith('desktop-') else (390, 844)
               lines.extend((f'## `{folder}`', ''))
               for image in files:
                   with image.open('rb') as stream:
@@ -78,6 +80,8 @@ jobs:
                   if header[:8] != b'\x89PNG\r\n\x1a\n':
                       raise SystemExit(f'{image}: invalid PNG signature')
                   width, height = struct.unpack('>II', header[16:24])
+                  if image in page_files and (width, height) != expected_size:
+                      raise SystemExit(f'{image}: expected {expected_size[0]}x{expected_size[1]}, got {width}x{height}')
                   lines.append(f'- `{image.as_posix()}` — {width} × {height}')
               lines.append('')
           (root / 'CAPTURES.md').write_text('\n'.join(lines), encoding='utf-8')

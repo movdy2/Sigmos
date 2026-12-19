@@ -319,6 +319,12 @@ bool MainWindow::captureScreens(const QString& directory) {
     const sigmos::Language saved = language_;
     const int auditWidth = qEnvironmentVariableIntValue("SIGMOS_AUDIT_W");
     const int auditHeight = qEnvironmentVariableIntValue("SIGMOS_AUDIT_H");
+    if (auditWidth > 0 || auditHeight > 0) {
+        // MainWindow.ui sets a 1280x760 minimum for the regular desktop app. Audit renders need to
+        // exercise narrower viewports too; relax only the runtime constraints for this capture.
+        setMinimumSize(1, 1);
+        ui_->centralWidget->setMinimumSize(1, 1);
+    }
     resize(auditWidth > 0 ? auditWidth : kScreenWidth,
            auditHeight > 0 ? auditHeight : kScreenHeight);
     QCoreApplication::processEvents();
