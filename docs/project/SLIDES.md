@@ -1,45 +1,72 @@
-# MATH 105 project — slide script (English, 15 minutes)
+# Presentation outline and speaker notes
 
-Topic: **Monte Carlo Simulation** — *Is the game fair?* The numbers below come from
-`docs/project/simulate.py` (seed 20261230, 100,000 rounds); every one of them can be reproduced with
-`python3 docs/project/simulate.py` and cross-checked in Sigmos by pasting `n`, `x̄`, `s` into the
-one-sample t page.
+**Title:** *Is this one-die game fair? A Monte Carlo investigation of a one-die wager*
+**Target:** 15 minutes speaking + a separate 5-minute Q&A.
+**Core question:** Under the stated rules, is the player's expected net profit per round below zero?
+**Hypotheses:** \(H_0:\mu=0\), \(H_1:\mu<0\), \(\alpha=0.05\). The test is left-tailed.
+**Reproducible output:** `python3 docs/project/simulate.py` (seed 20261230; 100,000 rounds).
 
-**The game.** Stake 1, roll a fair die, win 4 if it shows six, otherwise lose the stake.
+The editable PowerPoint is [`Math105_Monte_Carlo_Project.pptx`](Math105_Monte_Carlo_Project.pptx). Its generator is [`build_deck.py`](build_deck.py). The role labels in the editable deck must be mapped to the team's confirmed names; no student names were supplied in this repository.
 
-| Slide | Contents (numbers to say out loud) | Time | Speaker |
-| --- | --- | --- | --- |
-| 1 · Title | *Is the game fair? A Monte Carlo test of a one-die wager.* Team names. | 0:30 | Leader |
-| 2 · Delegation | Table of 7: each row = analytical task + slides that member presents. | 0:45 | Leader |
-| 3 · Research question | H₀: μ = 0 (expected net profit per round); H₁: μ < 0; α = 0.05. One sentence: *can 100,000 simulated rounds prove the house edge, and how small an edge can they detect?* | 1:00 | A |
-| 4 · Background | Expectation and variance of a discrete random variable; the CLT; what a one-sample t test assumes. Cited: Walpole 9e ch. 4 and 8. | 2:00 | B |
-| 5 · Methodology | Exact enumeration of the six die faces → E[X] = **−0.166667**, SD = **1.863390**. Then 100,000 rounds with the documented seed. Reproduce with `python3 docs/project/simulate.py`; optionally export the per-round data with `python3 docs/project/simulate.py --csv-output rounds.csv`. Engine: Sigmos 0.4.0; enter the CSV in its Hypothesis page to verify the sample summary. | 2:00 | C |
-| 6 · Results | x̄ = **−0.171150**, s = **1.859380**, SE = **0.005880**, t = **−29.11**, df = 99,999, p = **1.7×10⁻¹⁸⁵**, 95 % CI **[−0.1827, −0.1596]**, Cohen's d = **−0.092**. Win rate **0.165770**, CI **[0.1635, 0.1681]** — the die's 1/6 = 0.166667 sits inside it. | 3:30 | C, D |
-| 7 · CLT check | Skewness of one round = **1.80**. Skewness of the mean: n = 10 → **0.69**, n = 30 → **0.32**, n = 100 → **0.16**; SD of the mean 0.6067 / 0.3422 / 0.1892 against theory 0.5893 / 0.3402 / 0.1863. The t test was legitimate at n = 100,000. | 2:00 | E |
-| 8 · Discussion | Statistical ≠ practical: p is astronomically small while d = 0.09 is a *small* effect — with 100,000 rounds you can detect an edge too small to matter. The house keeps **166.67 per 1,000 rounds**. Detecting a 0.05 margin would need n = **5,336**. Limitations: one die, one payout table, no player skill. | 2:00 | F |
-| 9 · References | Walpole, Myers, Myers & Ye (2012), *Probability & Statistics for Engineers & Scientists*, 9th ed. · Montgomery & Runger (2013), 6th ed. · Sigmos 0.4.0, github.com/movdy2/Sigmos (software) · simulation script, seed 20261230. | 1:15 | Leader |
+| Slide | Required section | Main content | Speaker / time |
+|---:|---|---|---|
+| 1 | Title | Project title and confirmed team roster | Leader · 0:30 |
+| 2 | Delegation | Every member's core analysis/research task and speaking slides | Leader · 0:45 |
+| 3 | Research question | Testable question, hypotheses, alpha, direction of test | Member A · 1:00 |
+| 4 | Background information | Game model, expected value, variance and standard deviation | Member B · 1:45 |
+| 5 | Methodology | Seeded simulation, tools, equations and reproducibility | Member C · 2:00 |
+| 6 | Results | Mean, t statistic, one-sided p-value, interval, effect size | Members C + D · 3:30 |
+| 7 | Results | CLT block-mean evidence in a chart and table | Member E · 2:00 |
+| 8 | Discussion | Answer, practical vs statistical importance, limitations | Member F · 2:00 |
+| 9 | References | Textbooks, software, synthetic-data provenance; transition to Q&A | Leader · 1:30 |
+|  |  | **Total presentation time (Q&A not included)** | **15:00** |
 
-Total presentation time: 15:00. Keep the five-minute Q&A separate; replace Leader/A–F with the actual group members' names before presenting.
+## Speaker notes and suggested wording
 
-## Slide 2 — delegation table (the rule the instructor grades)
+### Slide 1 — Title (0:30)
 
-| Member | Analytical work | Presents |
-| --- | --- | --- |
-| Leader (1) | Research question, cross-check of every number by hand, references | 1, 2, 9 |
-| A (2) | Hypothesis design: H₀/H₁, α, one- versus two-tailed | 3 |
-| B (3) | Theory: expectation, variance, CLT conditions from the textbook | 4 |
-| C (4) | Simulation: game design, seed, CSV export, reproducibility | 5, 6 (first half) |
-| D (5) | Test and interval: t, SE, p-value, Cohen's d, win-rate interval | 6 (second half) |
-| E (6) | CLT experiment: sampling distributions at n = 10/30/100 | 7 |
-| F (7) | Limitations, sample-size calculation, practical significance | 8 |
+“Hello. Our project asks whether a simple one-die wager is fair to the player on average. We use exact probability first, then a reproducible Monte Carlo simulation to see how the theoretical result appears in many rounds.” State the team members' names and course section.
 
-## Anticipated questions (5-minute discussion)
+### Slide 2 — Delegation (0:45)
 
-1. *Why 100,000 and not 1,000?* — The standard error falls as 1/√n: at n = 1,000 it is 0.059, wide
-   enough to hide a 0.05 edge; slide 8 gives the exact size for a 0.05 margin.
-2. *Is a t test valid for a game with two outcomes?* — The statistic is a mean of many rounds; slide 7
-   shows the sampling distribution becoming normal.
-3. *Doesn't a computer simulation just reproduce your own assumption?* — The seed and the code are
-   published; the test compares the simulation against μ = 0, not against its own expectation.
-4. *What would make the game fair?* — A win of 5 instead of 4: (5)(1/6) − (5/6) = 0.
-5. *Why publish the code?* — Reproducibility: anyone reruns the seed and gets these digits.
+Briefly identify each person's assigned analytical/research work and the part they will present. Every student must speak and must have a core contribution beyond slide design or report writing. Replace the role labels with the confirmed names and actual assignments before presenting.
+
+### Slide 3 — Research question (1:00)
+
+“Our question is whether the expected net profit per round is below zero. We define the left-tailed alternative before looking at the result: \(H_1:\mu<0\), with \(\alpha=0.05\). The null benchmark is a fair expected return of zero.” Explain that the outcome is measured from the player's perspective and after the stake.
+
+### Slide 4 — Background (1:45)
+
+“The player receives a net +4 units with probability one sixth, and loses 1 unit with probability five sixths (Walpole et al., 2012, ch. 4). So expected profit is \(4/6-5/6=-1/6\), or about a 16.67% unit loss per round on average. The standard deviation is about 1.863 units, much larger than the mean loss in one round, so individual short runs vary.” Clarify that a break-even **net** win would be +5 units on a six.
+
+### Slide 5 — Methodology (2:00)
+
+“We enumerate the theoretical model, then use Python's seeded pseudorandom generator (Python Software Foundation, n.d.) for 100,000 trials. A six maps to +4, all other faces to −1. We calculate the sample mean, sample standard deviation, standard error, and t statistic. Because the research alternative is left-tailed, the p-value is \(P(T_{df}\le t_{obs})\), not twice that value.” Show the command and mention the optional sample CSV is synthetic test data.
+
+### Slide 6 — Results (3:30)
+
+“The exact mean is −0.166667; the simulated mean is −0.171150. The sample standard deviation is 1.859380, the standard error is 0.005880, and \(t=-29.1078\) with 99,999 degrees of freedom. The left-tailed p-value is \(8.564\times10^{-186}\). Our two-sided 95% confidence interval is [−0.182674, −0.159626], which does not include zero. We reject the null for this simulated sample.” Explain that a very small p-value does not measure the size or practical importance of the effect.
+
+### Slide 7 — CLT check (2:00)
+
+“We grouped simulated rounds into non-overlapping blocks and compared the block means. As block size increases from 10 to 100, the observed skewness decreases from 0.688 to 0.159. The observed standard deviation of the block means is close to the theoretical \(\sigma/\sqrt{k}\). This is an empirical illustration of the Central Limit Theorem, not a proof.”
+
+### Slide 8 — Discussion (2:00)
+
+“The model is unfavorable to the player by construction. The exact expectation is primary; simulation approximates it. A tiny p-value is compatible with a small standardized effect (Cohen's \(d=-0.092\)) because the sample is very large. The expected loss is about 166.67 units per 1,000 rounds, but that is a long-run average. We assumed a fair die and one fixed payout schedule, so we cannot claim anything about a physical die or every game.”
+
+### Slide 9 — References (1:30)
+
+Name the two probability/statistics textbooks and the software used. Explain that there is no external dataset: observations are generated by the cited project script using seed 20261230. End the 15-minute presentation here; the separate five-minute Q&A follows.
+
+## Q&A rehearsal prompts
+
+1. **Why use a t-test if the round outcome has only two values?** The test concerns the sample mean of 100,000 independent modeled rounds. The CLT supports an approximately normal sampling distribution of that mean; the exact expected value is also known here.
+2. **Does the tiny p-value mean the game is dramatically unfair?** No. It is evidence against a zero mean under the model; practical magnitude is described by the expected loss and effect size.
+3. **Does this prove a real die is fair or biased?** No. The simulation assumes the die has equal face probabilities; testing a physical die would require collected face counts and a separate design.
+4. **Why publish a seed?** It makes the pseudo-random example repeatable. Repeating the same seed reproduces the same pseudo-random sequence; it is not a new independent real-world experiment.
+5. **What payout would make this model break even?** A net profit of +5 units on a six: \((1/6)(5)+(5/6)(-1)=0\).
+
+## Final alignment check
+
+The research question, alternative, and p-value must agree: this presentation uses the **left-tailed** alternative \(\mu<0\) and reports the **one-sided** p-value. The 95% confidence interval shown is a conventional two-sided interval. The group's confirmed roster and assignments must replace the editable role labels.
