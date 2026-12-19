@@ -1,6 +1,6 @@
 # Presentation outline and speaker notes
 
-**Title:** *Is this dice game fair? A Monte Carlo investigation of a one-die wager*
+**Title:** *Is this one-die game fair? A Monte Carlo investigation of a one-die wager*
 **Target:** 15 minutes speaking + a separate 5-minute Q&A.
 **Core question:** Under the stated rules, is the player's expected net profit per round below zero?
 **Hypotheses:** \(H_0:\mu=0\), \(H_1:\mu<0\), \(\alpha=0.05\). The test is left-tailed.
