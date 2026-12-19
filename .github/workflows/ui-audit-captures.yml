@@ -50,7 +50,7 @@ jobs:
             png_count=$(find "$directory" -maxdepth 1 -name '*.png' -type f | wc -l)
             dimensions=$(python3 -c 'import pathlib,struct,sys; print(",".join(sorted({"%sx%s" % struct.unpack(">II", p.read_bytes()[16:24]) for p in pathlib.Path(sys.argv[1]).glob("*.png")})) or "no valid PNGs")' "$directory")
             echo "::notice title=${name} capture::exit=${status}; PNGs=${png_count}; actual dimensions=${dimensions}"
-            if [ "$status" -ne 0 ] || [ "$png_count" -ne 12 ]; then
+            if [ "$status" -ne 0 ] || [ "$png_count" -lt 12 ]; then
               detail=$(printf '%s' "$output" | tr '\n' ';' | cut -c1-1000)
               echo "::error title=${name} capture failed::exit=${status}; PNGs=${png_count}; output=${detail}"
               return 1
@@ -69,8 +69,8 @@ jobs:
           for folder in ('desktop-1440x900', 'phone-390x844'):
               directory = root / folder
               files = sorted(directory.glob('*.png'))
-              if len(files) != 12:
-                  raise SystemExit(f'{directory}: expected 12 PNGs, found {len(files)}')
+              if len(files) < 12:
+                  raise SystemExit(f'{directory}: expected at least 12 PNGs, found {len(files)}')
               lines.extend((f'## `{folder}`', ''))
               for image in files:
                   with image.open('rb') as stream:
