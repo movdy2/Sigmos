@@ -40,9 +40,25 @@ jobs:
           desktop='.artifacts/ui-audit/captures/desktop-1440x900'
           phone='.artifacts/ui-audit/captures/phone-390x844'
           mkdir -p "$desktop" "$phone"
-          SIGMOS_AUDIT_W=1440 SIGMOS_AUDIT_H=900 ./build/src/ui/Sigmos --screenshots "$desktop"
-          SIGMOS_AUDIT_W=390 SIGMOS_AUDIT_H=844 ./build/src/ui/Sigmos --screenshots "$phone"
-          python3 - <<'PY'
+          capture_one() {
+            local name="$1" width="$2" height="$3" directory="$4"
+            set +e
+            output=$(SIGMOS_AUDIT_W="$width" SIGMOS_AUDIT_H="$height" ./build/src/ui/Sigmos --screenshots "$directory" 2>&1)
+            status=$?
+            set -e
+            printf '%s\n' "$output"
+            png_count=$(find "$directory" -maxdepth 1 -name '*.png' -type f | wc -l)
+            dimensions=$(python3 -c 'import pathlib,struct,sys; print(",".join(sorted({"%sx%s" % struct.unpack(">II", p.read_bytes()[16:24]) for p in pathlib.Path(sys.argv[1]).glob("*.png")})) or "no valid PNGs")' "$directory")
+            echo "::notice title=${name} capture::exit=${status}; PNGs=${png_count}; actual dimensions=${dimensions}"
+            if [ "$status" -ne 0 ] || [ "$png_count" -lt 12 ]; then
+              detail=$(printf '%s' "$output" | tr '\n' ';' | cut -c1-1000)
+              echo "::error title=${name} capture failed::exit=${status}; PNGs=${png_count}; output=${detail}"
+              return 1
+            fi
+          }
+          capture_one desktop 1440 900 "$desktop"
+          capture_one phone 390 844 "$phone"
+          if ! python3 - <<'PY'
           from pathlib import Path
           import struct
 
@@ -53,8 +69,10 @@ jobs:
           for folder in ('desktop-1440x900', 'phone-390x844'):
               directory = root / folder
               files = sorted(directory.glob('*.png'))
-              if len(files) != 12:
-                  raise SystemExit(f'{directory}: expected 12 PNGs, found {len(files)}')
+              page_files = [image for image in files if image.name[:2].isdigit() and image.name[2:3] == '_']
+              if len(page_files) != 12:
+                  raise SystemExit(f'{directory}: expected 12 page PNGs, found {len(page_files)}')
+              expected_size = (1440, 900) if folder.startswith('desktop-') else (390, 844)
               lines.extend((f'## `{folder}`', ''))
               for image in files:
                   with image.open('rb') as stream:
@@ -62,10 +80,16 @@ jobs:
                   if header[:8] != b'\x89PNG\r\n\x1a\n':
                       raise SystemExit(f'{image}: invalid PNG signature')
                   width, height = struct.unpack('>II', header[16:24])
+                  if image in page_files and (width, height) != expected_size:
+                      raise SystemExit(f'{image}: expected {expected_size[0]}x{expected_size[1]}, got {width}x{height}')
                   lines.append(f'- `{image.as_posix()}` — {width} × {height}')
               lines.append('')
           (root / 'CAPTURES.md').write_text('\n'.join(lines), encoding='utf-8')
           PY
+          then
+            echo "::error title=Capture manifest failed::Review PNG counts and dimensions in the two capture directories."
+            exit 1
+          fi
           cat .artifacts/ui-audit/captures/CAPTURES.md
 
       - name: Save captures to the requested branch
