@@ -1,37 +1,43 @@
-# MATH 105 submission checklist
+# Math 105 presentation submission checklist
 
-This checklist reflects the course-deliverable notes currently in this repository. The actual course
-brief/rubric is not included here, so confirm deadlines, format, required sections and upload rules
-with the instructor or Moodle before submitting.
+This checklist follows the assignment brief supplied for **Math 105 Project Fall 2026**. The team has confirmed group formation and delegation; the presentation still needs a final roster check and Moodle upload.
 
-## File to submit
+## Group and contribution requirements
 
-- [ ] One final `.pptx`, uploaded by the group leader (as recorded in `README.md`). The source-code
-  repository and Sigmos application are supporting evidence, not substitutes for the presentation.
-- [ ] Submit the simulator CSV or source code separately **only if** the current brief asks for them.
-  A reproducible CSV can be generated with:
-  `python3 docs/project/simulate.py --csv-output /tmp/math105-rounds.csv`.
+- [x] Group formation and member delegation have been confirmed by the team.
+- [ ] All members are from the same course section; group size is 6–8 (maximum 8).
+- [ ] The title slide lists every confirmed member's name.
+- [ ] The delegation slide pairs each student's core analytical/research contribution with their active speaking part. Slide design/report writing alone is not a core contribution.
+- [ ] Replace the role/name prompts in `Math105_Monte_Carlo_Project.pptx` with the group's actual names and verify that the displayed task assignments match the confirmed delegation.
 
-## Before exporting the slides
+## Required PowerPoint sections
 
-- [ ] Replace `Leader` and `A–F` in `SLIDES.md` with each member's real name and assigned speaking
-  part; add student IDs if required by the course.
-- [ ] Check the cover slide has the course/section, instructor, project title, and all required names.
-- [ ] Compare every slide against the current rubric; the repository contains an outline, not the
-  official rubric or lecture notes.
-- [ ] Verify the presentation fits the documented 15-minute slot and prepare for the separate
-  five-minute Q&A.
-- [ ] Keep the references slide and check source details against editions actually available to the
-  group. Do not claim lecture-note support until the real notes have been checked.
-- [ ] Re-run `python3 docs/project/simulate.py`; verify the stated numeric results. If demonstrating
-  Sigmos import, make the optional CSV and import it in a GUI build.
-- [ ] Open the exported `.pptx` on another device or in LibreOffice/PowerPoint and check for clipped
-  text, missing fonts, and broken equations.
-- [ ] The group leader checks the current Moodle destination, naming rule, deadline and successful
-  upload receipt.
+- [x] Title slide structure and team roster field.
+- [x] Delegation of responsibilities: core contribution + speaking role.
+- [x] Precise, testable research question.
+- [x] Background and theory, with citations.
+- [x] Methodology, data-generation procedure, tools and analytical approach.
+- [x] Results with a visual confidence-interval plot, tables, calculations and reproducible code reference.
+- [x] Discussion, interpretation and limitations.
+- [x] References for textbooks, software and synthetic-data provenance.
+- [ ] Check slide content against the actual class/instructor expectations and any required citation style or course-specific sources.
 
-## Information still needed to prepare a submission-ready deck
+## Statistics and reproducibility
 
-The repository has no actual assignment PDF/rubric, team names or IDs, course section/instructor,
-or lecture-note files. Supply those details (or confirm they are not required) before treating the
-slide outline as the final submission.
+- [x] Research alternative is specified as left-tailed: `H1: μ < 0`.
+- [x] Script and slide content both report the corresponding one-sided p-value.
+- [x] The 95% confidence interval is explicitly identified as two-sided.
+- [x] Re-run `python3 docs/project/simulate.py` and confirm output before final presentation.
+- [x] Synthetic CSV import sample is included at `docs/project/data/synthetic_one_die_game_1000.csv`.
+- [ ] If demonstrating the app import live, open the CSV in Sigmos and select `net_profit`.
+- [ ] Do not describe simulated rows as real casino or physical-die observations.
+
+## Timing and upload
+
+- [x] Planned presentation speaking time is exactly 15 minutes.
+- [ ] Rehearse with all speakers and stay within the strict 15-minute limit.
+- [ ] Prepare for the separate 5-minute discussion/Q&A.
+- [ ] Open the `.pptx` in PowerPoint or LibreOffice and check equations, chart labels, text clipping and fonts.
+- [ ] The team leader uploads one final `.pptx` to Moodle by **December 30, 2026 at 11:59 PM**, and confirms the upload receipt.
+
+The PowerPoint is a group deliverable and must not be treated as complete until the roster prompts are replaced, the final visual check is done, and the team leader has submitted it.
