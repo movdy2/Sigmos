@@ -317,7 +317,17 @@ bool MainWindow::captureScreens(const QString& directory) {
     folder = QDir(directory);
 
     const sigmos::Language saved = language_;
-    resize(kScreenWidth, kScreenHeight);
+    const int auditWidth = qEnvironmentVariableIntValue("SIGMOS_AUDIT_W");
+    const int auditHeight = qEnvironmentVariableIntValue("SIGMOS_AUDIT_H");
+    resize(auditWidth > 0 ? auditWidth : kScreenWidth,
+           auditHeight > 0 ? auditHeight : kScreenHeight);
+    QCoreApplication::processEvents();
+    if (auditWidth > 0 || auditHeight > 0) {
+        std::cout << "sigmos audit capture: requested "
+                  << (auditWidth > 0 ? auditWidth : kScreenWidth) << "x"
+                  << (auditHeight > 0 ? auditHeight : kScreenHeight) << ", effective " << width()
+                  << "x" << height() << '\n';
+    }
     bool ok = true;
     QStringList manifest;
     const int pages = static_cast<int>(navGroup_->buttons().size());
@@ -492,6 +502,9 @@ void MainWindow::setLanguage(sigmos::Language language) {
     language_ = language;
     applyLanguage(*this, language_);
     saveLanguage(language_);
+    if (sessionPage_ != nullptr) {
+        sessionPage_->retranslateEmptyState();
+    }
 
     // The action always names the language it switches to, so it is set after the walk.
     const sigmos::Language other = language_ == sigmos::Language::Arabic
@@ -1322,7 +1335,19 @@ bool MainWindow::exercisePages() {
         const QString deletePath = QString::fromStdString(
             sigmos::data::sessionPath("delete-confirmation-exercise"));
         auto* deleteList = deletePage.findChild<QListWidget*>(QStringLiteral("sessionList"));
-        if (deleteList == nullptr || !deletePage.saveSessionTo(deletePath) || deleteList->count() != 1) {
+        const auto savedFileCount = [deleteList] {
+            if (deleteList == nullptr) {
+                return 0;
+            }
+            int count = 0;
+            for (int row = 0; row < deleteList->count(); ++row) {
+                if (!deleteList->item(row)->data(Qt::UserRole).toString().isEmpty()) {
+                    ++count;
+                }
+            }
+            return count;
+        };
+        if (deleteList == nullptr || !deletePage.saveSessionTo(deletePath) || savedFileCount() != 1) {
             std::cerr << "sigmos exercise: could not prepare an isolated session-delete fixture\n";
             return false;
         }
@@ -1345,8 +1370,9 @@ bool MainWindow::exercisePages() {
             return answered;
         };
         if (!answerDeletePrompt(QMessageBox::No) || !QFileInfo::exists(deletePath) ||
-            deleteList->count() != 1 || !answerDeletePrompt(QMessageBox::Yes) ||
-            QFileInfo::exists(deletePath) || deleteList->count() != 0) {
+            savedFileCount() != 1 || !answerDeletePrompt(QMessageBox::Yes) ||
+            QFileInfo::exists(deletePath) || savedFileCount() != 0 || deleteList->count() != 1 ||
+            deleteList->item(0)->flags() != Qt::NoItemFlags) {
             std::cerr << "sigmos exercise: cancelling or confirming session deletion failed\n";
             return false;
         }

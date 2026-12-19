@@ -234,6 +234,7 @@ void ProbabilityLabPage::switchDistribution(int index) {
     ui_->legendDensity->setText(discrete ? QStringLiteral("\u25a0 pmf P(X = k)")
                                          : QStringLiteral("\u25cf pdf f(x)"));
     ui_->plotChip->setText(fmt(distributionName(kind)).toUpper());
+    ui_->plotSubtitle->setText(QStringLiteral("parameters update after calculation"));
 
     // A fresh kind gets a query point inside its own support, so COMPUTE always answers.
     switch (index) {
@@ -381,13 +382,20 @@ bool ProbabilityLabPage::collectSpec(DistributionSpec& spec, double& query) {
 
 void ProbabilityLabPage::clearReadout() {
     const QString dash = QStringLiteral("\u2014");
-    for (QLabel* label : {ui_->probValue, ui_->lowerTail, ui_->strictLower, ui_->upperTail,
-                          ui_->statMean, ui_->statVariance, ui_->statSd, ui_->queryPoint,
-                          ui_->cltMeans, ui_->cltSd, ui_->cltSe}) {
+    ui_->probValue->setText(dash);
+    ui_->lowerTail->setText(QStringLiteral("P(X \u2264 x) ") + dash);
+    ui_->strictLower->setText(QStringLiteral("P(X < x) ") + dash);
+    ui_->upperTail->setText(QStringLiteral("P(X > x) ") + dash);
+    ui_->statMean->setText(QStringLiteral("MEAN ") + dash);
+    ui_->statVariance->setText(QStringLiteral("VARIANCE ") + dash);
+    ui_->statSd->setText(QStringLiteral("STD DEV ") + dash);
+    ui_->queryPoint->setText(QStringLiteral("QUERY x ") + dash);
+    for (QLabel* label : {ui_->cltMeans, ui_->cltSd, ui_->cltSe}) {
         label->setText(dash);
     }
     ui_->probCaption->setText(QStringLiteral("calculate to fill the register"));
-    ui_->densityCaption->setText(QStringLiteral("f(x)"));
+    const bool discrete = isDiscrete(kindForIndex(ui_->distCombo->currentIndex()));
+    ui_->densityCaption->setText(discrete ? QStringLiteral("P(X = k)") : QStringLiteral("f(x)"));
     ui_->cltSummary->clear();
 }
 
@@ -401,6 +409,7 @@ void ProbabilityLabPage::publishInvalid(const std::vector<std::string>& issues) 
     ui_->errorLabel->setText(lines.join(QStringLiteral("  \u00b7  ")));
     ui_->errorLabel->setVisible(true);
     setBadge(ui_->statusBadge, QStringLiteral("INPUT ERROR"), QStringLiteral("error"));
+    ui_->plotSubtitle->setText(QStringLiteral("enter valid parameters"));
     ui_->chart->clear();
     emit statusChanged(QStringLiteral("INPUT ERROR \u00b7 %1").arg(lines.value(0)),
                        QStringLiteral("error"));
@@ -443,20 +452,21 @@ void ProbabilityLabPage::publish(const ProbabilityResult& result) {
                  : QStringLiteral("f(%1) for %2")
                        .arg(number(result.x, 2), fmt(parameterSummary(result.spec))));
 
-    ui_->lowerTail->setText(number(result.lowerTail));
-    ui_->strictLower->setText(number(result.strictLower));
-    ui_->upperTail->setText(number(result.upperTail));
-    ui_->statMean->setText(number(result.stats.mean));
-    ui_->statVariance->setText(number(result.stats.variance));
-    ui_->statSd->setText(number(result.stats.sd));
-    ui_->queryPoint->setText(number(result.x, discrete ? 0 : 2));
+    ui_->lowerTail->setText(QStringLiteral("P(X \u2264 x)  ") + number(result.lowerTail));
+    ui_->strictLower->setText(QStringLiteral("P(X < x)  ") + number(result.strictLower));
+    ui_->upperTail->setText(QStringLiteral("P(X > x)  ") + number(result.upperTail));
+    ui_->statMean->setText(QStringLiteral("MEAN  ") + number(result.stats.mean));
+    ui_->statVariance->setText(QStringLiteral("VARIANCE  ") + number(result.stats.variance));
+    ui_->statSd->setText(QStringLiteral("STD DEV  ") + number(result.stats.sd));
+    ui_->queryPoint->setText(QStringLiteral("QUERY %1  ").arg(discrete ? QStringLiteral("k")
+                                                                          : QStringLiteral("x")) +
+                             number(result.x, discrete ? 0 : 2));
 
     setBadge(ui_->statusBadge, QStringLiteral("CALCULATED"), QStringLiteral("calculated"));
     updateChart(result);
 
-    const QString label = fmt(distributionName(result.spec.kind)).toUpper();
-    ui_->plotChip->setText(QStringLiteral("%1 \u00b7 %2")
-                               .arg(label, fmt(parameterSummary(result.spec)).toUpper()));
+    ui_->plotChip->setText(fmt(distributionName(result.spec.kind)).toUpper());
+    ui_->plotSubtitle->setText(fmt(parameterSummary(result.spec)));
     ui_->cltSummary->setText(
         QStringLiteral("CLT check: sample size %1, %2 means")
             .arg(ui_->cltNEdit->text(), ui_->cltTrialsEdit->text()));

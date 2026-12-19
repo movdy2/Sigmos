@@ -89,6 +89,8 @@ void testPlainText() {
 void testNumbers() {
     CHECK_EQUAL(sigmos::Latex::number(0.5), "0.5");
     CHECK_EQUAL(sigmos::Latex::number(1234567.0, 6), "1.23457\\times10^{6}");
+    // Regression: preserve a negative scientific-notation exponent as a grouped LaTeX power.
+    CHECK_EQUAL(sigmos::Latex::number(0.000001234, 3), "1.23\\times10^{-6}");
     CHECK_EQUAL(sigmos::Latex::number(0.0001234, 3), "0.000123");
     CHECK_EQUAL(sigmos::Latex::fixedNumber(82.41666, 4), "82.4167");
     CHECK_EQUAL(sigmos::Latex::fixedNumber(9.65, 2), "9.65");
