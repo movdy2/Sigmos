@@ -317,7 +317,17 @@ bool MainWindow::captureScreens(const QString& directory) {
     folder = QDir(directory);
 
     const sigmos::Language saved = language_;
-    resize(kScreenWidth, kScreenHeight);
+    const int auditWidth = qEnvironmentVariableIntValue("SIGMOS_AUDIT_W");
+    const int auditHeight = qEnvironmentVariableIntValue("SIGMOS_AUDIT_H");
+    resize(auditWidth > 0 ? auditWidth : kScreenWidth,
+           auditHeight > 0 ? auditHeight : kScreenHeight);
+    QCoreApplication::processEvents();
+    if (auditWidth > 0 || auditHeight > 0) {
+        std::cout << "sigmos audit capture: requested "
+                  << (auditWidth > 0 ? auditWidth : kScreenWidth) << "x"
+                  << (auditHeight > 0 ? auditHeight : kScreenHeight) << ", effective " << width()
+                  << "x" << height() << '\n';
+    }
     bool ok = true;
     QStringList manifest;
     const int pages = static_cast<int>(navGroup_->buttons().size());
