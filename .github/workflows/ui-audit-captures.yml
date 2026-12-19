@@ -40,9 +40,25 @@ jobs:
           desktop='.artifacts/ui-audit/captures/desktop-1440x900'
           phone='.artifacts/ui-audit/captures/phone-390x844'
           mkdir -p "$desktop" "$phone"
-          SIGMOS_AUDIT_W=1440 SIGMOS_AUDIT_H=900 ./build/src/ui/Sigmos --screenshots "$desktop"
-          SIGMOS_AUDIT_W=390 SIGMOS_AUDIT_H=844 ./build/src/ui/Sigmos --screenshots "$phone"
-          python3 - <<'PY'
+          capture_one() {
+            local name="$1" width="$2" height="$3" directory="$4"
+            set +e
+            output=$(SIGMOS_AUDIT_W="$width" SIGMOS_AUDIT_H="$height" ./build/src/ui/Sigmos --screenshots "$directory" 2>&1)
+            status=$?
+            set -e
+            printf '%s\n' "$output"
+            png_count=$(find "$directory" -maxdepth 1 -name '*.png' -type f | wc -l)
+            dimensions=$(python3 -c 'import pathlib,struct,sys; print(",".join(sorted({"%sx%s" % struct.unpack(">II", p.read_bytes()[16:24]) for p in pathlib.Path(sys.argv[1]).glob("*.png")})) or "no valid PNGs")' "$directory")
+            echo "::notice title=${name} capture::exit=${status}; PNGs=${png_count}; actual dimensions=${dimensions}"
+            if [ "$status" -ne 0 ] || [ "$png_count" -ne 12 ]; then
+              detail=$(printf '%s' "$output" | tr '\n' ';' | cut -c1-1000)
+              echo "::error title=${name} capture failed::exit=${status}; PNGs=${png_count}; output=${detail}"
+              return 1
+            fi
+          }
+          capture_one desktop 1440 900 "$desktop"
+          capture_one phone 390 844 "$phone"
+          if ! python3 - <<'PY'
           from pathlib import Path
           import struct
 
@@ -66,6 +82,10 @@ jobs:
               lines.append('')
           (root / 'CAPTURES.md').write_text('\n'.join(lines), encoding='utf-8')
           PY
+          then
+            echo "::error title=Capture manifest failed::Review PNG counts and dimensions in the two capture directories."
+            exit 1
+          fi
           cat .artifacts/ui-audit/captures/CAPTURES.md
 
       - name: Save captures to the requested branch
