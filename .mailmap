@@ -1,0 +1,3 @@
+# Owner-requested display mapping for the automated initial-import identity.
+# Commit objects remain unchanged; this normalizes Git's contributor summaries.
+movdy2 <269588401+movdy2@users.noreply.github.com> arena-ai-coding-agent[bot] <298482267+arena-ai-coding-agent[bot]@users.noreply.github.com>
