@@ -3,9 +3,11 @@
 #include "Localization.h"
 #include "FormulaSheet.h"
 
+#include <algorithm>
 #include <iostream>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -52,6 +54,17 @@ bool hasArabicLetters(const std::string& text) {
     return false;
 }
 
+std::vector<std::string> placeholders(const std::string& text) {
+    std::vector<std::string> found;
+    for (std::size_t i = 0; i + 1 < text.size(); ++i) {
+        if (text[i] == '%' && text[i + 1] >= '1' && text[i + 1] <= '9') {
+            found.push_back(text.substr(i, 2));
+        }
+    }
+    std::sort(found.begin(), found.end());
+    return found;
+}
+
 void testTable() {
     for (const auto& heading : sigmos::formulaChapters(sigmos::allFormulas())) {
         const auto arabic = sigmos::localize(heading, sigmos::Language::Arabic);
@@ -72,6 +85,7 @@ void testTable() {
         check(english.insert(key).second, "duplicate English key: " + key);
         check(!value.empty(), "no empty translation for: " + key);
         check(value != key, "a translated entry differs from its English source: " + key);
+        check(placeholders(key) == placeholders(value), "format placeholders preserved: " + key);
         check(hasArabicLetters(value), "the Arabic text is Arabic: " + key);
         check(key == key.c_str(), "the key is not truncated: " + key);
         check(key.find_first_not_of(' ') == 0 && key.front() != ' ' && key.back() != ' ',
@@ -92,6 +106,11 @@ void testLookup() {
           "localize() goes back to English");
     check(sigmos::localize("RUN TEST", sigmos::Language::English) == "RUN TEST",
           "English input is already English");
+    check(sigmos::localize("%1 run(s) saved", sigmos::Language::Arabic) ==
+              "عدد العمليات المحفوظة: %1",
+          "dynamic workspace count text translates");
+    check(sigmos::localize("Division by zero", sigmos::Language::Arabic) == "القسمة على صفر",
+          "calculator errors translate");
 
     check(sigmos::isTranslated("SOLVE"), "isTranslated knows an English key");
     check(sigmos::isTranslated("احسب"), "isTranslated knows an Arabic value");

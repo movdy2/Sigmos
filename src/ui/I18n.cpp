@@ -7,12 +7,14 @@
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMainWindow>
 #include <QMenu>
 #include <QMenuBar>
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QTabWidget>
+#include <QTableWidget>
 #include <QWidget>
 
 #include <QStringList>
@@ -44,6 +46,15 @@ bool staysLeftToRight(const QWidget& widget) {
         QStringLiteral("sessionList"),
         QStringLiteral("residualTable"),   QStringLiteral("tablesText"),
         QStringLiteral("summaryCi"), QStringLiteral("chartSubtitle"),
+        QStringLiteral("practiceEquation"), QStringLiteral("equationRowPreview"),
+        QStringLiteral("solverEquationPreview"),
+        QStringLiteral("solverResultPreview"), QStringLiteral("solverStepPreview"),
+        QStringLiteral("chapterEquationPreview"), QStringLiteral("analysisEquationPreview"),
+        QStringLiteral("probabilityEquationPreview"), QStringLiteral("cltEquationPreview"),
+        QStringLiteral("testEquationPreview"), QStringLiteral("probabilityLowerTailPreview"),
+        QStringLiteral("probabilityStrictLowerPreview"), QStringLiteral("probabilityUpperTailPreview"),
+        QStringLiteral("probabilityMeanPreview"), QStringLiteral("probabilityVariancePreview"),
+        QStringLiteral("probabilitySdPreview"),
     };
     return names.contains(widget.objectName());
 }
@@ -70,11 +81,32 @@ void applyToWidget(QWidget& widget, sigmos::Language language) {
         }
     }
 
-    if (auto* combo = qobject_cast<QComboBox*>(&widget);
-        combo != nullptr && combo->objectName() == QStringLiteral("formulaChapterCombo")) {
+    if (auto* combo = qobject_cast<QComboBox*>(&widget)) {
         const QSignalBlocker blocker(combo);
         for (int row = 0; row < combo->count(); ++row) {
             combo->setItemText(row, translate(combo->itemText(row), language));
+        }
+    }
+    if (auto* list = qobject_cast<QListWidget*>(&widget)) {
+        for (int row = 0; row < list->count(); ++row) {
+            QListWidgetItem* item = list->item(row);
+            if (list->itemWidget(item) == nullptr) {
+                item->setText(translate(item->text(), language));
+            }
+        }
+    }
+    if (auto* table = qobject_cast<QTableWidget*>(&widget)) {
+        for (int column = 0; column < table->columnCount(); ++column) {
+            if (QTableWidgetItem* header = table->horizontalHeaderItem(column)) {
+                header->setText(translate(header->text(), language));
+            }
+        }
+        for (int row = 0; row < table->rowCount(); ++row) {
+            for (int column = 0; column < table->columnCount(); ++column) {
+                if (QTableWidgetItem* item = table->item(row, column)) {
+                    item->setText(translate(item->text(), language));
+                }
+            }
         }
     }
 

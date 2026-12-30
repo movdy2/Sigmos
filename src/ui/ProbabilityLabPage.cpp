@@ -3,6 +3,7 @@
 #include "ui_ProbabilityLabPage.h"
 
 #include "Format.h"
+#include "LatexPreview.h"
 #include "ProbabilityChart.h"
 #include "Report.h"
 #include "UiSupport.h"
@@ -16,6 +17,7 @@
 #include <QFileInfo>
 #include <QLineEdit>
 #include <QStringList>
+#include <QVBoxLayout>
 #include <QTextStream>
 
 #include <algorithm>
@@ -97,6 +99,45 @@ bool readField(QLineEdit* edit, double& value) {
 ProbabilityLabPage::ProbabilityLabPage(QWidget* parent)
     : QWidget(parent), ui_(new Ui::ProbabilityLabPage) {
     ui_->setupUi(this);
+
+    probabilityEquationPreview_ = new LatexPreview(ui_->readoutPanel);
+    probabilityEquationPreview_->setObjectName(QStringLiteral("probabilityEquationPreview"));
+    probabilityEquationPreview_->setCompact(true);
+    probabilityEquationPreview_->setPointSize(14.0);
+    probabilityEquationPreview_->setAccessibleName(QStringLiteral("Probability result rendered as mathematics"));
+    probabilityEquationPreview_->setAccessibleDescription(QStringLiteral("Calculate a distribution probability to see its equation."));
+    if (auto* layout = qobject_cast<QVBoxLayout*>(ui_->readoutPanel->layout())) {
+        layout->insertWidget(4, probabilityEquationPreview_);
+        const std::array<QLabel*, 6> labels = {ui_->lowerTail, ui_->strictLower, ui_->upperTail,
+                                               ui_->statMean, ui_->statVariance, ui_->statSd};
+        const std::array<const char*, 6> names = {
+            "probabilityLowerTailPreview", "probabilityStrictLowerPreview",
+            "probabilityUpperTailPreview", "probabilityMeanPreview",
+            "probabilityVariancePreview", "probabilitySdPreview"};
+        for (std::size_t i = 0; i < labels.size(); ++i) {
+            auto* preview = new LatexPreview(ui_->readoutPanel);
+            preview->setObjectName(QString::fromLatin1(names[i]));
+            preview->setCompact(true);
+            preview->setPointSize(11.0);
+            preview->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+            preview->setAccessibleName(QString::fromLatin1(names[i]));
+            const int row = layout->indexOf(labels[i]);
+            layout->insertWidget(row, preview);
+            layout->removeWidget(labels[i]);
+            labels[i]->hide();
+            probabilityReadoutPreviews_[i] = preview;
+        }
+    }
+
+    cltEquationPreview_ = new LatexPreview(ui_->cltCard);
+    cltEquationPreview_->setObjectName(QStringLiteral("cltEquationPreview"));
+    cltEquationPreview_->setCompact(true);
+    cltEquationPreview_->setPointSize(13.0);
+    cltEquationPreview_->setAccessibleName(QStringLiteral("Central limit theorem standard error rendered as mathematics"));
+    cltEquationPreview_->setAccessibleDescription(QStringLiteral("Run the sampling simulation to see the standard error equation."));
+    if (auto* layout = qobject_cast<QVBoxLayout*>(ui_->cltCard->layout())) {
+        layout->insertWidget(3, cltEquationPreview_);
+    }
 
     ui_->distCombo->clear();
     ui_->distCombo->addItem(QStringLiteral("Normal  \u00b7  N(\u03bc, \u03c3)"));
@@ -383,18 +424,30 @@ bool ProbabilityLabPage::collectSpec(DistributionSpec& spec, double& query) {
 void ProbabilityLabPage::clearReadout() {
     const QString dash = QStringLiteral("\u2014");
     ui_->probValue->setText(dash);
-    ui_->lowerTail->setText(QStringLiteral("P(X \u2264 x) ") + dash);
-    ui_->strictLower->setText(QStringLiteral("P(X < x) ") + dash);
-    ui_->upperTail->setText(QStringLiteral("P(X > x) ") + dash);
+    probabilityEquationPreview_->setLatex(QString());
+    cltEquationPreview_->setLatex(QString());
+    const bool discrete = isDiscrete(kindForIndex(ui_->distCombo->currentIndex()));
+    const QString querySymbol = discrete ? QStringLiteral("k") : QStringLiteral("x");
+    ui_->lowerTail->setText(QStringLiteral("P(X \u2264 %1) ").arg(querySymbol) + dash);
+    ui_->strictLower->setText(QStringLiteral("P(X < %1) ").arg(querySymbol) + dash);
+    ui_->upperTail->setText(QStringLiteral("P(X > %1) ").arg(querySymbol) + dash);
     ui_->statMean->setText(QStringLiteral("MEAN ") + dash);
     ui_->statVariance->setText(QStringLiteral("VARIANCE ") + dash);
     ui_->statSd->setText(QStringLiteral("STD DEV ") + dash);
-    ui_->queryPoint->setText(QStringLiteral("QUERY x ") + dash);
+    ui_->queryPoint->setText(QStringLiteral("QUERY %1 ").arg(querySymbol) + dash);
+    const std::array<QString, 6> placeholders = {
+        QStringLiteral("P(X \\leq %1) = \\text{—}").arg(querySymbol),
+        QStringLiteral("P(X < %1) = \\text{—}").arg(querySymbol),
+        QStringLiteral("P(X > %1) = \\text{—}").arg(querySymbol),
+        QStringLiteral("\\mu = \\text{—}"), QStringLiteral("\\sigma^2 = \\text{—}"),
+        QStringLiteral("\\sigma = \\text{—}")};
+    for (std::size_t i = 0; i < probabilityReadoutPreviews_.size(); ++i) {
+        probabilityReadoutPreviews_[i]->setLatex(placeholders[i]);
+    }
     for (QLabel* label : {ui_->cltMeans, ui_->cltSd, ui_->cltSe}) {
         label->setText(dash);
     }
     ui_->probCaption->setText(QStringLiteral("calculate to fill the register"));
-    const bool discrete = isDiscrete(kindForIndex(ui_->distCombo->currentIndex()));
     ui_->densityCaption->setText(discrete ? QStringLiteral("P(X = k)") : QStringLiteral("f(x)"));
     ui_->cltSummary->clear();
 }
@@ -451,16 +504,36 @@ void ProbabilityLabPage::publish(const ProbabilityResult& result) {
                             fmt(parameterSummary(result.spec)))
                  : QStringLiteral("f(%1) for %2")
                        .arg(number(result.x, 2), fmt(parameterSummary(result.spec))));
+    const QString querySymbol = discrete ? QStringLiteral("k") : QStringLiteral("x");
+    const QString probabilityLatex =
+        (discrete ? QStringLiteral("P(X = ") : QStringLiteral("f(")) + querySymbol +
+        QStringLiteral(") = ") + number(result.density, discrete ? 4 : 5);
+    probabilityEquationPreview_->setLatex(probabilityLatex);
+    probabilityEquationPreview_->setAccessibleDescription(probabilityLatex);
+    probabilityEquationPreview_->setToolTip(probabilityLatex);
 
-    ui_->lowerTail->setText(QStringLiteral("P(X \u2264 x)  ") + number(result.lowerTail));
-    ui_->strictLower->setText(QStringLiteral("P(X < x)  ") + number(result.strictLower));
-    ui_->upperTail->setText(QStringLiteral("P(X > x)  ") + number(result.upperTail));
+    ui_->lowerTail->setText(QStringLiteral("P(X \u2264 %1)  ").arg(querySymbol) +
+                            number(result.lowerTail));
+    ui_->strictLower->setText(QStringLiteral("P(X < %1)  ").arg(querySymbol) +
+                              number(result.strictLower));
+    ui_->upperTail->setText(QStringLiteral("P(X > %1)  ").arg(querySymbol) +
+                            number(result.upperTail));
     ui_->statMean->setText(QStringLiteral("MEAN  ") + number(result.stats.mean));
     ui_->statVariance->setText(QStringLiteral("VARIANCE  ") + number(result.stats.variance));
     ui_->statSd->setText(QStringLiteral("STD DEV  ") + number(result.stats.sd));
-    ui_->queryPoint->setText(QStringLiteral("QUERY %1  ").arg(discrete ? QStringLiteral("k")
-                                                                          : QStringLiteral("x")) +
+    ui_->queryPoint->setText(QStringLiteral("QUERY %1  ").arg(querySymbol) +
                              number(result.x, discrete ? 0 : 2));
+    const std::array<QString, 6> readoutLatex = {
+        QStringLiteral("P(X \\leq %1) = %2").arg(querySymbol, number(result.lowerTail)),
+        QStringLiteral("P(X < %1) = %2").arg(querySymbol, number(result.strictLower)),
+        QStringLiteral("P(X > %1) = %2").arg(querySymbol, number(result.upperTail)),
+        QStringLiteral("\\mu = %1").arg(number(result.stats.mean)),
+        QStringLiteral("\\sigma^2 = %1").arg(number(result.stats.variance)),
+        QStringLiteral("\\sigma = %1").arg(number(result.stats.sd))};
+    for (std::size_t i = 0; i < probabilityReadoutPreviews_.size(); ++i) {
+        probabilityReadoutPreviews_[i]->setLatex(readoutLatex[i]);
+        probabilityReadoutPreviews_[i]->setAccessibleDescription(readoutLatex[i]);
+    }
 
     setBadge(ui_->statusBadge, QStringLiteral("CALCULATED"), QStringLiteral("calculated"));
     updateChart(result);
@@ -521,6 +594,11 @@ void ProbabilityLabPage::publishClt(const CltResult& result) {
                  number(result.expectedStandardError > 0.0
                             ? result.sdOfMeans / result.expectedStandardError
                             : 0.0, 3)));
+    const QString cltLatex = QStringLiteral("\\sigma_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{n}} = %1")
+                                  .arg(number(result.expectedStandardError));
+    cltEquationPreview_->setLatex(cltLatex);
+    cltEquationPreview_->setAccessibleDescription(cltLatex);
+    cltEquationPreview_->setToolTip(cltLatex);
     setBadge(ui_->statusBadge, QStringLiteral("CALCULATED"), QStringLiteral("calculated"));
     emit statusChanged(QStringLiteral("CLT \u00b7 %1 means \u00b7 sd = %2")
                            .arg(result.trials)
