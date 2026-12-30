@@ -104,6 +104,11 @@ void testHistoryAndAns() {
     calculator.clearHistory();
     CHECK(calculator.history().empty());
     CHECK(near(calculator.ans(), 0.0));
+
+    calculator.calculate("8+5");
+    calculator.clearHistoryPreservingAns();
+    CHECK(calculator.history().empty());
+    CHECK(near(calculator.ans(), 13.0));
 }
 
 void testFormatting() {
