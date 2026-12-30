@@ -5,10 +5,9 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 
 ## [Unreleased]
 
-## [0.4.0]
+## [0.4.1]
 
-### Follow-up update (release tag remains v0.4.0)
-- Publish refreshed binaries with the existing `v0.4.0` tag unchanged.
+### Updated
 - Include the GNU GPL v3.0 license text in the repository and installed packages; retain separate
   third-party license notices.
 - Bundle the attributed Iris sample under `sources/`, add it to the Hypothesis-page sample selector,
@@ -23,6 +22,9 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
   fractions, roots, scripts and common Greek/operator glyphs cleanly across study and solver views.
 - Convert scientific-notation exponents into grouped LaTeX powers, including negative exponents,
   with regression coverage.
+
+
+## [0.4.0]
 
 ### Improved
 - Separate textbook-linked formulas from revision-only formulas while keeping both in the solver.
