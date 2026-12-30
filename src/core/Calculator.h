@@ -38,6 +38,7 @@ public:
     const std::vector<Entry>& history() const { return history_; }
     void setHistoryLimit(std::size_t limit);
     void clearHistory();
+    void clearHistoryPreservingAns();
 
 private:
     void trim();
