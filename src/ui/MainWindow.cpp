@@ -262,10 +262,13 @@ bool MainWindow::smokeVisitPages() {
         std::cerr << "sigmos smoke: the formula result is missing its rendered equation\n";
         return false;
     }
-    // The solver panel shows the working: formula, substitution, answer and the round-trip check.
-    const auto* working = findChild<QLabel*>(QStringLiteral("solverSubstitution"));
-    if (working == nullptr || working->text().count(QChar('\n')) != 3 ||
-        !working->text().contains(QStringLiteral("\u2713"))) {
+    const auto* working = findChild<QWidget*>(QStringLiteral("solverWorkingContainer"));
+    const QList<LatexPreview*> workingSteps = working == nullptr
+                                                  ? QList<LatexPreview*>{}
+                                                  : working->findChildren<LatexPreview*>(
+                                                        QStringLiteral("solverStepPreview"));
+    if (workingSteps.size() != 4 ||
+        !workingSteps.constLast()->accessibleDescription().contains(QStringLiteral("\u2713"))) {
         std::cerr << "sigmos smoke: the formula solver shows no working\n";
         return false;
     }
