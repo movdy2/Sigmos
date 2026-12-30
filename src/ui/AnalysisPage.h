@@ -16,6 +16,10 @@
 
 class QLineEdit;
 
+namespace sigmos::ui {
+class LatexPreview;
+}
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class AnalysisPage;
@@ -81,12 +85,12 @@ private:
 
     Ui::AnalysisPage* ui_ = nullptr;
     sigmos::Session* session_ = nullptr;
+    LatexPreview* resultEquationPreview_ = nullptr;
 
     QStringList report_;
     QString modelName_;
     QString decisionText_;
     bool lastValid_ = false;
-    /// Set while loadPayload() refills the form, so a replay does not log itself again.
     bool replaying_ = false;
 };
 

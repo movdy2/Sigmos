@@ -13,8 +13,6 @@ namespace sigmos {
 /// "REJECT H0" / "FAIL TO REJECT H0".
 std::string decisionLabel(bool rejectNull);
 
-// ------------------------------------------------------------------ two samples ------
-
 struct TwoSampleSettings {
     double n1 = 12.0;
     double mean1 = 85.0;
@@ -56,8 +54,6 @@ TwoSampleResult runTwoSampleTest(const TwoSampleSettings& settings);
 TwoSampleResult runPairedTest(const std::vector<double>& before, const std::vector<double>& after,
                               double alpha, Tail tail);
 
-// ------------------------------------------------------------------ chi-square -------
-
 /// (O - E) / sqrt(E) per cell, the signed contribution the residuals table prints.
 struct ChiSquareCell {
     double observed = 0.0;
@@ -92,8 +88,6 @@ double chiSquareQuantile(double p, double df);
 double fCdf(double x, double df1, double df2);
 double fQuantile(double p, double df1, double df2);
 
-// ------------------------------------------------------------------ ANOVA ------------
-
 struct AnovaResult {
     bool ok = false;
     std::vector<ValidationIssue> issues;
@@ -116,8 +110,6 @@ struct AnovaResult {
 
 /// One-way analysis of variance over two or more samples (`Walpole 9e` ch. 13).
 AnovaResult anovaOneWay(const std::vector<std::vector<double>>& groups, double alpha);
-
-// ------------------------------------------------------------------ regression -------
 
 /// One line of the residuals table: the input pair, the fitted value on the least-squares line and
 /// the deviation `e = y - yhat`, in input order (`Walpole 9e` ch. 11).

@@ -30,7 +30,7 @@ public:
 
     void attachSession(sigmos::Session* session);
 
-    /// Fills the form from a run payload and recalculates. False when the payload is not ours.
+    /// Restores a recorded one-sample test and reruns it; false when the payload belongs elsewhere.
     bool loadPayload(const std::string& payload);
 
     // Command surface used by the window menu bar.
@@ -43,8 +43,7 @@ public:
     void resetInputs();
     void exportMarkdown();
 
-    /// The report as Markdown, for the save button and for a test that has no dialog to answer: empty
-    /// until a valid test has been run.
+    /// Markdown for the most recent valid hypothesis test; empty until one has been run.
     QString exportDocument();
     void exportCsv();
     void focusManualSource();
@@ -79,7 +78,6 @@ private:
     QString datasetLabel_ = QStringLiteral("MANUAL INPUT");
     TestResult lastResult_;
     bool lastValid_ = false;
-    /// Set while loadPayload() refills the form, so a replay does not log itself again.
     bool replaying_ = false;
 };
 

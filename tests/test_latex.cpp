@@ -35,6 +35,7 @@ void testPlainToLatex() {
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("\u221a(9.6522^2/36)"), "\\sqrt{9.6522^2/36}");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("\u03b1 = 0.05"), "\\alpha = 0.05");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("\u03c0 = 3.14"), "\\pi = 3.14");
+    CHECK_EQUAL(sigmos::Latex::fromPlainMath("\u03c7^2 = 4.1"), "\\chi^2 = 4.1");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("t = 2.7455 \u00b7 df 35"), "t = 2.7455 \\cdot df 35");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("H\u2080 : \u03bc = 78"), "H_{0} : \\mu = 78");
     CHECK_EQUAL(sigmos::Latex::fromPlainMath("s\u00b2 = 93.16"), "s^{2} = 93.16");
@@ -58,6 +59,8 @@ void testValidation() {
     CHECK(error.empty());
     CHECK(sigmos::Latex::validate("\\sqrt{9.65^2/36}"));
     CHECK(sigmos::Latex::validate("H_{0}: \\mu = 78"));
+    CHECK(sigmos::Latex::validate("\\chi^{2} = 4.1"));
+    CHECK(sigmos::Latex::validate("p = P(A \\mid H_0)"));
 
     CHECK(!sigmos::Latex::validate("\\frac{x}{n", &error));
     CHECK(error.find('}') != std::string::npos);
@@ -66,6 +69,8 @@ void testValidation() {
     CHECK(error.find("unknown") != std::string::npos);
     CHECK(!sigmos::Latex::validate("x \\", &error));
     CHECK(sigmos::Latex::isKnownCommand("sigma"));
+    CHECK(sigmos::Latex::isKnownCommand("chi"));
+    CHECK(sigmos::Latex::isKnownCommand("mid"));
     CHECK(!sigmos::Latex::isKnownCommand("optics"));
 }
 
@@ -76,6 +81,8 @@ void testPlainText() {
     CHECK_EQUAL(sigmos::Latex::toPlainText("s^{2}"), "s\u00b2");
     CHECK_EQUAL(sigmos::Latex::toPlainText("\\bar{x}"), "x\u0304");
     CHECK_EQUAL(sigmos::Latex::toPlainText("\\sigma"), "\u03c3");
+    CHECK_EQUAL(sigmos::Latex::toPlainText("\\chi^{2}"), "\u03c7\u00b2");
+    CHECK_EQUAL(sigmos::Latex::toPlainText("A \\mid H_0"), "A | H\u2080");
     CHECK_EQUAL(sigmos::Latex::toPlainText("\\neq \\leq \\geq \\infty"),
                 "\u2260 \u2264 \u2265 \u221e");
     CHECK_EQUAL(sigmos::Latex::toPlainText("\\beta + \\epsilon + \\sum + \\int"),

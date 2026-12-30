@@ -1,6 +1,7 @@
 // Study Hub chapters: shape of the catalogue, the book order, the search and the links to the
 // formula sheet. The checks also enforce the house style of the content (short, single statements).
 #include "FormulaSheet.h"
+#include "Latex.h"
 #include "Report.h"
 #include "StudyContent.h"
 
@@ -160,6 +161,15 @@ void testFormulaLinks() {
     int reference = 0;
     for (const sigmos::StudyChapter& chapter : chapters) {
         for (const sigmos::StudyFormula& formula : sigmos::chapterFormulas(chapter)) {
+            // Every displayed study expression must survive the same LaTeX conversion and command
+            // validation used by the native formula preview.
+            const std::string latex = sigmos::Latex::fromPlainMath(formula.display);
+            std::string latexError;
+            if (!sigmos::Latex::validate(latex, &latexError)) {
+                std::cerr << "invalid chapter formula LaTeX: " << formula.display << " -> " << latex
+                          << " (" << latexError << ")\n";
+                ++failures;
+            }
             // Every block is either solvable or says why it is not: no dead text either way.
             CHECK(formula.formulaId.empty() != formula.displayOnly.empty());
             if (formula.formulaId.empty()) {

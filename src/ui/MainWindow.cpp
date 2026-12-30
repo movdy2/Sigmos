@@ -511,6 +511,14 @@ void MainWindow::setLanguage(sigmos::Language language) {
     if (sessionPage_ != nullptr) {
         sessionPage_->retranslateEmptyState();
     }
+    if (studyHubPage_ != nullptr) {
+        studyHubPage_->refresh();
+        studyHubPage_->retranslatePractice();
+    }
+    if (notesPage_ != nullptr) {
+        notesPage_->retranslateDynamicContent();
+    }
+    refreshSidebar();
 
     // The action always names the language it switches to, so it is set after the walk.
     const sigmos::Language other = language_ == sigmos::Language::Arabic
@@ -599,25 +607,59 @@ void MainWindow::connectSignals() {
     });
     connect(ui_->btnClose, &QPushButton::clicked, this, &QWidget::close);
 
-    connect(studyHubPage_, &StudyHubPage::navigateRequested, this, [this](int index) { showPage(index); });
-    connect(studyHubPage_, &StudyHubPage::statusChanged, this, &MainWindow::showStatus);
+    const auto connectLocalizedStatus = [this](auto* page, auto signal) {
+        connect(page, signal, this, [this, page](const QString& text, const QString& state) {
+            // Page-owned readouts are often created after the initial language walk. Re-run the
+            // reversible translation pass after each completed interaction so dynamic results do
+            // not remain English in an Arabic session.
+            applyLanguage(*page, language_);
+            showStatus(localized(text, language_), state);
+        });
+    };
+    const auto connectLocalizedNotice = [this](auto* page, auto signal) {
+        connect(page, signal, this, [this, page](const QString& text) {
+            applyLanguage(*page, language_);
+            showNotice(localized(text, language_));
+        });
+    };
+    const auto relocalizeAfterInteraction = [this](QWidget* page) {
+        const auto refresh = [this, page] { applyLanguage(*page, language_); };
+        for (QComboBox* combo : page->findChildren<QComboBox*>()) {
+            connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+                    [refresh](int) { refresh(); });
+        }
+        for (QAbstractButton* button : page->findChildren<QAbstractButton*>()) {
+            connect(button, &QAbstractButton::clicked, this, [refresh](bool) { refresh(); });
+        }
+    };
+
+    connect(studyHubPage_, &StudyHubPage::navigateRequested, this,
+            [this](int index) { showPage(index); });
+    connectLocalizedStatus(studyHubPage_, &StudyHubPage::statusChanged);
     // A logged run that carries its inputs reopens the page that produced it and runs again.
     connect(studyHubPage_, &StudyHubPage::runRecallRequested, this,
             [this](const QString& area, const QString& payload) { replayRun(area, payload); });
-    connect(hypothesisPage_, &HypothesisPage::statusChanged, this, &MainWindow::showStatus);
+    connectLocalizedStatus(hypothesisPage_, &HypothesisPage::statusChanged);
     connect(hypothesisPage_, &HypothesisPage::datasetChanged, this, [this](const QString& label) {
-        ui_->statusDataset->setText(label);
+        ui_->statusDataset->setText(localized(label, language_));
     });
-    connect(hypothesisPage_, &HypothesisPage::noticeRequested, this, &MainWindow::showNotice);
-    connect(analysisPage_, &AnalysisPage::statusChanged, this, &MainWindow::showStatus);
-    connect(analysisPage_, &AnalysisPage::noticeRequested, this, &MainWindow::showNotice);
+    connectLocalizedNotice(hypothesisPage_, &HypothesisPage::noticeRequested);
+    connectLocalizedStatus(analysisPage_, &AnalysisPage::statusChanged);
+    connectLocalizedNotice(analysisPage_, &AnalysisPage::noticeRequested);
     connect(analysisPage_, &AnalysisPage::runRecorded, this, &MainWindow::refreshWorkspace);
-    connect(probabilityPage_, &ProbabilityLabPage::statusChanged, this, &MainWindow::showStatus);
-    connect(probabilityPage_, &ProbabilityLabPage::noticeRequested, this, &MainWindow::showNotice);
-    connect(notesPage_, &NotesPage::statusChanged, this, &MainWindow::showStatus);
-    connect(notesPage_, &NotesPage::noticeRequested, this, &MainWindow::showNotice);
-    connect(sessionPage_, &SessionPage::statusChanged, this, &MainWindow::showStatus);
-    connect(sessionPage_, &SessionPage::noticeRequested, this, &MainWindow::showNotice);
+    connectLocalizedStatus(probabilityPage_, &ProbabilityLabPage::statusChanged);
+    connectLocalizedNotice(probabilityPage_, &ProbabilityLabPage::noticeRequested);
+    connectLocalizedStatus(notesPage_, &NotesPage::statusChanged);
+    connectLocalizedNotice(notesPage_, &NotesPage::noticeRequested);
+    connectLocalizedStatus(sessionPage_, &SessionPage::statusChanged);
+    connectLocalizedNotice(sessionPage_, &SessionPage::noticeRequested);
+
+    relocalizeAfterInteraction(studyHubPage_);
+    relocalizeAfterInteraction(hypothesisPage_);
+    relocalizeAfterInteraction(analysisPage_);
+    relocalizeAfterInteraction(probabilityPage_);
+    relocalizeAfterInteraction(notesPage_);
+    relocalizeAfterInteraction(sessionPage_);
 
     // Any page that writes to the session refreshes the sidebar counters and the Session page.
     connect(studyHubPage_, &StudyHubPage::runRecorded, this, &MainWindow::refreshWorkspace);
@@ -718,13 +760,13 @@ void MainWindow::showPage(int index) {
 }
 
 void MainWindow::showStatus(const QString& text, const QString& state) {
-    ui_->statusLeft->setText(text);
+    ui_->statusLeft->setText(localized(text, language_));
     ui_->statusLeft->setProperty("state", state);
     repolish(ui_->statusLeft);
 }
 
 void MainWindow::showNotice(const QString& text) {
-    ui_->statusRight->setText(text);
+    ui_->statusRight->setText(localized(text, language_));
     QTimer::singleShot(6000, this, [this] {
         ui_->statusRight->setText(QStringLiteral("%1 %2")
                                       .arg(QString::fromLatin1(kAppName),
@@ -2013,14 +2055,16 @@ bool MainWindow::exercisePages() {
 }
 
 void MainWindow::refreshSidebar() {
-    ui_->sidebarMeta->setText(QStringLiteral("%1 run(s) \u00b7 %2 equation(s)")
-                                  .arg(session_.runCount())
-                                  .arg(session_.equations().size()));
+    ui_->sidebarMeta->setText(
+        localized(QStringLiteral("%1 run(s) \u00b7 %2 equation(s)"), language_)
+            .arg(session_.runCount())
+            .arg(session_.equations().size()));
     ui_->sessionTitle->setText(QString::fromStdString(session_.title()));
     ui_->sidebarBuild->setText(QStringLiteral("build %1 \u00b7 Qt %2")
                                    .arg(QString::fromLatin1(kBuildCommit),
                                         QString::fromLatin1(qVersion())));
-    ui_->statusDataset->setText(QStringLiteral("%1 run(s) saved").arg(session_.runCount()));
+    ui_->statusDataset->setText(
+        localized(QStringLiteral("%1 run(s) saved"), language_).arg(session_.runCount()));
 }
 
 void MainWindow::refreshWorkspace() {

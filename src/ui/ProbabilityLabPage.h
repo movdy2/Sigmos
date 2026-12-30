@@ -7,6 +7,8 @@
 #include <QString>
 #include <QWidget>
 
+#include <array>
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class ProbabilityLabPage;
@@ -14,6 +16,8 @@ class ProbabilityLabPage;
 QT_END_NAMESPACE
 
 namespace sigmos::ui {
+
+class LatexPreview;
 
 class ProbabilityLabPage : public QWidget {
     Q_OBJECT
@@ -24,7 +28,7 @@ public:
 
     void attachSession(sigmos::Session* session);
 
-    /// Fills the form from a run payload and recalculates. False when the payload is not ours.
+    /// Restores a distribution query from the activity log and recalculates it when recognized.
     bool loadPayload(const std::string& payload);
 
     void calculate();
@@ -32,8 +36,7 @@ public:
     void resetInputs();
     void exportMarkdown();
 
-    /// The report as Markdown, for the save button and for a test that has no dialog to answer: empty
-    /// until a probability has been calculated.
+    /// Markdown for the last calculated probability query; empty until one exists.
     QString exportDocument();
 
 signals:
@@ -53,11 +56,13 @@ private:
 
     Ui::ProbabilityLabPage* ui_ = nullptr;
     sigmos::Session* session_ = nullptr;
+    LatexPreview* probabilityEquationPreview_ = nullptr;
+    LatexPreview* cltEquationPreview_ = nullptr;
+    std::array<LatexPreview*, 6> probabilityReadoutPreviews_{};
 
     ProbabilityResult lastResult_;
     DistributionSpec lastSpec_;
     bool lastValid_ = false;
-    /// Set while loadPayload() refills the form, so a replay does not log itself again.
     bool replaying_ = false;
 };
 
