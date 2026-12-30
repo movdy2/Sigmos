@@ -4,16 +4,55 @@
 
 #include "Latex.h"
 #include "LatexPreview.h"
+#include "I18n.h"
 #include "UiSupport.h"
 
 #include <map>
+#include <vector>
 
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QListWidgetItem>
+#include <QRegularExpression>
 #include <QStringList>
+#include <QVBoxLayout>
 
 #include <exception>
 
 namespace sigmos::ui {
+namespace {
+
+QString calculatorLatex(const QString& expression) {
+    QString math = expression;
+    math.replace(QStringLiteral("sqrt("), QStringLiteral("\u221a("));
+    math.replace(QRegularExpression(QStringLiteral("\\bpi\\b")), QStringLiteral("\u03c0"));
+    math.replace(QLatin1Char('*'), QChar(0x00b7));
+    return QString::fromStdString(Latex::fromPlainMath(math.toStdString()));
+}
+
+QWidget* equationListRow(const QString& latex, const QString& accessibleText, QWidget* parent) {
+    auto* row = new QWidget(parent);
+    auto* layout = new QHBoxLayout(row);
+    layout->setContentsMargins(6, 2, 6, 2);
+    layout->setSpacing(8);
+    auto* preview = new LatexPreview(row);
+    preview->setObjectName(QStringLiteral("equationRowPreview"));
+    preview->setCompact(true);
+    preview->setPointSize(13.0);
+    preview->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    preview->setLayoutDirection(Qt::LeftToRight);
+    preview->setLatex(latex);
+    const QString spokenText = QString::fromStdString(Latex::toPlainText(latex.toStdString()));
+    preview->setAccessibleName(QStringLiteral("Equation rendered as mathematics"));
+    preview->setAccessibleDescription(spokenText.isEmpty() ? accessibleText : spokenText);
+    preview->setToolTip(accessibleText);
+    layout->addWidget(preview, 1);
+    row->setMinimumHeight(36);
+    row->setAccessibleName(spokenText.isEmpty() ? accessibleText : spokenText);
+    return row;
+}
+
+} // namespace
 
 NotesPage::NotesPage(QWidget* parent) : QWidget(parent), ui_(new Ui::NotesPage) {
     ui_->setupUi(this);
@@ -89,6 +128,11 @@ void NotesPage::connectSignals() {
     connect(ui_->btnKeyEquals, &QPushButton::clicked, this, &NotesPage::evaluateCalculator);
 }
 
+void NotesPage::retranslateDynamicContent() {
+    refreshEquationList();
+    refreshHistory();
+}
+
 void NotesPage::refreshFromSession() {
     if (session_ == nullptr) {
         return;
@@ -109,20 +153,34 @@ void NotesPage::flushToSession() {
 
 void NotesPage::refreshEquationList() {
     ui_->equationList->clear();
-    if (session_ == nullptr) {
+    const std::vector<EquationNote> equations = session_ == nullptr
+                                                   ? std::vector<EquationNote>{}
+                                                   : session_->equations();
+    const sigmos::Language language = loadLanguage();
+    if (equations.empty()) {
+        auto* empty = new QListWidgetItem(localized(
+            QStringLiteral("No saved equations yet. Enter LaTeX above, then choose Add."), language));
+        empty->setFlags(Qt::NoItemFlags);
+        ui_->equationList->addItem(empty);
+        ui_->equationStatus->setText(localized(QStringLiteral("EQUATION SHELF EMPTY"), language));
         return;
     }
-    for (const EquationNote& note : session_->equations()) {
+    for (const EquationNote& note : equations) {
         const QString title = QString::fromStdString(note.title);
         const QString latex = QString::fromStdString(note.latex);
-        auto* item = new QListWidgetItem(QStringLiteral("%1  \u00b7  %2").arg(title, latex));
+        auto* item = new QListWidgetItem(title);
         item->setData(Qt::UserRole, latex);
+        item->setData(Qt::AccessibleTextRole, title);
         ui_->equationList->addItem(item);
+        if (Latex::validate(latex.toStdString())) {
+            QWidget* row = equationListRow(latex, title, ui_->equationList);
+            item->setSizeHint(QSize(220, 40));
+            ui_->equationList->setItemWidget(item, row);
+        }
     }
     ui_->equationStatus->setText(
-        ui_->equationList->count() == 0
-            ? QStringLiteral("no equations saved yet")
-            : QStringLiteral("%1 equation(s) in this session").arg(ui_->equationList->count()));
+        localized(QStringLiteral("EQUATIONS IN THIS SESSION: %1"), language)
+            .arg(static_cast<int>(equations.size())));
 }
 
 void NotesPage::validateLatex() {
@@ -257,22 +315,43 @@ void NotesPage::evaluateCalculator() {
 }
 
 void NotesPage::clearCalculator() {
+    calculator_.clearHistory();
     ui_->calcInput->clear();
     ui_->calcResult->setText(QStringLiteral("0"));
-    ui_->calcHistory->clear();
+    ui_->calculatorAns->setText(QStringLiteral("ans = 0"));
+    refreshHistory();
 }
 
 void NotesPage::refreshHistory() {
     ui_->calcHistory->clear();
-    for (const Calculator::Entry& entry : calculator_.history()) {
+    const sigmos::Language language = loadLanguage();
+    const std::vector<Calculator::Entry> history = calculator_.history();
+    if (history.empty()) {
+        auto* empty = new QListWidgetItem(localized(
+            QStringLiteral("No calculations yet. Type an expression and press Enter or =."), language));
+        empty->setFlags(Qt::NoItemFlags);
+        ui_->calcHistory->addItem(empty);
+        return;
+    }
+    for (const Calculator::Entry& entry : history) {
         const QString line =
             entry.ok ? QStringLiteral("%1 = %2")
                            .arg(QString::fromStdString(entry.expression),
                                 QString::fromStdString(entry.result))
                      : QStringLiteral("%1  \u2192  %2")
                            .arg(QString::fromStdString(entry.expression),
-                                QString::fromStdString(entry.error));
-        ui_->calcHistory->addItem(line);
+                                localized(QString::fromStdString(entry.error), language));
+        auto* item = new QListWidgetItem(line);
+        ui_->calcHistory->addItem(item);
+        if (entry.ok) {
+            const QString math = calculatorLatex(line);
+            if (Latex::validate(math.toStdString())) {
+                QWidget* row = equationListRow(math, line, ui_->calcHistory);
+                item->setData(Qt::AccessibleTextRole, line);
+                item->setSizeHint(QSize(220, 40));
+                ui_->calcHistory->setItemWidget(item, row);
+            }
+        }
     }
 }
 

@@ -16,7 +16,9 @@
 #include <utility>
 #include <vector>
 
+class QLabel;
 class QLineEdit;
+class QPushButton;
 class QVBoxLayout;
 
 QT_BEGIN_NAMESPACE
@@ -51,6 +53,8 @@ public:
     void selectFormula(const std::string& id);
 
     void refresh();
+    /// Re-renders the dynamic Quick Practice strings when the interface language changes.
+    void retranslatePractice();
     void openSelectedActivity();
     void clearActivity();
     void solve();
@@ -87,6 +91,9 @@ private:
     void connectSignals();
     void populateChapters();
     void filterChapters();
+    void buildPracticePage();
+    void showPracticeQuestion();
+    void answerPractice(int choice);
     void showChapter(int row);
     void clearChapterContent();
     void addChapterFormula(const StudyFormula& formula);
@@ -98,6 +105,7 @@ private:
     void refreshUnknowns();
     void rebuildInputs();
     void showFormulaText();
+    void clearSolverWorking();
 
     const Formula* currentFormula() const;
     std::string currentUnknown() const;
@@ -108,6 +116,21 @@ private:
     sigmos::Session* session_ = nullptr;
     LatexPreview* solverEquationPreview_ = nullptr;
     LatexPreview* solverResultPreview_ = nullptr;
+    QWidget* solverWorkingContainer_ = nullptr;
+    QVBoxLayout* solverWorkingLayout_ = nullptr;
+    QWidget* practicePage_ = nullptr;
+    QLabel* practiceProgress_ = nullptr;
+    QLabel* practiceScore_ = nullptr;
+    QLabel* practicePrompt_ = nullptr;
+    LatexPreview* practiceEquation_ = nullptr;
+    QLabel* practiceFeedback_ = nullptr;
+    QPushButton* practiceNext_ = nullptr;
+    QPushButton* practiceReset_ = nullptr;
+    std::vector<QPushButton*> practiceChoices_;
+    int practiceIndex_ = 0;
+    int practiceAnswered_ = 0;
+    int practiceCorrect_ = 0;
+    int practiceSelected_ = -1;
 
     std::vector<StudyChapter> chapters_;
     std::vector<const StudyChapter*> visibleChapters_;

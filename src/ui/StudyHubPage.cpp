@@ -18,21 +18,62 @@
 #include <QComboBox>
 #include <QFile>
 #include <QFileInfo>
+#include <QFrame>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidgetItem>
 #include <QSignalBlocker>
+#include <QStyle>
 #include <QStringList>
 #include <QTextStream>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace sigmos::ui {
 namespace {
+
+struct PracticeQuestion {
+    int chapter;
+    const char* prompt;
+    const char* equation;
+    std::array<const char*, 4> choices;
+    int correct;
+    const char* explanation;
+};
+
+const std::array<PracticeQuestion, 6>& practiceQuestions() {
+    static const std::array<PracticeQuestion, 6> questions = {{
+        {3, "For a continuous random variable X, what is P(X = x)?", "P(X = x) = 0",
+         {"0", "f(x)", "1", "Not enough information"}, 0,
+         "A single point has probability zero for a continuous variable; density is not point probability."},
+        {8, "If the population standard deviation is σ, what is the standard error of the sample mean?",
+         "SE_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{n}}",
+         {"σ / √n", "σ / n", "σ · √n", "√n / σ"}, 0,
+         "The standard deviation of x-bar decreases with the square root of the sample size."},
+        {1, "Which denominator makes the usual sample variance unbiased for population variance?",
+         "s^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n - 1}",
+         {"n", "n − 1", "n + 1", "n²"}, 1,
+         "The Bessel correction uses n − 1 degrees of freedom when estimating variance from a sample."},
+        {9, "What does a p-value mean when the null hypothesis is assumed true?",
+         "p = P(\\text{result this extreme or more} \\mid H_0)",
+         {"Probability that H₀ is true", "Probability of this result or a more extreme one", "The significance level α", "The power of the test"}, 1,
+         "A p-value is conditional on H₀; it is not the probability that H₀ itself is true."},
+        {9, "A Type I error occurs when we…", "\\alpha = P(\\text{reject } H_0 \\mid H_0 \\text{ true})",
+         {"Reject a true H₀", "Fail to reject a false H₀", "Reject a false H₀", "Accept a true H₀"}, 0,
+         "The Type I error rate is α: rejecting H₀ even though it is true."},
+        {9, "In one-way ANOVA, what does the F statistic compare?",
+         "F = \\frac{MS_{\\text{between}}}{MS_{\\text{within}}}",
+         {"Between-group variance to within-group variance", "The largest group mean to the smallest", "Observed counts to expected counts", "Total variance to sample size"}, 0,
+         "A large F suggests variation between group means is large relative to within-group variation."},
+    }};
+    return questions;
+}
 
 QString fmt(const std::string& text) {
     return QString::fromStdString(text);
@@ -113,6 +154,17 @@ StudyHubPage::StudyHubPage(QWidget* parent) : QWidget(parent), ui_(new Ui::Study
         layout->insertWidget(2, solverResultPreview_);
     }
 
+    solverWorkingContainer_ = new QWidget(ui_->solverLcd);
+    solverWorkingContainer_->setObjectName(QStringLiteral("solverWorkingContainer"));
+    solverWorkingLayout_ = new QVBoxLayout(solverWorkingContainer_);
+    solverWorkingLayout_->setContentsMargins(0, 0, 0, 0);
+    solverWorkingLayout_->setSpacing(2);
+    if (auto* layout = qobject_cast<QVBoxLayout*>(ui_->solverLcd->layout())) {
+        layout->insertWidget(4, solverWorkingContainer_);
+    }
+    solverWorkingContainer_->hide();
+    ui_->solverSubstitution->hide();
+
     chapters_ = studyChapters();
     formulas_ = allFormulas();
 
@@ -125,11 +177,13 @@ StudyHubPage::StudyHubPage(QWidget* parent) : QWidget(parent), ui_(new Ui::Study
     ui_->activityList->setAlternatingRowColors(true);
     ui_->hubTabs->setCurrentIndex(0);
 
+    buildPracticePage();
     connectSignals();
     populateChapters();
     refreshFormulaChapters();
     ui_->tablesAlphaCombo->setCurrentIndex(1);
     refreshTables();
+    retranslatePractice();
 }
 
 StudyHubPage::~StudyHubPage() {
@@ -139,6 +193,191 @@ StudyHubPage::~StudyHubPage() {
 void StudyHubPage::attachSession(sigmos::Session* session) {
     session_ = session;
     refresh();
+}
+
+void StudyHubPage::buildPracticePage() {
+    practicePage_ = new QWidget(ui_->hubTabs);
+    practicePage_->setObjectName(QStringLiteral("practicePage"));
+    auto* pageLayout = new QVBoxLayout(practicePage_);
+    pageLayout->setContentsMargins(12, 12, 12, 12);
+    pageLayout->addStretch(1);
+
+    auto* card = new QFrame(practicePage_);
+    card->setObjectName(QStringLiteral("practiceCard"));
+    card->setMinimumWidth(460);
+    card->setMaximumWidth(860);
+    auto* cardLayout = new QVBoxLayout(card);
+    cardLayout->setContentsMargins(22, 20, 22, 20);
+    cardLayout->setSpacing(12);
+
+    auto* heading = new QLabel(card);
+    heading->setObjectName(QStringLiteral("practiceHeading"));
+    cardLayout->addWidget(heading);
+
+    auto* meta = new QHBoxLayout;
+    meta->setSpacing(12);
+    practiceProgress_ = new QLabel(card);
+    practiceProgress_->setObjectName(QStringLiteral("practiceProgress"));
+    practiceScore_ = new QLabel(card);
+    practiceScore_->setObjectName(QStringLiteral("practiceScore"));
+    practiceScore_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    meta->addWidget(practiceProgress_, 1);
+    meta->addWidget(practiceScore_);
+    cardLayout->addLayout(meta);
+
+    practicePrompt_ = new QLabel(card);
+    practicePrompt_->setObjectName(QStringLiteral("practicePrompt"));
+    practicePrompt_->setWordWrap(true);
+    practicePrompt_->setMinimumHeight(54);
+    practicePrompt_->setTextFormat(Qt::PlainText);
+    cardLayout->addWidget(practicePrompt_);
+
+    practiceEquation_ = new LatexPreview(card);
+    practiceEquation_->setObjectName(QStringLiteral("practiceEquation"));
+    practiceEquation_->setCompact(true);
+    practiceEquation_->setPointSize(18.0);
+    practiceEquation_->setMinimumHeight(52);
+    practiceEquation_->setAccessibleName(QStringLiteral("Practice question equation"));
+    cardLayout->addWidget(practiceEquation_);
+
+    auto* choices = new QGridLayout;
+    choices->setHorizontalSpacing(10);
+    choices->setVerticalSpacing(10);
+    for (int index = 0; index < 4; ++index) {
+        auto* choice = new QPushButton(card);
+        choice->setObjectName(QStringLiteral("practiceChoice"));
+        choice->setProperty("choiceIndex", index);
+        choice->setMinimumHeight(48);
+        choice->setCursor(Qt::PointingHandCursor);
+        choice->setFocusPolicy(Qt::StrongFocus);
+        practiceChoices_.push_back(choice);
+        choices->addWidget(choice, index / 2, index % 2);
+        connect(choice, &QPushButton::clicked, this,
+                [this, index] { answerPractice(index); });
+    }
+    cardLayout->addLayout(choices);
+
+    practiceFeedback_ = new QLabel(card);
+    practiceFeedback_->setObjectName(QStringLiteral("practiceFeedback"));
+    practiceFeedback_->setWordWrap(true);
+    practiceFeedback_->setMinimumHeight(42);
+    practiceFeedback_->setVisible(false);
+    cardLayout->addWidget(practiceFeedback_);
+
+    auto* actions = new QHBoxLayout;
+    practiceReset_ = new QPushButton(card);
+    practiceReset_->setObjectName(QStringLiteral("practiceReset"));
+    practiceReset_->setMinimumHeight(40);
+    practiceReset_->setCursor(Qt::PointingHandCursor);
+    connect(practiceReset_, &QPushButton::clicked, this, [this] {
+        practiceIndex_ = 0;
+        practiceAnswered_ = 0;
+        practiceCorrect_ = 0;
+        showPracticeQuestion();
+    });
+    actions->addWidget(practiceReset_);
+    actions->addStretch(1);
+    practiceNext_ = new QPushButton(card);
+    practiceNext_->setObjectName(QStringLiteral("practiceNext"));
+    practiceNext_->setMinimumWidth(180);
+    practiceNext_->setMinimumHeight(40);
+    practiceNext_->setCursor(Qt::PointingHandCursor);
+    practiceNext_->setEnabled(false);
+    connect(practiceNext_, &QPushButton::clicked, this, [this] {
+        if (practiceSelected_ >= 0) {
+            practiceIndex_ = (practiceIndex_ + 1) %
+                             static_cast<int>(practiceQuestions().size());
+            showPracticeQuestion();
+        }
+    });
+    actions->addWidget(practiceNext_);
+    cardLayout->addLayout(actions);
+
+    pageLayout->addWidget(card, 0, Qt::AlignHCenter);
+    pageLayout->addStretch(2);
+    ui_->hubTabs->addTab(practicePage_, QString());
+    retranslatePractice();
+}
+
+void StudyHubPage::retranslatePractice() {
+    if (practicePage_ == nullptr) {
+        return;
+    }
+    const sigmos::Language language = loadLanguage();
+    const auto& questions = practiceQuestions();
+    const PracticeQuestion& question = questions[static_cast<std::size_t>(practiceIndex_)];
+    const int tab = ui_->hubTabs->indexOf(practicePage_);
+    if (tab >= 0) {
+        ui_->hubTabs->setTabText(tab, localized(QStringLiteral("QUICK PRACTICE"), language));
+    }
+    if (auto* heading = practicePage_->findChild<QLabel*>(QStringLiteral("practiceHeading"))) {
+        heading->setText(localized(QStringLiteral("MATH 105 QUICK CHECK"), language));
+    }
+    practiceProgress_->setText(
+        localized(QStringLiteral("QUESTION %1 OF %2 · CHAPTER %3"), language)
+            .arg(practiceIndex_ + 1)
+            .arg(questions.size())
+            .arg(question.chapter));
+    practiceScore_->setText(localized(QStringLiteral("SCORE: %1 / %2"), language)
+                                 .arg(practiceCorrect_)
+                                 .arg(practiceAnswered_));
+    practicePrompt_->setText(localized(QString::fromUtf8(question.prompt), language));
+    practiceEquation_->setLatex(QString::fromUtf8(question.equation));
+    practiceEquation_->setVisible(question.equation[0] != '\0');
+
+    for (std::size_t index = 0; index < practiceChoices_.size(); ++index) {
+        QPushButton* button = practiceChoices_[index];
+        button->setText(localized(QString::fromUtf8(question.choices[index]), language));
+        button->setEnabled(practiceSelected_ < 0);
+        QString state;
+        if (practiceSelected_ >= 0) {
+            if (static_cast<int>(index) == question.correct) {
+                state = QStringLiteral("correct");
+            } else if (static_cast<int>(index) == practiceSelected_) {
+                state = QStringLiteral("wrong");
+            }
+        }
+        button->setProperty("answerState", state);
+        button->style()->unpolish(button);
+        button->style()->polish(button);
+    }
+
+    if (practiceSelected_ >= 0) {
+        const bool correct = practiceSelected_ == question.correct;
+        const QString prefix = localized(correct ? QStringLiteral("CORRECT")
+                                                 : QStringLiteral("REVIEW"), language);
+        const QString explanation = localized(QString::fromUtf8(question.explanation), language);
+        practiceFeedback_->setText(QStringLiteral("%1 · %2").arg(prefix, explanation));
+        practiceFeedback_->setProperty("answerState", correct ? QStringLiteral("correct")
+                                                               : QStringLiteral("wrong"));
+        practiceFeedback_->style()->unpolish(practiceFeedback_);
+        practiceFeedback_->style()->polish(practiceFeedback_);
+        practiceFeedback_->show();
+        practiceNext_->setEnabled(true);
+    } else {
+        practiceFeedback_->clear();
+        practiceFeedback_->hide();
+        practiceNext_->setEnabled(false);
+    }
+    practiceNext_->setText(localized(QStringLiteral("NEXT QUESTION →"), language));
+    practiceReset_->setText(localized(QStringLiteral("RESET PRACTICE"), language));
+}
+
+void StudyHubPage::showPracticeQuestion() {
+    practiceSelected_ = -1;
+    retranslatePractice();
+}
+
+void StudyHubPage::answerPractice(int choice) {
+    if (practiceSelected_ >= 0 || choice < 0 || choice >= static_cast<int>(practiceChoices_.size())) {
+        return;
+    }
+    practiceSelected_ = choice;
+    ++practiceAnswered_;
+    if (choice == practiceQuestions()[static_cast<std::size_t>(practiceIndex_)].correct) {
+        ++practiceCorrect_;
+    }
+    retranslatePractice();
 }
 
 void StudyHubPage::setCatalogue(std::vector<Formula> formulas,
@@ -219,6 +458,9 @@ void StudyHubPage::connectSignals() {
 }
 
 void StudyHubPage::refresh() {
+    const int selectedRun = ui_->activityList->currentItem() == nullptr
+                                ? -1
+                                : ui_->activityList->currentItem()->data(Qt::UserRole).toInt();
     const int runs = session_ == nullptr ? 0 : static_cast<int>(session_->runCount());
     const int equations = session_ == nullptr ? 0 : static_cast<int>(session_->equations().size());
 
@@ -230,8 +472,11 @@ void StudyHubPage::refresh() {
     ui_->activityList->clear();
     if (session_ != nullptr) {
         for (const RunRecord& run : session_->recent(14)) {
+            const sigmos::Language language = loadLanguage();
             const QString text = QStringLiteral("%1  \u00b7  %2   \u2192   %3")
-                                     .arg(fmt(run.area), fmt(run.description), fmt(run.result));
+                                     .arg(localized(fmt(run.area), language),
+                                          localized(fmt(run.description), language),
+                                          localized(fmt(run.result), language));
             auto* item = new QListWidgetItem(text);
             item->setData(Qt::UserRole, static_cast<int>(run.id));
             if (!run.valid) {
@@ -241,10 +486,20 @@ void StudyHubPage::refresh() {
         }
     }
     if (ui_->activityList->count() == 0) {
-        auto* item = new QListWidgetItem(
-            QStringLiteral("No activity yet \u2014 run a test, a probability or a calculation."));
+        auto* item = new QListWidgetItem(localized(
+            QStringLiteral("No activity yet \u2014 run a test, a probability or a calculation."),
+            loadLanguage()));
         item->setFlags(Qt::NoItemFlags);
         ui_->activityList->addItem(item);
+    }
+    if (selectedRun >= 0) {
+        for (int row = 0; row < ui_->activityList->count(); ++row) {
+            QListWidgetItem* item = ui_->activityList->item(row);
+            if (item->data(Qt::UserRole).toInt() == selectedRun) {
+                ui_->activityList->setCurrentItem(item);
+                break;
+            }
+        }
     }
 }
 
@@ -307,8 +562,9 @@ void StudyHubPage::openSelectedActivity() {
         if (!run.payload.empty()) {
             emit runRecallRequested(fmt(run.area), fmt(run.payload));
         } else {
-            emit noticeRequested(
-                QStringLiteral("opened %1 from the activity log").arg(fmt(run.area)));
+            emit noticeRequested(localized(QStringLiteral("Opened %1 from the activity log"),
+                                            loadLanguage())
+                                     .arg(localized(fmt(run.area), loadLanguage())));
         }
         return;
     }
@@ -447,11 +703,6 @@ void StudyHubPage::addChapterFormula(const StudyFormula& formula) {
     equation->setToolTip(readable);
     contentLayout->addWidget(equation);
 
-    auto* label = new QLabel(readable, content);
-    label->setObjectName(QStringLiteral("chapterFormula"));
-    label->setWordWrap(true);
-    label->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    contentLayout->addWidget(label);
     layout->addWidget(content, 1);
 
     if (!formula.formulaId.empty()) {
@@ -720,6 +971,16 @@ void StudyHubPage::showFormulaText() {
     ui_->noteText->setText(fmt(formula->note));
 }
 
+void StudyHubPage::clearSolverWorking() {
+    while (QLayoutItem* item = solverWorkingLayout_->takeAt(0)) {
+        if (QWidget* widget = item->widget()) {
+            widget->deleteLater();
+        }
+        delete item;
+    }
+    solverWorkingContainer_->hide();
+}
+
 void StudyHubPage::solve() {
     const Formula* formula = currentFormula();
     if (formula == nullptr) {
@@ -744,10 +1005,12 @@ void StudyHubPage::solve() {
 
     const SolveResult result = solveFormula(*formula, unknown, known);
     if (!result.ok) {
+        clearSolverWorking();
         ui_->solverResult->setText(QStringLiteral("INPUT ERROR"));
         solverResultPreview_->setLatex(QString());
         solverResultPreview_->setErrorText(fmt(result.error));
         ui_->solverSubstitution->setText(fmt(result.error));
+        ui_->solverSubstitution->show();
         setBadge(ui_->statusBadge, QStringLiteral("INPUT ERROR"), QStringLiteral("error"));
         emit statusChanged(QStringLiteral("INPUT ERROR \u00b7 %1").arg(fmt(result.error)),
                            QStringLiteral("error"));
@@ -768,8 +1031,23 @@ void StudyHubPage::solve() {
     if (!result.check.empty()) {
         working << prettyExpression(result.check);
     }
-    ui_->solverSubstitution->setText(working.isEmpty() ? prettyExpression(result.substitution)
-                                                       : working.join(QStringLiteral("\n")));
+    clearSolverWorking();
+    ui_->solverSubstitution->hide();
+    const QStringList steps = working.isEmpty() ? QStringList{prettyExpression(result.substitution)}
+                                                 : working;
+    for (const QString& step : steps) {
+        auto* preview = new LatexPreview(solverWorkingContainer_);
+        preview->setObjectName(QStringLiteral("solverStepPreview"));
+        preview->setCompact(true);
+        preview->setPointSize(12.0);
+        preview->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        preview->setLatex(latexExpression(step));
+        preview->setAccessibleName(QStringLiteral("Formula solver step rendered as mathematics"));
+        preview->setAccessibleDescription(step);
+        preview->setToolTip(step);
+        solverWorkingLayout_->addWidget(preview);
+    }
+    solverWorkingContainer_->show();
     setBadge(ui_->statusBadge, QStringLiteral("CALCULATED"), QStringLiteral("calculated"));
     emit statusChanged(QStringLiteral("%1 = %2 \u00b7 %3")
                            .arg(prettyExpression(unknown), fmt(result.formatted),
@@ -789,7 +1067,9 @@ void StudyHubPage::resetSolver() {
     solverResultPreview_->setErrorText(QString());
     solverResultPreview_->setLatex(QString());
     solverResultPreview_->setAccessibleDescription(QStringLiteral("No solved value yet."));
+    clearSolverWorking();
     ui_->solverSubstitution->clear();
+    ui_->solverSubstitution->hide();
     setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
     rebuildInputs();
     emit statusChanged(QStringLiteral("formula solver reset"), QStringLiteral("ready"));

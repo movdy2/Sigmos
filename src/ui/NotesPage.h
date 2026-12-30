@@ -26,6 +26,8 @@ public:
 
     /// Copies the session notes/equations into the editors (after a session is loaded).
     void refreshFromSession();
+    /// Rebuilds dynamic empty states and equation rows for the active interface language.
+    void retranslateDynamicContent();
     /// Pushes the editors back into the session (before a save or a report).
     void flushToSession();
     void appendEquation();
