@@ -5,17 +5,15 @@
 [![Build](https://github.com/movdy2/Sigmos/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/movdy2/Sigmos/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/movdy2/Sigmos?display_name=tag)](https://github.com/movdy2/Sigmos/releases/latest)
 
+![Sigmos Probability Lab showing a normal distribution and calculated probability results](docs/images/probability-lab.png)
+
+*Probability Lab · desktop preview*
+
 ## Get Sigmos
 
 Download the latest packaged version from **[GitHub Releases](https://github.com/movdy2/Sigmos/releases/latest)**. Choose the Windows, Linux AppImage, or Debian package listed for that release, then verify it with the accompanying `.sha256` checksum when provided.
 
 > Sigmos is a native desktop application—not a hosted website. It works offline after installation, and your study sessions stay on your device unless you export or share them.
-
-## See it in action
-
-![Probability Lab showing a normal distribution and calculated probability results](docs/images/probability-lab.png)
-
-*Probability Lab · desktop view*
 
 ## Explore the workbench
 
