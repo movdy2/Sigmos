@@ -63,7 +63,7 @@ NotesPage::NotesPage(QWidget* parent) : QWidget(parent), ui_(new Ui::NotesPage) 
     setBadge(ui_->notesChip, QStringLiteral("READY"), QStringLiteral("ready"));
     setBadge(ui_->previewChip, QStringLiteral("PREVIEW"), QStringLiteral("ready"));
     ui_->calcResult->setText(QStringLiteral("0"));
-    ui_->calculatorAns->setText(QStringLiteral("ans = 0"));
+    retranslateDynamicContent();
     ui_->equationStatus->setText(QStringLiteral("write LaTeX to preview it"));
 }
 
@@ -131,6 +131,9 @@ void NotesPage::connectSignals() {
 void NotesPage::retranslateDynamicContent() {
     refreshEquationList();
     refreshHistory();
+    const QString answer = QString::fromStdString(Calculator::formatResult(calculator_.ans()));
+    ui_->calculatorAns->setText(
+        localized(QStringLiteral("Ans = %1"), loadLanguage()).arg(answer));
 }
 
 void NotesPage::refreshFromSession() {
@@ -294,8 +297,9 @@ void NotesPage::evaluateCalculator() {
     if (entry.ok) {
         ui_->calcResult->setText(QString::fromStdString(entry.result));
         setBadge(ui_->calculatorBadge, QStringLiteral("CALCULATED"), QStringLiteral("calculated"));
-        ui_->calculatorAns->setText(QStringLiteral("ans = %1").arg(QString::fromStdString(
-            Calculator::formatResult(calculator_.ans()))));
+        ui_->calculatorAns->setText(
+            localized(QStringLiteral("Ans = %1"), loadLanguage())
+                .arg(QString::fromStdString(Calculator::formatResult(calculator_.ans()))));
         if (session_ != nullptr && !replaying_) {
             session_->addRun("Calculator", expression.toStdString(),
                              entry.result + QStringLiteral("  \u00b7  %1").arg(expression).toStdString(),
@@ -315,10 +319,12 @@ void NotesPage::evaluateCalculator() {
 }
 
 void NotesPage::clearCalculator() {
-    calculator_.clearHistory();
+    calculator_.clearHistoryPreservingAns();
     ui_->calcInput->clear();
     ui_->calcResult->setText(QStringLiteral("0"));
-    ui_->calculatorAns->setText(QStringLiteral("ans = 0"));
+    ui_->calculatorAns->setText(
+        localized(QStringLiteral("Ans = %1"), loadLanguage())
+            .arg(QString::fromStdString(Calculator::formatResult(calculator_.ans()))));
     refreshHistory();
 }
 

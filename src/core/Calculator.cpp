@@ -397,6 +397,10 @@ void Calculator::clearHistory() {
     ans_ = 0.0;
 }
 
+void Calculator::clearHistoryPreservingAns() {
+    history_.clear();
+}
+
 void Calculator::trim() {
     while (history_.size() > historyLimit_) {
         history_.pop_back();
