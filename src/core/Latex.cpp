@@ -60,11 +60,12 @@ const SymbolEntry kSymbols[] = {
     {0x03b1, "\\alpha"},   {0x03b2, "\\beta"},   {0x03b3, "\\gamma"},  {0x03b4, "\\delta"},
     {0x03b5, "\\epsilon"}, {0x03b8, "\\theta"},  {0x03bb, "\\lambda"}, {0x03bc, "\\mu"},
     {0x03bd, "\\nu"},      {0x03c0, "\\pi"},     {0x03c1, "\\rho"},    {0x03c3, "\\sigma"},
-    {0x03c4, "\\tau"},
+    {0x03c4, "\\tau"},      {0x03c7, "\\chi"},
     {0x03c6, "\\phi"},     {0x03c9, "\\omega"},  {0x03a3, "\\Sigma"},  {0x0394, "\\Delta"},
     {0x03a9, "\\Omega"},   {0x221e, "\\infty"},  {0x00d7, "\\times"},  {0x00b7, "\\cdot"},
     {0x00f7, "\\div"},     {0x00b1, "\\pm"},     {0x2264, "\\leq"},    {0x2265, "\\geq"},
     {0x2260, "\\neq"},     {0x2248, "\\approx"}, {0x2192, "\\to"},     {0x00b0, "^{\\circ}"},
+    {0x007c, "\\mid"},
     {0x2026, "\\dots"},    {0x2211, "\\sum"},    {0x222b, "\\int"},    {0x2202, "\\partial"},
     {0x2208, "\\in"},      {0x2212, "-"},
 };
@@ -85,10 +86,11 @@ bool plainSymbol(unsigned code, unsigned& out) {
     switch (code) {
     case 0x03b1: case 0x03b2: case 0x03b3: case 0x03b4: case 0x03b5: case 0x03b8:
     case 0x03bb: case 0x03bc: case 0x03bd: case 0x03c0: case 0x03c1: case 0x03c3: case 0x03c4:
+    case 0x03c7:
     case 0x03c6: case 0x03c9: case 0x03a3: case 0x0394: case 0x03a9:
     case 0x221e: case 0x00d7: case 0x00b7: case 0x00f7: case 0x00b1:
     case 0x2264: case 0x2265: case 0x2260: case 0x2248: case 0x2192:
-    case 0x2026: case 0x2211: case 0x222b: case 0x2202: case 0x2208:
+    case 0x2026: case 0x2211: case 0x222b: case 0x2202: case 0x2208: case 0x007c:
         out = code;
         return true;
     default:
@@ -217,6 +219,10 @@ std::string fromPlainMath(const std::string& text) {
 
         if (const char* command = symbolCommand(code)) {
             out += command;
+            if (code == 0x007c) {
+                // A command name must end before the next letter (e.g. |dx|).
+                out += "{}";
+            }
             continue;
         }
 
@@ -248,8 +254,10 @@ std::string displayMath(const std::string& latex) {
 bool isKnownCommand(const std::string& command) {
     static const char* known[] = {
         "alpha", "beta", "gamma", "delta", "epsilon", "theta", "lambda", "mu", "nu", "pi", "rho",
+        "chi",
         "sigma", "tau", "phi", "omega", "Sigma", "Delta", "Omega", "infty", "times", "cdot", "div",
         "pm", "leq", "geq", "neq", "approx", "to", "circ", "dots", "sum", "int", "partial", "in",
+        "mid",
         "frac", "dfrac", "sqrt", "bar", "hat", "vec", "text", "mathrm", "left", "right", "bar",
         "sin", "cos", "tan", "log", "ln", "exp",
     };
@@ -418,6 +426,12 @@ std::string toPlainText(const std::string& latex) {
                     out += std::string(current == '^' ? "^" : "_") + "(" + group + ")";
                 }
                 i = pos;
+                continue;
+            }
+            if (pos < latex.size() && std::isdigit(static_cast<unsigned char>(latex[pos]))) {
+                const unsigned digit = static_cast<unsigned>(latex[pos] - '0');
+                out += encode(current == '^' ? superscriptDigit(digit) : subscriptDigit(digit));
+                i = pos + 1;
                 continue;
             }
         }

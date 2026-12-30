@@ -3,6 +3,7 @@
 #include "ui_AnalysisPage.h"
 
 #include "Format.h"
+#include "LatexPreview.h"
 #include "Theme.h"
 #include "UiSupport.h"
 
@@ -15,6 +16,7 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QTextStream>
+#include <QVBoxLayout>
 
 #include <cmath>
 
@@ -66,6 +68,17 @@ QString tailName(int index) {
 
 AnalysisPage::AnalysisPage(QWidget* parent) : QWidget(parent), ui_(new Ui::AnalysisPage) {
     ui_->setupUi(this);
+
+    resultEquationPreview_ = new LatexPreview(ui_->readoutPanel);
+    resultEquationPreview_->setObjectName(QStringLiteral("analysisEquationPreview"));
+    resultEquationPreview_->setCompact(true);
+    resultEquationPreview_->setPointSize(14.0);
+    resultEquationPreview_->setAccessibleName(QStringLiteral("Analysis result rendered as mathematics"));
+    resultEquationPreview_->setAccessibleDescription(QStringLiteral("Run an analysis to see its result equation."));
+    if (auto* layout = qobject_cast<QVBoxLayout*>(ui_->readoutPanel->layout())) {
+        layout->insertWidget(6, resultEquationPreview_);
+    }
+
     setBadge(ui_->statusBadge, QStringLiteral("READY"), QStringLiteral("ready"));
     connectSignals();
     showModel(0);
@@ -126,6 +139,7 @@ void AnalysisPage::showModel(int index) {
     markField(ui_->chiExpectedEdit, false);
     ui_->analysisError->clear();
     ui_->readoutMain->setText(QStringLiteral("\u2014"));
+    resultEquationPreview_->setLatex(QString());
     ui_->pValue->setText(QStringLiteral("\u2014"));
     ui_->criticalValue->setText(QStringLiteral("\u2014"));
     ui_->dfValue->setText(QStringLiteral("\u2014"));
@@ -218,6 +232,7 @@ void AnalysisPage::refresh() {
 
 void AnalysisPage::showError(const QString& text) {
     lastValid_ = false;
+    resultEquationPreview_->setLatex(QString());
     ui_->residualTable->setVisible(false);
     ui_->residualCaption->setVisible(false);
     ui_->analysisError->setText(text);
@@ -246,6 +261,25 @@ void AnalysisPage::showResult(const QString& model, const QString& statisticCapt
              rejectNull ? QStringLiteral("REJECT H0") : QStringLiteral("KEEP H0"),
              rejectNull ? QStringLiteral("error") : QStringLiteral("ready"));
     ui_->interpretationText->setText(interpretation);
+
+    QString statisticSymbol = QStringLiteral("T");
+    if (statisticCaption.contains(QStringLiteral("CHI"), Qt::CaseInsensitive)) {
+        statisticSymbol = QStringLiteral("\\chi^{2}");
+    } else if (statisticCaption == QStringLiteral("F")) {
+        statisticSymbol = QStringLiteral("F");
+    } else if (statisticCaption.contains(QStringLiteral("SLOPE"), Qt::CaseInsensitive)) {
+        statisticSymbol = QStringLiteral("b_1");
+    } else if (statisticCaption.contains(QStringLiteral("SAMPLE SIZE"), Qt::CaseInsensitive)) {
+        statisticSymbol = QStringLiteral("n");
+    } else if (statisticCaption.contains(QStringLiteral("INTERVAL"), Qt::CaseInsensitive)) {
+        statisticSymbol = QStringLiteral("\\text{CI}");
+    }
+    const QString resultLatex = statisticSymbol + QStringLiteral(" = ") + statistic +
+                                QStringLiteral(", p = ") + pValue +
+                                QStringLiteral(", \\text{critical} = ") + critical;
+    resultEquationPreview_->setLatex(resultLatex);
+    resultEquationPreview_->setAccessibleDescription(resultLatex);
+    resultEquationPreview_->setToolTip(resultLatex);
     decisionText_ = QString::fromStdString(decisionLabel(rejectNull));
 
     emit statusChanged(QStringLiteral("%1 \u00b7 %2 = %3 \u00b7 p = %4 \u00b7 %5")
@@ -653,6 +687,12 @@ void AnalysisPage::runEstimation() {
         ui_->effectCaption->setText(QStringLiteral("PLANNING VALUE"));
         ui_->effectValue->setText(number(result.guess));
         ui_->interpretationText->setText(interpretation);
+        const QString sizeLatex = QStringLiteral("n = %1, n_{\\text{raw}} = %2, z = %3")
+                                      .arg(number(result.n), number(result.raw),
+                                           number(result.criticalValue));
+        resultEquationPreview_->setLatex(sizeLatex);
+        resultEquationPreview_->setAccessibleDescription(sizeLatex);
+        resultEquationPreview_->setToolTip(sizeLatex);
         ui_->decisionBadge->setText(QStringLiteral("SIZED"));
         setBadge(ui_->statusBadge, QStringLiteral("ESTIMATED"), QStringLiteral("calculated"));
         lastValid_ = true;
@@ -735,6 +775,12 @@ void AnalysisPage::runEstimation() {
     ui_->effectCaption->setText(QStringLiteral("CONFIDENCE"));
     ui_->effectValue->setText(QStringLiteral("%1%").arg(number(percent, 1)));
     ui_->interpretationText->setText(interpretation);
+    const QString intervalLatex = QStringLiteral("\\text{CI} = ") + bounds +
+                                  QStringLiteral(", SE = ") + number(result.standardError) +
+                                  QStringLiteral(", MOE = ") + number(result.marginOfError);
+    resultEquationPreview_->setLatex(intervalLatex);
+    resultEquationPreview_->setAccessibleDescription(intervalLatex);
+    resultEquationPreview_->setToolTip(intervalLatex);
     ui_->decisionBadge->setText(fmt(sigmos::intervalSideName(result.side)).toUpper());
     setBadge(ui_->statusBadge, QStringLiteral("ESTIMATED"), QStringLiteral("calculated"));
     lastValid_ = true;
