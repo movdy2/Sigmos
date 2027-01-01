@@ -2,7 +2,20 @@
 
 Sigmos is the Math 105 probability & statistics workbench. It reuses the *shape* of the PHY104
 Optical Assistant (layers, warning policy, dependency-free tests, build identity, Lua tooling) and
-none of its optics.
+none of its optics. The [documentation index](README.md) maps every other document; the
+[User guide](USER_GUIDE.md) describes the screens from a student's point of view, and
+[Build & Commands](BUILD_AND_COMMANDS.md) covers the presets and guards from a contributor's.
+
+## Where to start reading
+
+| Question | Document | Code to read next |
+| --- | --- | --- |
+| What does the app do? | [User guide](USER_GUIDE.md) | `src/ui/MainWindow.cpp` (navigation and wiring) |
+| What does the hub contain, and how is it checked? | [STUDY_HUB.md](STUDY_HUB.md) | `src/core/StudyContent.cpp`, `src/core/FormulaSheet.cpp` |
+| How is a statistic computed? | [FORMULAS.md](FORMULAS.md), [CHEAT_SHEET.md](CHEAT_SHEET.md) | `src/core/Stats.cpp`, `src/core/Distributions.cpp`, `src/core/Inference.cpp` |
+| Where is a session kept? | [ARCHITECTURE.md](#session-file-format-sigmos), [ARCHITECTURE.md](#persistence-sqlite) | `src/core/Session.cpp`, `src/data/SessionStore.cpp`, `src/data/Database.cpp` |
+| Why does the interface look like this? | [DESIGN.md](DESIGN.md) | `src/ui/design/`, `assets/design.qrc` |
+| How do I build, test or package it? | [BUILD_AND_COMMANDS.md](BUILD_AND_COMMANDS.md) | `CMakeLists.txt`, `CMakePresets.json`, `tests/CMakeLists.txt` |
 
 ```
                     ┌──────────────────────────────────────────────┐
@@ -215,6 +228,18 @@ bar shows the full build identity; `sigmos_cli` prints it in every banner.
 | Qt-free core/data, no optics, no HTML, Lua-only tools, AUTOUIC | `tests/test_layering.cpp`, `tools/check_layering.lua` |
 | Reference numbers recomputed independently | `tools/reference_values.lua` |
 | Session writer round-trip | `tools/session_fixture.lua`, `tests/test_session.cpp` |
+| Every form label translated, no dead entries, rejected spellings refused | `tools/check_translations.lua`, `docs/ARABIC_GLOSSARY.md` |
+| Every chapter cites a book in the bibliography with a locator | `tools/check_citations.lua`, `docs/FORMULAS.md` |
+| Release number identical in CMake, README, this document and the package check | `tools/check_versions.lua` |
+| Design forms only paint pictures that exist in the bundle | `tools/check_design_assets.lua` |
+| Generated sheet matches the catalogue, IDs unique, textbook formulas reachable | `tests/test_formulas.cpp`, `tests/test_study_content.cpp` |
+| Dialogs, forms, buttons and exports exercised offscreen | `Sigmos --smoke`, `--exercise`, `--check-formula-sheet`, `--check-design-forms` |
+| Reviewed screenshot baselines and page shapes | `Sigmos --check-screenshots`, `--check-design-screenshots` |
+| Debian/AppImage layout and release-note extraction | `packaging/*`, `tools/release_notes.lua` |
+
+The full list with what each guard refuses is in
+[BUILD_AND_COMMANDS.md](BUILD_AND_COMMANDS.md#quality-guards); the same page lists which checked-in
+files are generated or reviewed rather than handwritten.
 
 ## Formula catalogue and sheet
 

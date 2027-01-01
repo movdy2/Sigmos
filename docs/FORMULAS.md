@@ -8,6 +8,22 @@ This note collects the equations the workbench applies, the assumptions behind t
 worked values for the shipped dataset. It is written to drop into the methodology and results
 slides.
 
+## How to use this note
+
+| If you need… | Go to |
+| --- | --- |
+| The app's layout, buttons and shortcuts | [User guide](USER_GUIDE.md) |
+| A printable list of formulas with their variable names | [Generated sheet](CHEAT_SHEET.md) — the same document **Help → Formula sheet** shows |
+| Which chapter introduces a formula | [What the Study Hub covers](STUDY_HUB.md) and `sigmos_cli --chapter <n>` |
+| The numerical methods and their accuracy | [Numerical accuracy](#numerical-accuracy) and [Architecture](ARCHITECTURE.md#numerics) |
+| What to state in a report | [Assumptions to state in the report](#assumptions-to-state-in-the-report) |
+| The books behind the chapter numbering | [Bibliography](#bibliography) — also the authority for `tools/check_citations.lua` |
+| The rest of the project's documentation | [Documentation index](README.md) |
+
+Chapter references in the app resolve to the first book below. Formula IDs in the catalogue are
+stable; section headings here are written so a lecture note can be placed beside a chapter without
+guesswork.
+
 ## Notation
 
 | Symbol | Meaning |

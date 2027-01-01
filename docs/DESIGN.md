@@ -1,5 +1,11 @@
 # Design screens
 
+Reference material for the visual side of the workbench. For what the running app does, see the
+[User guide](USER_GUIDE.md); for how the UI is composed and wired to the engine, see
+[Architecture](ARCHITECTURE.md#ui-composition-figma-lab_04math105); for the full
+[documentation index](README.md), start here. The design forms are a frozen reproduction of the
+export, not the running interface.
+
 The interface was drawn in Figma and exported as seven screen QML files with the pictures and the
 four fonts they set. The workbench itself is built from Qt Designer forms, so the export was
 converted once into forms and then deleted: `src/ui/design/*.ui` and the pictures under `assets/` are

@@ -5,6 +5,21 @@ Before tagging a new version, move the relevant Unreleased entries into its own 
 
 ## [Unreleased]
 
+### Improved
+- Expand the About dialog into a structured statement covering the six workbench areas, getting
+  started, how the engine is built, the two textbook references, the licence and the build identity;
+  pin those sections in the headless About check.
+
+### Documentation
+- Enrich the project README landing page with quick navigation, an at-a-glance table, per-platform
+  install and checksum steps, a first-five-minutes walkthrough, a page-by-page tour, the worked
+  example and contributing guidance.
+- Add `docs/README.md` as a documentation index by audience, and `docs/USER_GUIDE.md` as a full
+  user guide: window anatomy, shortcuts, six pages, data formats, exports, Arabic interface,
+  storage paths, CLI equivalents and troubleshooting.
+- Expand the build, Study Hub, architecture, formulas and design notes with navigation tables,
+  guard summaries, generated-file ownership, worked examples and cross-links.
+
 ## [0.4.1]
 
 ### Updated
