@@ -10,10 +10,12 @@
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFileDialog>
+#include <QGridLayout>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSaveFile>
+#include <QSpacerItem>
 #include <QTemporaryDir>
 #include <QTextDocument>
 #include <QTextOption>
@@ -34,6 +36,12 @@ std::unique_ptr<QMessageBox> makeAboutDialog(QWidget* parent, const QString& tex
     dialog->setTextFormat(Qt::PlainText);
     dialog->setText(text);
     dialog->setStandardButtons(QMessageBox::Ok);
+    // The statement below is deliberately longer than a one-line credit box. Give its label a
+    // readable measure so the wrapped paragraphs do not turn the dialog into a narrow column.
+    if (auto* grid = qobject_cast<QGridLayout*>(dialog->layout())) {
+        grid->addItem(new QSpacerItem(560, 0, QSizePolicy::Minimum, QSizePolicy::Expanding),
+                      grid->rowCount(), 0, 1, grid->columnCount());
+    }
     return dialog;
 }
 
@@ -102,24 +110,45 @@ void MainWindow::showDesignPreview() {
 
 
 QString MainWindow::aboutText() const {
-    // Plain text only: the GUI carries no HTML, so the dialog is a fixed-font statement and the
-    // two course references are part of it.
-    return
-        QStringLiteral("%1 %2 \u2014 MATH 105 probability & statistics workbench\n\n"
-                       "Study hub with the course by chapter and a formula solver, one-sample "
-                       "Z / t tests, two-sample, chi-square and regression, normal \u00b7 binomial "
-                       "\u00b7 Poisson probabilities, sampling and CLT simulation, LaTeX notes, "
-                       "scientific calculator, session files and Markdown / CSV / print export.\n\n"
-                       "References\n"
-                       "Walpole, Myers, Myers & Ye, Probability & Statistics for Engineers & "
-                       "Scientists, 9th ed., Pearson/Prentice Hall, 2012.\n"
-                       "Montgomery & Runger, Applied Statistics and Probability for Engineers, "
-                       "6th ed., Wiley, 2013 (ISBN-13 978-1118539712).\n\n"
-                       "Build %3 (%4) \u00b7 Qt %5\n"
-                       "Core engine tested with ctest, no GUI required.")
-            .arg(QString::fromLatin1(kAppName), QString::fromLatin1(kVersion),
-                 QString::fromLatin1(kBuildCommit), QString::fromLatin1(kBuildDate),
-                 QString::fromLatin1(qVersion()));
+    // Plain text only: the GUI carries no HTML, so the dialog is a fixed-font statement with
+    // short sections a student can scan. The build identity, the two course references and the
+    // section headings are part of the text, and checkAboutDialog() pins them headlessly.
+    return QStringLiteral(
+               "%1 %2 \u2014 MATH 105 probability & statistics workbench\n"
+               "\n"
+               "Study the course, run an analysis, and see the mathematics behind every result.\n"
+               "An offline C++20 / Qt 6 desktop app: no account, no server, no network calls.\n"
+               "\n"
+               "WHAT IS INSIDE\n"
+               "  Study hub    11 textbook chapters, 28 solvable formulas, sampling tables, practice\n"
+               "  Inference    one-/two-sample Z and t, paired, chi-square, ANOVA, regression,\n"
+               "               intervals, effect size and sample-size estimates\n"
+               "  Probability  9 distributions with density, CDF, quantiles, shaded charts and CLT\n"
+               "  Notes        LaTeX previews, a scientific calculator and worked equations\n"
+               "  Records      local sessions, activity log, Markdown / CSV / XLSX / print export\n"
+               "  Language     English and Arabic, with a right-to-left Arabic interface\n"
+               "\n"
+               "GETTING STARTED\n"
+               "  Ctrl+1 .. Ctrl+6 switch pages; Ctrl+F searches the hub; Ctrl+Shift+E exports.\n"
+               "  The Help menu opens the generated formula sheet, the design preview and the\n"
+               "  language switch. Guide: docs/USER_GUIDE.md \u00b7 Docs: docs/README.md\n"
+               "\n"
+               "HOW IT IS BUILT\n"
+               "  One Qt-free C++20 engine drives both the workbench and sigmos_cli; Qt 6 Widgets\n"
+               "  paints the charts, previews and reports natively. The course catalogue is compiled\n"
+               "  in, sessions stay on this device, and the numerical engine is tested with ctest,\n"
+               "  no GUI required.\n"
+               "\n"
+               "REFERENCES\n"
+               "  Walpole, Myers, Myers & Ye, Probability & Statistics for Engineers & Scientists,\n"
+               "  9th ed., Pearson/Prentice Hall, 2012.\n"
+               "  Montgomery & Runger, Applied Statistics and Probability for Engineers,\n"
+               "  6th ed., Wiley, 2013 (ISBN-13 978-1118539712).\n"
+               "\n"
+               "Build %3 (%4) \u00b7 Qt %5 \u00b7 GPL-3.0-only (see LICENSE and NOTICE)")
+        .arg(QString::fromLatin1(kAppName), QString::fromLatin1(kVersion),
+             QString::fromLatin1(kBuildCommit), QString::fromLatin1(kBuildDate),
+             QString::fromLatin1(qVersion()));
 }
 
 void MainWindow::showAbout() {
@@ -130,11 +159,29 @@ void MainWindow::showAbout() {
 bool MainWindow::checkAboutDialog() {
     const QString text = aboutText();
     const auto dialog = makeAboutDialog(this, text);
-    return dialog->windowTitle() == QStringLiteral("About Sigmos") &&
-           dialog->icon() == QMessageBox::Information && dialog->textFormat() == Qt::PlainText &&
-           dialog->text() == text && dialog->button(QMessageBox::Ok) != nullptr &&
-           dialog->button(QMessageBox::Cancel) == nullptr &&
-           text.contains(QString::fromLatin1(kVersion)) && text.contains(QStringLiteral("Walpole"));
+    if (!(dialog->windowTitle() == QStringLiteral("About Sigmos") &&
+          dialog->icon() == QMessageBox::Information && dialog->textFormat() == Qt::PlainText &&
+          dialog->text() == text && dialog->button(QMessageBox::Ok) != nullptr &&
+          dialog->button(QMessageBox::Cancel) == nullptr)) {
+        return false;
+    }
+    // The shape above is not enough: the dialog is documentation too, so the check refuses a
+    // version that drops a section, a textbook or the licence line.
+    for (const QString& required : {QStringLiteral("WHAT IS INSIDE"),
+                                    QStringLiteral("GETTING STARTED"),
+                                    QStringLiteral("HOW IT IS BUILT"),
+                                    QStringLiteral("REFERENCES"),
+                                    QStringLiteral("Walpole"),
+                                    QStringLiteral("Montgomery"),
+                                    QStringLiteral("GPL-3.0-only"),
+                                    QStringLiteral("sigmos_cli"),
+                                    QString::fromLatin1(kVersion)}) {
+        if (!text.contains(required)) {
+            std::cerr << "sigmos about: the dialog text lost " << required.toStdString() << '\n';
+            return false;
+        }
+    }
+    return true;
 }
 
 
